@@ -1,3 +1,5 @@
+> Historical Task 001 baseline. See README verification audit for updated results.
+
 # Dataset feasibility - ClinicalTrials.gov protocol corpus (Task 001)
 
 Generated: 2026-12-23 (UTC). All numbers below are measured outputs of this

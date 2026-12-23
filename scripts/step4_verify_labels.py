@@ -2,7 +2,7 @@
 
 For every assignment field of every pair, classify the evidence in the
 protocol text as supported / partial / not_found / discrepancy / derived /
-label_unknown. Outputs:
+label_unknown / unsupported / not_applicable. Outputs:
 
   data/reports/verification_report.json   - full machine-readable findings
   data/reports/verification_summary.md   - human-readable tables
@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from clinical_arm import ensure_utf8_console, pdf_extract, verify  # noqa: E402
 from clinical_arm.config import MANIFEST_PATH, PAIRS_DIR, PROTOCOLS_DIR, REPORTS_DIR, ensure_data_dirs  # noqa: E402
 
-_STATUS_ORDER = ["supported", "partial", "not_found", "discrepancy", "derived", "label_unknown"]
+_STATUS_ORDER = ["supported", "partial", "not_found", "discrepancy", "derived", "label_unknown", "unsupported", "not_applicable"]
 
 
 def _md_escape(value: str, limit: int = 90) -> str:
@@ -43,17 +43,17 @@ def main() -> None:
         "",
         f"Generated: {datetime.now(timezone.utc).isoformat(timespec='seconds')} (UTC)",
         "",
-        "Statuses: **supported** (clear evidence) / **partial** (weaker overlap) / "
-        "**not_found** (no evidence) / **discrepancy** (conflicting values) / "
+        "Unsupported means insufficient evidence. Not applicable is distinct from missing. ",
+        "Statuses: **supported** (local textual match only) / **partial** (weaker overlap) / "
+        "**not_found** (no matching section or candidate) / **discrepancy** (conflicting values) / "
         "**derived** (label derived from registry metadata, only indirectly checkable) / "
-        "**label_unknown** (registry label itself is 'unknown').",
+        "**label_unknown** (missing registry label).",
         "",
     ]
 
     for trial in manifest["trials"]:
         nct_id = trial["nct_id"]
         pair_path = PAIRS_DIR / f"{nct_id}_output.json"
-        input_path = PAIRS_DIR / f"{nct_id}_input.txt"
         pdf_path = PROTOCOLS_DIR / f"{nct_id}.pdf"
 
         if not pair_path.exists() or not pdf_path.exists():
@@ -78,19 +78,19 @@ def main() -> None:
         rows_md.append(f"Bucket: {trial.get('bucket')}; pages: {extraction['pages']}; "
                        f"chars: {extraction['chars']}")
         rows_md.append("")
-        rows_md.append("| field | status | score | evidence / notes |")
+        rows_md.append("| field | status | registry value | evidence / notes |")
         rows_md.append("|---|---|---|---|")
         for finding in report["fields"]:
             evidence = finding.get("evidence") or []
             snippet = evidence[0]["snippet"] if evidence else ""
             page = f" (p.{evidence[0]['page']})" if evidence and evidence[0].get("page") else ""
             notes = finding.get("notes") or ""
-            cell = (_md_escape(snippet, 80) + page + ((" | " + _md_escape(notes, 80)) if notes and not snippet else ""))
+            cell = (_md_escape(snippet, 80) + page + ((" — " + _md_escape(notes, 80)) if notes else ""))
             if not snippet and notes:
                 cell = _md_escape(notes, 90)
             rows_md.append(
                 f"| {finding['field']} | {finding['status']} | "
-                f"{finding.get('score') if finding.get('score') is not None else '-'} | {cell} |"
+                f"{_md_escape(pair.get(finding['field']))} | {cell} |"
             )
         rows_md.append("")
 
