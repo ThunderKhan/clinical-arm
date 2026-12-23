@@ -152,3 +152,41 @@ repository/ZIP as evidence, so everything above can be inspected offline.
   limitations and leakage analysis.
 - This is a research prototype, not a clinically validated system; no
   clinical-care recommendations are made or implied.
+
+## Protocol review
+
+Run `python scripts/step5_review.py` after step 2. This offline pilot reads
+PDFs directly. In the initial ten PDFs, it proposed passages for 10/10
+objectives, 10/10 inclusion and 10/10 exclusion lists, 8/10 primary and
+8/10 secondary endpoints, and 7/10 enrollment counts. These include false
+positives. All 60 decisions start pending.
+
+1. Open the study's files in `data/review/`. Candidates regenerate every run.
+   Edit only the corresponding `.review.json`.
+2. Check the PDF using one-based page numbers. Copy relevant snippets into
+   evidence. Trim to the answer and add multiple quotes for lists or page
+   breaks. Supply your own quotes if candidates are missing.
+3. Approve only after checking completeness. For enrollment, supply an
+   integer and a single quote showing the planned total. Exclude subgroup,
+   arm, phase-specific, evaluable and actual counts. Fictional example below.
+
+```json
+"estimated_sample_size": {
+  "status": "approved",
+  "value": 120,
+  "evidence": [{"page": 3, "snippet": "Planned enrollment: 120 participants"}]
+}
+```
+
+4. Use `pending` for uncertainty, `rejected` for invalid suggestions and
+   `absent` only after checking the full protocol. None are exported.
+5. Rerun the command. It preserves decisions, checks PDF fingerprints,
+   page quotes and count presence, and rebuilds `approved.jsonl`.
+   Archive stale reviews before reviewing a changed PDF again.
+   Automated checks cannot establish meaning or completeness.
+
+Each line pairs selected full pages with one field (list of quotes or integer).
+Use the field as the extraction instruction. Group rows by study and related
+studies before splitting. These positive examples use reviewer-selected pages.
+Evaluate retrieval separately on unseen full PDFs. Unknown examples and
+the remaining fields still need separate work.
