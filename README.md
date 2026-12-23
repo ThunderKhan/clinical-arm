@@ -190,3 +190,19 @@ Use the field as the extraction instruction. Group rows by study and related
 studies before splitting. These positive examples use reviewer-selected pages.
 Evaluate retrieval separately on unseen full PDFs. Unknown examples and
 the remaining fields still need separate work.
+
+## Prioritize pending reviews
+
+After step 3, run `python scripts/step6_rank.py`. This reruns step 5 and writes
+two ignored files in data/review. Start with queue.jsonl, sorted high priority
+first. Inspect the PDF before editing the corresponding review file.
+Coverage ranks passages by the fraction of distinct registry terms found.
+Below 20% or missing passages trigger priority review. Enrollment comparisons
+require planned estimates. Priority is heuristic and has no measured accuracy.
+
+silver.jsonl contains at most one matching phrase per pending field.
+It can omit qualifications, timing and other list items. Keep it separate
+from approved.jsonl. Do not score models against these suggestions.
+Reserve independent study groups before scaling. Review held-out PDFs
+without seeing ranked suggestions or registry labels. The original ten
+studies informed these rules and belong in development only.
