@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Generated data (manifest.json is tracked; raw artifacts are re-downloadable)
+data/records/
+data/protocols/
+data/pairs/
+data/reports/
+
+# OS
+.DS_Store
+Thumbs.db

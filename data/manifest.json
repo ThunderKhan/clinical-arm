@@ -1,0 +1,391 @@
+{
+  "created_utc": "2026-12-23T13:11:58+00:00",
+  "source": "discovery",
+  "api_base": "https://clinicaltrials.gov/api/v2",
+  "search_fields": "NCTId|BriefTitle|Condition|Phase|StudyType|LeadSponsor|OverallStatus|EnrollmentCount|LargeDoc",
+  "selection_criteria": {
+    "protocol_document": "documentSection.largeDocumentModule.largeDocs with typeAbbrev=Prot",
+    "host": "clinicaltrials.gov/ProvidedDocs (direct download, no auth)",
+    "pdf_usability": {
+      "min_pages": 10,
+      "min_chars_per_page": 100,
+      "min_total_chars": 5000,
+      "note": "scanned/no-text-layer PDFs and short protocol synopses are rejected and reported"
+    }
+  },
+  "trials": [
+    {
+      "nct_id": "NCT05070247",
+      "brief_title": "A Study of TAK-500 With or Without Pembrolizumab in Adults With Select Locally Advanced or Metastatic Solid Tumors",
+      "conditions": [
+        "Pancreatic Cancer",
+        "Hepatocellular Cancer",
+        "Mesothelioma",
+        "Breast Cancer",
+        "Gastric Cancer",
+        "Esophageal Cancer",
+        "Nasopharyngeal Cancer",
+        "Kidney Cancer",
+        "Squamous Cell Cancer of Head and Neck (SCCHN)",
+        "Non-small Cell Lung Cancer (NSCLC), Non-squamous"
+      ],
+      "study_type": "INTERVENTIONAL",
+      "lead_sponsor": "Takeda",
+      "bucket": "oncology-phase2",
+      "rank_in_bucket": 38,
+      "document": {
+        "label": "Study Protocol",
+        "filename": "Prot_000.pdf",
+        "size_bytes": 4720372,
+        "date": "2023-06-13",
+        "pages": 245,
+        "chars": 571355,
+        "chars_per_page": 2332.1
+      },
+      "record_path": "data/records/NCT05070247.json"
+    },
+    {
+      "nct_id": "NCT02723773",
+      "brief_title": "A Long-term Follow-up Study (ZOE-LTFU) of Two Studies 110390 (ZOSTER-006) and 113077 (ZOSTER-022) to Assess the Efficacy, Safety, and Immunogenicity Persistence of GSK Biologicals' Herpes Zoster Subunit (HZ/su) Vaccine and Assessment of 1 or 2 Additional Doses in Two Subgroups of Older Adults",
+      "conditions": [
+        "Herpes Zoster",
+        "Herpes Zoster Vaccine"
+      ],
+      "study_type": "INTERVENTIONAL",
+      "lead_sponsor": "GlaxoSmithKline",
+      "bucket": "vaccine-phase3",
+      "rank_in_bucket": 7,
+      "document": {
+        "label": "Study Protocol",
+        "filename": "Prot_000.pdf",
+        "size_bytes": 4187047,
+        "date": "2020-05-14",
+        "pages": 186,
+        "chars": 427414,
+        "chars_per_page": 2297.9
+      },
+      "record_path": "data/records/NCT02723773.json"
+    },
+    {
+      "nct_id": "NCT03808948",
+      "brief_title": "FAST PV and mGFR™ Technology in Congestive Heart Failure",
+      "conditions": [
+        "CHF"
+      ],
+      "study_type": "INTERVENTIONAL",
+      "lead_sponsor": "Charite University, Berlin, Germany",
+      "bucket": "cardiology",
+      "rank_in_bucket": 8,
+      "document": {
+        "label": "Study Protocol",
+        "filename": "Prot_002.pdf",
+        "size_bytes": 2042371,
+        "date": "2019-02-11",
+        "pages": 70,
+        "chars": 181260,
+        "chars_per_page": 2589.4
+      },
+      "record_path": "data/records/NCT03808948.json"
+    },
+    {
+      "nct_id": "NCT05433584",
+      "brief_title": "A Study of Tirzepatide Compared With Intensified Conventional Care in Adult Participants With Type 2 Diabetes",
+      "conditions": [
+        "Type 2 Diabetes"
+      ],
+      "study_type": "INTERVENTIONAL",
+      "lead_sponsor": "Eli Lilly and Company",
+      "bucket": "diabetes-phase4",
+      "rank_in_bucket": 1,
+      "document": {
+        "label": "Study Protocol",
+        "filename": "Prot_000.pdf",
+        "size_bytes": 1355389,
+        "date": "2023-03-15",
+        "pages": 134,
+        "chars": 292574,
+        "chars_per_page": 2183.4
+      },
+      "record_path": "data/records/NCT05433584.json"
+    },
+    {
+      "nct_id": "NCT03044249",
+      "brief_title": "A Study of MP-101 in Dementia-Related Psychosis and/or Agitation and Aggression",
+      "conditions": [
+        "Psychosis",
+        "Dementia",
+        "Aggression",
+        "Agitation",
+        "Alzheimer Dementia"
+      ],
+      "study_type": "INTERVENTIONAL",
+      "lead_sponsor": "Mediti Pharma Inc.",
+      "bucket": "neurology-alzheimer",
+      "rank_in_bucket": 8,
+      "document": {
+        "label": "Study Protocol",
+        "filename": "Prot_000.pdf",
+        "size_bytes": 680483,
+        "date": "2018-02-13",
+        "pages": 69,
+        "chars": 147844,
+        "chars_per_page": 2142.7
+      },
+      "record_path": "data/records/NCT03044249.json"
+    },
+    {
+      "nct_id": "NCT02959307",
+      "brief_title": "Transcranial Laser Therapy, Continuous and Pulsed Light, for Major Depressive Disorder (ELATED-3)",
+      "conditions": [
+        "Depression",
+        "Major Depressive Disorder"
+      ],
+      "study_type": "INTERVENTIONAL",
+      "lead_sponsor": "Massachusetts General Hospital",
+      "bucket": "psychiatry-depression",
+      "rank_in_bucket": 68,
+      "document": {
+        "label": "Study Protocol",
+        "filename": "Prot_000.pdf",
+        "size_bytes": 878016,
+        "date": "2017-12-19",
+        "pages": 45,
+        "chars": 124146,
+        "chars_per_page": 2758.8
+      },
+      "record_path": "data/records/NCT02959307.json"
+    },
+    {
+      "nct_id": "NCT03560466",
+      "brief_title": "Assessment of the Safety and Efficacy of Dupilumab in Children With Asthma (Liberty Asthma Excursion)",
+      "conditions": [
+        "Asthma"
+      ],
+      "study_type": "INTERVENTIONAL",
+      "lead_sponsor": "Sanofi",
+      "bucket": "respiratory-child-asthma",
+      "rank_in_bucket": 17,
+      "document": {
+        "label": "Study Protocol",
+        "filename": "Prot_000.pdf",
+        "size_bytes": 2407766,
+        "date": "2021-12-21",
+        "pages": 159,
+        "chars": 392037,
+        "chars_per_page": 2465.6
+      },
+      "record_path": "data/records/NCT03560466.json"
+    },
+    {
+      "nct_id": "NCT02112526",
+      "brief_title": "Acalabrutinib (ACP-196), a Btk Inhibitor, for Treatment of de Novo Activated B-cell (ABC) Subtype of Diffuse Large B-Cell Lymphoma",
+      "conditions": [
+        "Activated B-cell Diffuse Large B-Cell Lymphoma (ABC DLBCL)"
+      ],
+      "study_type": "INTERVENTIONAL",
+      "lead_sponsor": "Acerta Pharma BV",
+      "bucket": "oncology-phase1",
+      "rank_in_bucket": 43,
+      "document": {
+        "label": "Study Protocol",
+        "filename": "Prot_004.pdf",
+        "size_bytes": 1277978,
+        "date": "2020-03-16",
+        "pages": 80,
+        "chars": 184519,
+        "chars_per_page": 2306.5
+      },
+      "record_path": "data/records/NCT02112526.json"
+    },
+    {
+      "nct_id": "NCT03811470",
+      "brief_title": "China Diabetes Registry by Metabolic Management Center",
+      "conditions": [
+        "Type 2 Diabetes Mellitus",
+        "Type1 Diabetes Mellitus",
+        "Monogenetic Diabetes",
+        "Pancreatogenic Diabetes",
+        "Drug-Induced Diabetes Mellitus",
+        "Other Forms of Diabetes Mellitus"
+      ],
+      "study_type": "OBSERVATIONAL",
+      "lead_sponsor": "Guang Ning",
+      "bucket": "observational-cohort",
+      "rank_in_bucket": 184,
+      "document": {
+        "label": "Study Protocol",
+        "filename": "Prot_000.pdf",
+        "size_bytes": 1159719,
+        "date": "2022-03-01",
+        "pages": 35,
+        "chars": 51083,
+        "chars_per_page": 1459.5
+      },
+      "record_path": "data/records/NCT03811470.json"
+    },
+    {
+      "nct_id": "NCT05696444",
+      "brief_title": "Medtronic Hugo™ Robotic Assisted Surgery (RAS) System in Urologic Surgery (Expand URO)",
+      "conditions": [
+        "Bladder Cancer",
+        "Prostate Cancer",
+        "Kidney Cancer",
+        "Pelvic Tumor",
+        "Interstitial Cystitis",
+        "Congenital Abnormalities",
+        "End Stage Renal Disease",
+        "Renal Tumor",
+        "Kidney Injury"
+      ],
+      "study_type": "INTERVENTIONAL",
+      "lead_sponsor": "Medtronic - MITG",
+      "bucket": "nephrology-ckd",
+      "rank_in_bucket": 24,
+      "document": {
+        "label": "Study Protocol",
+        "filename": "Prot_000.pdf",
+        "size_bytes": 12397863,
+        "date": "2024-08-21",
+        "pages": 112,
+        "chars": 192297,
+        "chars_per_page": 1716.9
+      },
+      "record_path": "data/records/NCT05696444.json"
+    }
+  ],
+  "bucket_stats": [
+    {
+      "bucket": "oncology-phase2",
+      "fetched": 1000,
+      "total_matches": 4628,
+      "with_protocol_doc": 39,
+      "evaluated": 1,
+      "rejected": [],
+      "selected_nct_id": "NCT05070247",
+      "selected_rank": 38
+    },
+    {
+      "bucket": "vaccine-phase3",
+      "fetched": 1000,
+      "total_matches": 1876,
+      "with_protocol_doc": 126,
+      "evaluated": 2,
+      "rejected": [
+        {
+          "nct_id": "NCT02992925",
+          "reason": "no_text_layer_scanned",
+          "pages": 66,
+          "chars": 130,
+          "chars_per_page": 2.0
+        }
+      ],
+      "selected_nct_id": "NCT02723773",
+      "selected_rank": 7
+    },
+    {
+      "bucket": "cardiology",
+      "fetched": 1000,
+      "total_matches": 5343,
+      "with_protocol_doc": 57,
+      "evaluated": 1,
+      "rejected": [],
+      "selected_nct_id": "NCT03808948",
+      "selected_rank": 8
+    },
+    {
+      "bucket": "diabetes-phase4",
+      "fetched": 1000,
+      "total_matches": 1417,
+      "with_protocol_doc": 49,
+      "evaluated": 1,
+      "rejected": [],
+      "selected_nct_id": "NCT05433584",
+      "selected_rank": 1
+    },
+    {
+      "bucket": "neurology-alzheimer",
+      "fetched": 1000,
+      "total_matches": 3240,
+      "with_protocol_doc": 77,
+      "evaluated": 2,
+      "rejected": [
+        {
+          "nct_id": "NCT07542535",
+          "reason": "too_short_for_full_protocol",
+          "pages": 5,
+          "chars": 6669,
+          "chars_per_page": 1333.8
+        }
+      ],
+      "selected_nct_id": "NCT03044249",
+      "selected_rank": 8
+    },
+    {
+      "bucket": "psychiatry-depression",
+      "fetched": 1000,
+      "total_matches": 10995,
+      "with_protocol_doc": 38,
+      "evaluated": 2,
+      "rejected": [
+        {
+          "nct_id": "NCT05286645",
+          "reason": "too_short_for_full_protocol",
+          "pages": 4,
+          "chars": 6,
+          "chars_per_page": 1.5
+        }
+      ],
+      "selected_nct_id": "NCT02959307",
+      "selected_rank": 68
+    },
+    {
+      "bucket": "respiratory-child-asthma",
+      "fetched": 1000,
+      "total_matches": 1539,
+      "with_protocol_doc": 66,
+      "evaluated": 1,
+      "rejected": [],
+      "selected_nct_id": "NCT03560466",
+      "selected_rank": 17
+    },
+    {
+      "bucket": "oncology-phase1",
+      "fetched": 1000,
+      "total_matches": 25430,
+      "with_protocol_doc": 44,
+      "evaluated": 1,
+      "rejected": [],
+      "selected_nct_id": "NCT02112526",
+      "selected_rank": 43
+    },
+    {
+      "bucket": "observational-cohort",
+      "fetched": 1000,
+      "total_matches": 7914,
+      "with_protocol_doc": 18,
+      "evaluated": 1,
+      "rejected": [],
+      "selected_nct_id": "NCT03811470",
+      "selected_rank": 184
+    },
+    {
+      "bucket": "nephrology-ckd",
+      "fetched": 1000,
+      "total_matches": 4369,
+      "with_protocol_doc": 57,
+      "evaluated": 2,
+      "rejected": [
+        {
+          "nct_id": "NCT05241652",
+          "reason": "too_short_for_full_protocol",
+          "pages": 1,
+          "chars": 2768,
+          "chars_per_page": 2768.0
+        }
+      ],
+      "selected_nct_id": "NCT05696444",
+      "selected_rank": 24
+    }
+  ],
+  "failed_buckets": []
+}

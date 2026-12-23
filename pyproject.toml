@@ -1,0 +1,17 @@
+[project]
+name = "clinical-arm"
+version = "0.1.0"
+description = "Clinical ARM (Clinical Automated Research Mining) - Task 001: ClinicalTrials.gov dataset feasibility"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "requests>=2.31",
+    "PyMuPDF>=1.24",
+]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
