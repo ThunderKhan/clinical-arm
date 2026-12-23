@@ -1,5 +1,9 @@
 # Clinical ARM
 
+**Task 002** — [100-study cohort and five-fold validation plan](docs/VALIDATION.md).
+The commands below describe the original ten-study pilot.
+
+
 **Clinical ARM (Clinical Automated Research Mining)** - Task 001: project
 initialization and dataset feasibility for the Grae Z "Data-Efficient Clinical
 Research Intelligence Model" assessment.
