@@ -12,6 +12,35 @@ supported by the protocol text, and document dataset feasibility, licensing,
 limitations and potential data leakage. **No model training, no UI, no bulk
 dataset download** (that is later tasks).
 
+
+## Verification audit (Task 001.1)
+
+Treat step 3 JSON as registry candidates only. Step 4 screens page-local text
+and keeps registry values separate from evidence. Neither file is a training set.
+Install tests with `python -m pip install -e ".[test]"` and run `python -m pytest -q`.
+Run `python scripts/step4_verify_labels.py` after downloading the sample.
+
+| Screening status | d7b1d9d | Revised |
+|---|---:|---:|
+| supported | 94 | 16 |
+| partial | 18 | 63 |
+| unsupported | 0 | 29 |
+| not_found | 5 | 8 |
+| derived | 20 | 20 |
+| label_unknown | 3 | 0 |
+| not_applicable | 0 | 4 |
+| discrepancy | 0 | 0 |
+
+Same ten PDFs and 140 checks. Definitions changed. These counts measure
+screening behavior, not accuracy. Nine actual enrollment counts were excluded
+from planned enrollment. The tenth had no recognized planned count.
+The 16 matches cover IDs (7), titles (5), indications (2) and phases (2).
+Review all fields against the PDF before creating gold labels. Partial
+passages are review aids. Missing matches do not establish absence.
+Page boundaries, short heading windows and literal matching can miss valid
+paraphrases and multi-page lists. Design terms alone cannot validate a full
+design. Phase mentions can still describe other studies.
+
 ## Repository layout
 
 ```
@@ -104,7 +133,7 @@ requests 2.32.5, PyMuPDF 1.26.7, internet access available, run on
 - `step2`: 10/10 protocol PDFs downloaded (0.7-12.4 MB, 31.1 MB total).
 - `step3`: 10/10 pairs built; all PDFs text-based (35-245 pages,
   51,083-571,355 extracted characters).
-- `step4`: 10 trials verified; 140 field findings: 94 supported, 18 partial,
+- `step4`: 10 trials verified; 140 field findings: 94 supported (historical verifier), 18 partial,
   20 derived (by construction), 5 not_found, 3 label_unknown. Full detail in
   `data/reports/verification_summary.md`.
 
