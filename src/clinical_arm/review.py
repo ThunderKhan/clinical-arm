@@ -5,22 +5,32 @@ import json
 import re
 
 from .pdf_extract import extract_pdf
-from .verify import planned_counts, windows
+from .verify import planned_count_spans, window_spans
 
 FIELDS = ("objective", "inclusion_criteria", "exclusion_criteria",
           "primary_endpoints", "secondary_endpoints", "estimated_sample_size")
 
 
-def propose(pages):
-    """Suggest page excerpts, leaving every decision pending."""
+def propose(pages, with_spans=False):
+    """Suggest page excerpts, leaving every decision pending.
+
+    with_spans adds start/end offsets in normalized page text for passages().
+    """
     proposals = {}
     for field in FIELDS:
         if field == "estimated_sample_size":
-            choices = [dict(item, value=n) for n, item in planned_counts(pages) if n > 0]
+            choices = [
+                {"page": page, "snippet": snippet, "value": count}
+                | ({"start": start, "end": end} if with_spans else {})
+                for count, page, start, end, snippet in planned_count_spans(pages)
+            ]
         else:
-            choices = [{"page": page, "snippet": text}
-                       for page, text in windows(pages, field)
-                       if len(text) >= 60 and "....." not in text]
+            choices = [
+                {"page": page, "snippet": snippet}
+                | ({"start": start, "end": end} if with_spans else {})
+                for page, start, end, snippet in window_spans(pages, field)
+                if len(snippet) >= 60
+            ]
         proposals[field] = choices
     return proposals
 

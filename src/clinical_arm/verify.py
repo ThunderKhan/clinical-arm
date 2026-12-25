@@ -18,25 +18,87 @@ STOP = re.compile(r"\b(?:" + "|".join(HEADINGS.values()) +
 PHASE = re.compile(r"\bphase\s*[:\-]?\s*(iv|iii|ii|i|[1-4])[ab]?"
                    r"(?:\s*/\s*(?:phase\s*)?(iv|iii|ii|i|[1-4])[ab]?)?\b", re.I)
 ROMAN = dict(zip(("i", "ii", "iii", "iv"), "1234"))
+COUNT_NUMBER = r"\d{1,3}(?:,\d{3})+|\d+"
 COUNT = re.compile(
     r"\b(?:planned (?:enrollment|enrolment|sample size)|target (?:enrollment|sample size)|"
     r"sample size|will (?:enroll|enrol|recruit|randomize))"
     r"[\s:=-]*(?:(?:is|of|approximately|up to|about|a total of)\s+)*"
-    r"(?P<count>\d{1,3}(?:,\d{3})+|\d+)\b(?![.,]\d)|"
-    r"\b(?P<future>\d[\d,]*) (?:patients|participants|subjects) will be "
+    rf"(?P<count>{COUNT_NUMBER})\b"
+    r"(?![.,]\d|\s*(?:%|percent\b|sites?\b|cent(?:er|re)s?\b|investigators?\b|"
+    r"(?:treatment\s+|study\s+|dose\s+)?(?:arms?|groups?|cohorts?|events?|parts?|"
+    r"countries?|visits?|cycles?|levels?|strata?|stratum)\b|"
+    r"(?:[-–—]|and|or|to)\s*\d))|"
+    rf"\b(?P<future>{COUNT_NUMBER}) (?:patients|participants|subjects) will be "
     r"(?:enrolled|recruited|randomized)\b", re.I)
+# A snippet is a TOC artifact when it starts with a contents heading, has two
+# or more dot-leader page references, or is a numbered contents entry. A lone
+# ellipsis or a prose mention of the contents stays eligible as evidence.
+TOC_HEADING = re.compile(r"^\s*table of contents\b", re.I)
+TOC_REFERENCE = re.compile(r"(?:\.{3,}|…)\s*\d{1,4}\b")
+TOC_SECTION = re.compile(
+    r"^\s*(?:\d+(?:\.\d+)+\.?\s+[A-Z][A-Z0-9 ,&./()'-]{2,}\s+\d{1,4}\b|"
+    r"[A-Z][A-Z0-9 ,&./()'-]{2,}\s+\d{1,4}\s+\d+(?:\.\d+)+)")
+PAST_ACTUAL = re.compile(
+    r"^[^\d]{0,60}?\b(?:was|were)\s+(?:enrolled|recruited|randomi[sz]ed|treated|"
+    r"observed|reported|dosed|completed|included|analy[sz]ed)\b", re.I)
+_UNIT = (r"(?:arms?|groups?|sites?|cent(?:er|re)s?|strata?|stratum|cohorts?|"
+         r"lots?|batches?|dose[- ]levels?|sub-?stud(?:y|ies))")
+PER_UNIT_BEFORE = re.compile(
+    r"\b(?:per|each|every)\s+(?:\w+\s+){0,3}" + _UNIT + r"\b[^.;]{0,30}$", re.I)
+PER_UNIT_AFTER = re.compile(
+    r"^\s*(?:(?:patients|participants|subjects)\s+)?"
+    r"(?:(?:in|for|at)\s+)?(?:per|each)\s+(?:\w+\s+){0,3}" + _UNIT + r"\b|"
+    r"^\s*(?:(?:patients|participants|subjects)\s*)?/\s*" + _UNIT + r"\b", re.I)
+SIZE_REJECT = re.compile(
+    r"\b(?:subgroup|evaluable|previous|prior|earlier|historical|published|"
+    r"original(?:ly)?|actual|cohort|sub-?stud(?:y|ies)|stratum\s+\d|"
+    r"effective\s+sample\s+size)\b", re.I)
+DOSE_COHORT = re.compile(
+    r"\b(?:starting\s+(?:with|at)\s+(?:a\s+)?dose[- ]level|"
+    r"(?:each|per|every)\s+DL|sequentially\b[^;]{0,80}\bdose[- ]levels?)\b",
+    re.I)
+
+
+def _per_unit(text, hit):
+    """True when this count is introduced or followed as a per-unit count."""
+    before = text[max(0, hit.start() - 100):hit.start()]
+    after = text[hit.end():hit.end() + 100]
+    return bool(PER_UNIT_BEFORE.search(before) or PER_UNIT_AFTER.search(after))
+
+
+def is_toc(snippet):
+    references = len(TOC_REFERENCE.findall(snippet))
+    return bool(TOC_HEADING.match(snippet) or TOC_SECTION.match(snippet)
+                or references >= 2)
 
 
 def normalize(value):
     return " ".join(value.split()).casefold()
 
 
-def windows(pages, field):
+def _trim_span(text, start, end):
+    """Return a trimmed (start, end, snippet) whose offsets match text."""
+    raw = text[start:end]
+    snippet = raw.strip()
+    start += len(raw) - len(raw.lstrip())
+    return start, start + len(snippet), snippet
+
+
+def window_spans(pages, field):
+    """Yield (page, start, end, snippet) with offsets in normalized page text."""
     pattern = re.compile(r"\b(?:" + HEADINGS[field] + r")\b", re.I)
     for page, text in pages:
         for hit in pattern.finditer(text):
-            end = STOP.search(text, hit.end())
-            yield page, text[hit.start():min(hit.end()+1500, end.start() if end else len(text))]
+            stop = STOP.search(text, hit.end())
+            end = min(hit.end() + 1500, stop.start() if stop else len(text))
+            span = _trim_span(text, hit.start(), end)
+            if not is_toc(span[2]):
+                yield page, *span
+
+
+def windows(pages, field):
+    for page, _start, _end, snippet in window_spans(pages, field):
+        yield page, snippet
 
 
 def design_windows(pages):
@@ -46,17 +108,32 @@ def design_windows(pages):
                              flags=re.I)[0]
 
 
-def planned_counts(pages):
+def planned_count_spans(pages):
+    """Yield (count, page, start, end, snippet) for candidate planned totals."""
     for page, text in pages:
         for hit in COUNT.finditer(text):
             start = max(0, text.rfind(". ", 0, hit.start()) + 1, hit.start()-100)
             end = text.find(". ", hit.end())
-            snippet = text[start:min(hit.end()+120, end if end >= 0 else len(text))]
-            if re.search(r"\b(per (?:arm|group)|subgroup|evaluable|previous|prior|actual|"
-                         r"historical|each arm|cohort|was|were)\b", snippet, re.I):
+            stop = min(hit.end()+120, end if end >= 0 else len(text))
+            start, stop, snippet = _trim_span(text, start, stop)
+            if (is_toc(snippet)
+                    or SIZE_REJECT.search(snippet)
+                    or DOSE_COHORT.search(snippet)
+                    or _per_unit(text, hit)
+                    or PAST_ACTUAL.search(text[hit.end():stop])
+                    or re.match(r"\s+\d+(?:\.\d+)+", text[hit.end():stop])
+                    or (hit["future"] and re.search(
+                        r"\d[\d,]*\s*(?:[-–—]|and|or|to)\s*$",
+                        text[max(0, hit.start()-30):hit.start()], re.I))):
                 continue
             count = int((hit["count"] or hit["future"]).replace(",", ""))
-            yield count, {"page": page, "snippet": snippet}
+            if count > 0:
+                yield count, page, start, stop, snippet
+
+
+def planned_counts(pages):
+    for count, page, _start, _end, snippet in planned_count_spans(pages):
+        yield count, {"page": page, "snippet": snippet}
 
 
 def screen(field, value, pages):
