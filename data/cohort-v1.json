@@ -1,0 +1,1066 @@
+{
+  "studies": [
+    {
+      "nct_id": "NCT05070247",
+      "sha256": "83a5645a508d5bdeb4fdb6a4a24af8acbfe510bdbf8f581b52af3663aad1f9a7",
+      "bucket": "oncology-phase2"
+    },
+    {
+      "nct_id": "NCT02723773",
+      "sha256": "619b9063d13025726bb982d8132f4081d21dadf9361f493093e8a0110d2288cb",
+      "bucket": "vaccine-phase3"
+    },
+    {
+      "nct_id": "NCT03808948",
+      "sha256": "de752a7a72602c0fc257aa6572bbf774a3815885fe51acf1e65545b80278d94c",
+      "bucket": "cardiology"
+    },
+    {
+      "nct_id": "NCT05433584",
+      "sha256": "08c21280a43d4f69116e8d8576006896d8eb6758c030512417724f63b7cf73d1",
+      "bucket": "diabetes-phase4"
+    },
+    {
+      "nct_id": "NCT03044249",
+      "sha256": "2a7859d219db60b5b4b59f09572735f8b2a2bdd05377fa8e05b73272976bca6b",
+      "bucket": "neurology-alzheimer"
+    },
+    {
+      "nct_id": "NCT02959307",
+      "sha256": "c593b5c074ef8d5890e3635f84fbaba7357302bab0809ccb41371449f3dc8c1b",
+      "bucket": "psychiatry-depression"
+    },
+    {
+      "nct_id": "NCT03560466",
+      "sha256": "3ebd098ce2541bbccc3b593059621688fc45d22f91546e0bd565e456d67597f0",
+      "bucket": "respiratory-child-asthma"
+    },
+    {
+      "nct_id": "NCT02112526",
+      "sha256": "a9a7df8530763eb9be3a969ac373f1fea1cadcb602064bff63e3ddc3009949fb",
+      "bucket": "oncology-phase1"
+    },
+    {
+      "nct_id": "NCT03811470",
+      "sha256": "a449cd0cd287773bdaea30b03bc007b11337bc4f28c3424b95e5d967a0e59113",
+      "bucket": "observational-cohort"
+    },
+    {
+      "nct_id": "NCT05696444",
+      "sha256": "56cd5139b71c91399395eb565fa3db12794c39967838848e56fae9c282b3fc95",
+      "bucket": "nephrology-ckd"
+    },
+    {
+      "nct_id": "NCT03092934",
+      "sha256": "9b3cd4ccdcc27dd9f835a211ee066079344cddd780b87d2936c79211c857aef8",
+      "bucket": "oncology-phase2"
+    },
+    {
+      "nct_id": "NCT03988634",
+      "sha256": "fc36f8414f782c7ca348030ccc22e3529e8614d8ebc4f78fea8eb719d43b7c66",
+      "bucket": "cardiology"
+    },
+    {
+      "nct_id": "NCT02738151",
+      "sha256": "d3a25891963c9d79c5b5fcbffd4ea28a9c2d1eb372e5846d372b74ebd08551c8",
+      "bucket": "diabetes-phase4"
+    },
+    {
+      "nct_id": "NCT03890666",
+      "sha256": "390d2be03c7ec81e9b9019a104bbaa79b1f21731553d1a17598f99fc55e09702",
+      "bucket": "respiratory-child-asthma"
+    },
+    {
+      "nct_id": "NCT02759016",
+      "sha256": "7112b10f4eaa1c490352452b576539c136a185c8c621004e09f513f8186888c5",
+      "bucket": "oncology-phase1"
+    },
+    {
+      "nct_id": "NCT07099833",
+      "sha256": "5a6911dbd796dc3ab8a3eddf0cf9802c40eb90fb605fe7d408a992e4b433b9b6",
+      "bucket": "observational-cohort"
+    },
+    {
+      "nct_id": "NCT07974954",
+      "sha256": "f765b7d07068b713867553d1f1022384a4ee76c4f8e29bfd061887cd7e537ef4",
+      "bucket": "oncology-phase2"
+    },
+    {
+      "nct_id": "NCT02207816",
+      "sha256": "1f1179e6e250f08cd76284d7a94e272bd581c92914a95725f375aa2522faa459",
+      "bucket": "vaccine-phase3"
+    },
+    {
+      "nct_id": "NCT06620523",
+      "sha256": "b821b09453ec4a91cc244a5f698d6570415cc4f6f6ba019f3d732c7d9208a1ca",
+      "bucket": "cardiology"
+    },
+    {
+      "nct_id": "NCT03018938",
+      "sha256": "278628e77f2be2534560156073b0dffab6c4308f720af442f660cd7c6779338d",
+      "bucket": "diabetes-phase4"
+    },
+    {
+      "nct_id": "NCT04153864",
+      "sha256": "87f1183c6e1825c2ee7a5c8136b2845269223da8bc9ee61de4bd62fabd56fae1",
+      "bucket": "psychiatry-depression"
+    },
+    {
+      "nct_id": "NCT03478657",
+      "sha256": "5fc389bfa71f5a1199881713d6164fb0a709ef12c57db8bdfdf546c01e510278",
+      "bucket": "respiratory-child-asthma"
+    },
+    {
+      "nct_id": "NCT06232408",
+      "sha256": "7e9e5c68a33961fdea22e1dedd186f1c4ceb23570c8f69953c99fa37bbab2dee",
+      "bucket": "oncology-phase1"
+    },
+    {
+      "nct_id": "NCT04053764",
+      "sha256": "8b7d91edca6a81797a711c73d4fe9acb32c5549489dea34fd554dee72d087aaa",
+      "bucket": "nephrology-ckd"
+    },
+    {
+      "nct_id": "NCT02513472",
+      "sha256": "81341ac4faa30ccc865305452b8726499c9a48eccdf7fce374887508599473ee",
+      "bucket": "oncology-phase2"
+    },
+    {
+      "nct_id": "NCT03264157",
+      "sha256": "2d4f01c7356237fcb950a54a370596afb0df3ad249caba74b5a36e49d4c78631",
+      "bucket": "vaccine-phase3"
+    },
+    {
+      "nct_id": "NCT03098979",
+      "sha256": "7263a07f1c463b0c45809e86f45a94eea48551f1afeb18a21618808a1c28905e",
+      "bucket": "cardiology"
+    },
+    {
+      "nct_id": "NCT02240680",
+      "sha256": "c5ce2877cb6d0b9ffd89567c6b53d9d26f01b69047d89c62e5d0715400bc1bc7",
+      "bucket": "diabetes-phase4"
+    },
+    {
+      "nct_id": "NCT04457973",
+      "sha256": "66e2ee5783341769aedadd4820367bc93c6d7bdf7ea5d447f033d364982d03d9",
+      "bucket": "neurology-alzheimer"
+    },
+    {
+      "nct_id": "NCT06080932",
+      "sha256": "acc84de7c5e93435d33c0fa753f96d7a9fc837d9d96bc50c216080a0adeef516",
+      "bucket": "psychiatry-depression"
+    },
+    {
+      "nct_id": "NCT02980133",
+      "sha256": "f07175b8bf55d707ac4524a90ce8c4e7e48281e3b52402fb5c1c4196f5b5cf94",
+      "bucket": "respiratory-child-asthma"
+    },
+    {
+      "nct_id": "NCT02588092",
+      "sha256": "876f91b4dc9b485c2fedea3b49c5262b3c43afd55d3f8314778b51cd933ba3cf",
+      "bucket": "oncology-phase1"
+    },
+    {
+      "nct_id": "NCT03531073",
+      "sha256": "38b2b79428750a63d12a8950dba6a38bda1fc6a47ee602dbfc6bc3a7f8c7eab5",
+      "bucket": "observational-cohort"
+    },
+    {
+      "nct_id": "NCT05874804",
+      "sha256": "5838a013360fa938492b524f2215c4e650aefead6c6670ac0d4ffaa3eb557a20",
+      "bucket": "nephrology-ckd"
+    },
+    {
+      "nct_id": "NCT02614794",
+      "sha256": "f0c1ab94b12ab1de73f08515282c14a7a40cd6da8ba2222a91c22c1fc28d757b",
+      "bucket": "oncology-phase2"
+    },
+    {
+      "nct_id": "NCT03999996",
+      "sha256": "5f12d1e3628b3c70d1a95460d482ee1e1b02328e85421570a0e6455b99afd1c7",
+      "bucket": "vaccine-phase3"
+    },
+    {
+      "nct_id": "NCT03727646",
+      "sha256": "396475e995b98c108d4e56dcc9c2204d791741fee925e61475c5f2aee88d168b",
+      "bucket": "cardiology"
+    },
+    {
+      "nct_id": "NCT05026177",
+      "sha256": "d23bf4d2dec94906fad450053fc1e222874e100130c8c6b046f7efee77e70996",
+      "bucket": "neurology-alzheimer"
+    },
+    {
+      "nct_id": "NCT03460756",
+      "sha256": "d7569db7f83c8af7f6d39827baec9ee240ec799530f5000e0b0e3779d2070f66",
+      "bucket": "psychiatry-depression"
+    },
+    {
+      "nct_id": "NCT04677959",
+      "sha256": "5a8eac738bdc0f7b2a9d9a3c16832a84bcb73468f17b9285fd8048326cbb5f6d",
+      "bucket": "respiratory-child-asthma"
+    },
+    {
+      "nct_id": "NCT02517398",
+      "sha256": "1d190cb0af75159ffea3385903a4ac387724150cf7d9e7ab249f843ecd10d780",
+      "bucket": "oncology-phase1"
+    },
+    {
+      "nct_id": "NCT07781579",
+      "sha256": "3f0c0af8f2dbcff38f296ef3fe950ec0643570bc513df31d7fe9e75da372c75e",
+      "bucket": "observational-cohort"
+    },
+    {
+      "nct_id": "NCT06350123",
+      "sha256": "c7eb44c738cef0515c6594123faa3f0e3c2315c595b3ef2cbf1dcd564196eeec",
+      "bucket": "nephrology-ckd"
+    },
+    {
+      "nct_id": "NCT05744375",
+      "sha256": "4486fe1cc1f92d087d891ee2790cc8694fead69e7fd4594aab3f712a3462bf99",
+      "bucket": "oncology-phase2"
+    },
+    {
+      "nct_id": "NCT03321968",
+      "sha256": "7ca05b06c9b84cf1880d8189f9193d70c74bd58e8d122b084b0090618133e683",
+      "bucket": "vaccine-phase3"
+    },
+    {
+      "nct_id": "NCT03930680",
+      "sha256": "0016ab6ad1cec8894215deee19bc61433e32d126a824bdd3e0f41531ce3991d6",
+      "bucket": "cardiology"
+    },
+    {
+      "nct_id": "NCT01736124",
+      "sha256": "b732fae8b136bf1afaf4ae1468c0f48492527e3cdf823a0139260e2597dce965",
+      "bucket": "diabetes-phase4"
+    },
+    {
+      "nct_id": "NCT05263037",
+      "sha256": "b70fe3227d597b4fde866a0aa9423398be4be1da3b0d11256f989727beba2c4f",
+      "bucket": "psychiatry-depression"
+    },
+    {
+      "nct_id": "NCT04891978",
+      "sha256": "80e791f1f715505181c913f6c4d4e5837b227ba12530eca2d40911b8f1df924e",
+      "bucket": "respiratory-child-asthma"
+    },
+    {
+      "nct_id": "NCT03486314",
+      "sha256": "a665da4fafe6758e53c9cc5b6594b4ca16c5baa2818b90b2d3f2e187883ddd6a",
+      "bucket": "oncology-phase1"
+    },
+    {
+      "nct_id": "NCT02040441",
+      "sha256": "dc69c6da35af1978c9c5e1f64dcbc905281eab9f62d29b918513f09df2e0781a",
+      "bucket": "nephrology-ckd"
+    },
+    {
+      "nct_id": "NCT03330405",
+      "sha256": "7bb96530455a7d2e72d4aabf4dfc1b482f754adad30d7113f37fe4ffda50657d",
+      "bucket": "oncology-phase2"
+    },
+    {
+      "nct_id": "NCT01939158",
+      "sha256": "909d47cb5a73401721512998adca3a2d03cbc5fa74373bcdb4bfa851a23187fe",
+      "bucket": "vaccine-phase3"
+    },
+    {
+      "nct_id": "NCT02319005",
+      "sha256": "69ac47568f1f292e96e48caed8c34464d5068392fb56910f63fdc0f70fbdef43",
+      "bucket": "cardiology"
+    },
+    {
+      "nct_id": "NCT02793154",
+      "sha256": "a85a041393a41bbd49e61c6ebe32bd8ca399711556825be8f376f364a489566d",
+      "bucket": "diabetes-phase4"
+    },
+    {
+      "nct_id": "NCT05108922",
+      "sha256": "d18db28592f30f15fa216b80f6680f6bb634169a78f57d2f2c3b5aaca85e9263",
+      "bucket": "neurology-alzheimer"
+    },
+    {
+      "nct_id": "NCT02872051",
+      "sha256": "4d830e75b44fb0b7bd9499414b6c60bdb352f3c558316cebbd3784d8a817e987",
+      "bucket": "psychiatry-depression"
+    },
+    {
+      "nct_id": "NCT03052725",
+      "sha256": "9c1243fe438cfdfed4b59e1f51200c9ccebd62dcfb02ffb82114368da3aadcd6",
+      "bucket": "respiratory-child-asthma"
+    },
+    {
+      "nct_id": "NCT02064387",
+      "sha256": "fb8b4e0ae80060dbb572c4c88833e9192c0b601b20432ca6768567548e8602df",
+      "bucket": "oncology-phase1"
+    },
+    {
+      "nct_id": "NCT04506944",
+      "sha256": "88bf05df2efba6d37c318d67e001df9fcfa4e08ba13e4001cb066688c53a7a3b",
+      "bucket": "observational-cohort"
+    },
+    {
+      "nct_id": "NCT07811947",
+      "sha256": "6a1a8fab0c057eb5e05a717f5f25772e1d88b50fb58045042bd2c49852c1b020",
+      "bucket": "nephrology-ckd"
+    },
+    {
+      "nct_id": "NCT02643303",
+      "sha256": "7020db139f6374f137d71aa8657ef12032ea9fec67783398487eeb630026ede9",
+      "bucket": "oncology-phase2"
+    },
+    {
+      "nct_id": "NCT01934140",
+      "sha256": "8e2bc3a5f13931c81df012a9d97052f563e921839d22af730fa7029f664ba56c",
+      "bucket": "vaccine-phase3"
+    },
+    {
+      "nct_id": "NCT07835490",
+      "sha256": "87a9832fb9b88936d2fb5dc6b35abdb7cfb4e17ad73ffcf0995803485885f778",
+      "bucket": "cardiology"
+    },
+    {
+      "nct_id": "NCT03226457",
+      "sha256": "c7d59fee6c2d7581357ab9d2f6885d4213247e1d7801aa23d0a20c5f73fd85b8",
+      "bucket": "diabetes-phase4"
+    },
+    {
+      "nct_id": "NCT00958633",
+      "sha256": "31d4efdd22ab180f0a044c3f3d257fe7921f507e53cb105477dd55690e31a200",
+      "bucket": "psychiatry-depression"
+    },
+    {
+      "nct_id": "NCT07904195",
+      "sha256": "66fbab4897ef1e9f86830f3c4ac80310771214bf1f8eb0e183a10f0bc37a7977",
+      "bucket": "respiratory-child-asthma"
+    },
+    {
+      "nct_id": "NCT01696279",
+      "sha256": "6c5ca1e6179dee80e664024fa7ce24167b21f1160e747a0bdf0873a0f9376815",
+      "bucket": "nephrology-ckd"
+    },
+    {
+      "nct_id": "NCT05457842",
+      "sha256": "fa81c9af052a59ef22420805e10d3c9d986b6ca0b14af7cf1d875ff9d6cfba94",
+      "bucket": "oncology-phase2"
+    },
+    {
+      "nct_id": "NCT02545517",
+      "sha256": "e8836038823c0c6aa002c97fe60a9106375408ec5812930715253c5be2911b2e",
+      "bucket": "vaccine-phase3"
+    },
+    {
+      "nct_id": "NCT04252287",
+      "sha256": "86859753cde0351a9068c7febbb7e2c16444891b8c1cd743eed80b6e6917f3b0",
+      "bucket": "cardiology"
+    },
+    {
+      "nct_id": "NCT02771093",
+      "sha256": "fa06d1cf31afc6771a9ce205f2b16fe130857be72fa6b04bc691df2b0dfd479e",
+      "bucket": "diabetes-phase4"
+    },
+    {
+      "nct_id": "NCT02615002",
+      "sha256": "197ed12efb3d7e5c9ce433871487f32c24daaf3f396596c2b9b388d45eaf4246",
+      "bucket": "neurology-alzheimer"
+    },
+    {
+      "nct_id": "NCT03847896",
+      "sha256": "a6651b0cd37f880b4274bcd7c5567cd20ca68f5751c760acfb0b690fb391bc2f",
+      "bucket": "respiratory-child-asthma"
+    },
+    {
+      "nct_id": "NCT01901432",
+      "sha256": "66ddb20217772b8c6ac4d43523c57ff3e96450ab7fa60b574c52ce883d289327",
+      "bucket": "oncology-phase1"
+    },
+    {
+      "nct_id": "NCT03572972",
+      "sha256": "0a9bf5fe16b44cfecf82ec8267de5760a927e2c042e2bb6ca70781c2a4b40d1e",
+      "bucket": "observational-cohort"
+    },
+    {
+      "nct_id": "NCT04123613",
+      "sha256": "22dbb267147528aad43d12dd070151847d836adc85a2132cdfe1d23a0ff08dfb",
+      "bucket": "nephrology-ckd"
+    },
+    {
+      "nct_id": "NCT07705074",
+      "sha256": "9c65ff98f0cfca950d08ebee02e21a96b4fb1b852e19371e2b746f27844e8a65",
+      "bucket": "oncology-phase2"
+    },
+    {
+      "nct_id": "NCT05012943",
+      "sha256": "09451f0260fd372d1beaf077852731b0dbe87fef518f8dbf5d502363f6eb1c85",
+      "bucket": "vaccine-phase3"
+    },
+    {
+      "nct_id": "NCT02661217",
+      "sha256": "9a030a3bd5a30b355d8397c3dd80bc93148bf40c69ab10d807535776adc11c61",
+      "bucket": "cardiology"
+    },
+    {
+      "nct_id": "NCT02589626",
+      "sha256": "8cc50f337fd6d940dd556cf507bf2fbedae4a7814508c95568a542d6975f0a05",
+      "bucket": "diabetes-phase4"
+    },
+    {
+      "nct_id": "NCT04619420",
+      "sha256": "1667fc9e5464f7624fdd51fe807d76c5a476dcfff5e16e1244143abcb8302ca4",
+      "bucket": "neurology-alzheimer"
+    },
+    {
+      "nct_id": "NCT02782104",
+      "sha256": "0841730bec62e70daf6c82b3bc1a6fe2dca9798945eeaec2e158d41ae7e2be61",
+      "bucket": "psychiatry-depression"
+    },
+    {
+      "nct_id": "NCT04981717",
+      "sha256": "74e060455df50d688a93b4760e318f3cee4b805bdec0cbc553e546753ef57419",
+      "bucket": "respiratory-child-asthma"
+    },
+    {
+      "nct_id": "NCT03954704",
+      "sha256": "a93e77c628279c4534ac55895bf9bc4fab1b72809eaef6e7c630cdfde0caa19e",
+      "bucket": "oncology-phase1"
+    },
+    {
+      "nct_id": "NCT07522320",
+      "sha256": "75ee09edd4b0275ecbadc1cdf5ad6b03c4f6027fd6e6e827c1c63d04c30fcf57",
+      "bucket": "observational-cohort"
+    },
+    {
+      "nct_id": "NCT04072861",
+      "sha256": "d09532755a6b59b883ac95baa41e4908b33d58eada7deb3dc52be72523db3d45",
+      "bucket": "nephrology-ckd"
+    },
+    {
+      "nct_id": "NCT04819113",
+      "sha256": "ee1bd8053ce4986cc33ccdec1afba0388ce06d4441b3231ae766b4336e89ddd1",
+      "bucket": "vaccine-phase3"
+    },
+    {
+      "nct_id": "NCT04180696",
+      "sha256": "0501b9f3a6c4acf18a64053ba04de6c57050d25d62ae711b7acd118257ddc4a0",
+      "bucket": "cardiology"
+    },
+    {
+      "nct_id": "NCT03724981",
+      "sha256": "c02d09338376d9eb62aca711e198da6af67818c0e8820f51a1f4c14573b5a3ff",
+      "bucket": "diabetes-phase4"
+    },
+    {
+      "nct_id": "NCT02787746",
+      "sha256": "e0f06dfbfdbc43bf7cc99cf138964677af205052b42f52998fe496c8f7c8f0b1",
+      "bucket": "neurology-alzheimer"
+    },
+    {
+      "nct_id": "NCT07829510",
+      "sha256": "5d58d73f49386f325b16613a380c8936a9419d773419f2d41bbc83f4c0daf90e",
+      "bucket": "psychiatry-depression"
+    },
+    {
+      "nct_id": "NCT04823650",
+      "sha256": "d9652368e46df95434b52b6ce401a3db49f2a22b617241b55bc147f9119ab80e",
+      "bucket": "observational-cohort"
+    },
+    {
+      "nct_id": "NCT02431260",
+      "sha256": "8d2d073c45120eb79665559196383242991c6956f02b682b574259582b29650a",
+      "bucket": "oncology-phase2"
+    },
+    {
+      "nct_id": "NCT03691610",
+      "sha256": "22f39093287153ae69ba77fb301c842209ff9ca42764090dbf3d899c7f5ebfb0",
+      "bucket": "vaccine-phase3"
+    },
+    {
+      "nct_id": "NCT02924727",
+      "sha256": "6a0cc29bbefb24c4aadb5f4eec3cca1b45e2518fec89648dbf374184d9f676a1",
+      "bucket": "cardiology"
+    },
+    {
+      "nct_id": "NCT03548584",
+      "sha256": "e6da769b793d17bef126de78f0434f1164332124e4250f95832feb7426aa0a7f",
+      "bucket": "neurology-alzheimer"
+    },
+    {
+      "nct_id": "NCT02114879",
+      "sha256": "118c62df122a13e258d084eee4206f267a2823e8a95c5f7792ef0dfcfcd71050",
+      "bucket": "psychiatry-depression"
+    },
+    {
+      "nct_id": "NCT02495168",
+      "sha256": "3acfe2700f42312c1238bd160a4cde87aa6de7d758e6c8b6181614f8ad97257f",
+      "bucket": "respiratory-child-asthma"
+    },
+    {
+      "nct_id": "NCT02259114",
+      "sha256": "5dfd0caca396966ba58b99b79ff8624eddcbc93f66844a4d82c01aaa22472e1c",
+      "bucket": "oncology-phase1"
+    }
+  ],
+  "split": {
+    "test": [
+      "NCT01696279",
+      "NCT02259114",
+      "NCT02545517",
+      "NCT02588092",
+      "NCT02615002",
+      "NCT02661217",
+      "NCT02771093",
+      "NCT02787746",
+      "NCT02793154",
+      "NCT02980133",
+      "NCT03092934",
+      "NCT03572972",
+      "NCT03691610",
+      "NCT03847896",
+      "NCT04053764",
+      "NCT05263037",
+      "NCT06620523",
+      "NCT07522320",
+      "NCT07829510",
+      "NCT07974954"
+    ],
+    "development": [
+      "NCT00958633",
+      "NCT01736124",
+      "NCT01901432",
+      "NCT01934140",
+      "NCT01939158",
+      "NCT02040441",
+      "NCT02064387",
+      "NCT02112526",
+      "NCT02114879",
+      "NCT02207816",
+      "NCT02240680",
+      "NCT02319005",
+      "NCT02431260",
+      "NCT02495168",
+      "NCT02513472",
+      "NCT02517398",
+      "NCT02589626",
+      "NCT02614794",
+      "NCT02643303",
+      "NCT02723773",
+      "NCT02738151",
+      "NCT02759016",
+      "NCT02782104",
+      "NCT02872051",
+      "NCT02924727",
+      "NCT02959307",
+      "NCT03018938",
+      "NCT03044249",
+      "NCT03052725",
+      "NCT03098979",
+      "NCT03226457",
+      "NCT03264157",
+      "NCT03321968",
+      "NCT03330405",
+      "NCT03460756",
+      "NCT03478657",
+      "NCT03486314",
+      "NCT03531073",
+      "NCT03548584",
+      "NCT03560466",
+      "NCT03724981",
+      "NCT03727646",
+      "NCT03808948",
+      "NCT03811470",
+      "NCT03890666",
+      "NCT03930680",
+      "NCT03954704",
+      "NCT03988634",
+      "NCT03999996",
+      "NCT04072861",
+      "NCT04123613",
+      "NCT04153864",
+      "NCT04180696",
+      "NCT04252287",
+      "NCT04457973",
+      "NCT04506944",
+      "NCT04619420",
+      "NCT04677959",
+      "NCT04819113",
+      "NCT04823650",
+      "NCT04891978",
+      "NCT04981717",
+      "NCT05012943",
+      "NCT05026177",
+      "NCT05070247",
+      "NCT05108922",
+      "NCT05433584",
+      "NCT05457842",
+      "NCT05696444",
+      "NCT05744375",
+      "NCT05874804",
+      "NCT06080932",
+      "NCT06232408",
+      "NCT06350123",
+      "NCT07099833",
+      "NCT07705074",
+      "NCT07781579",
+      "NCT07811947",
+      "NCT07835490",
+      "NCT07904195"
+    ],
+    "pilot_train_only": [
+      "NCT02112526",
+      "NCT02723773",
+      "NCT02959307",
+      "NCT03044249",
+      "NCT03560466",
+      "NCT03808948",
+      "NCT03811470",
+      "NCT05070247",
+      "NCT05433584",
+      "NCT05696444"
+    ],
+    "folds": [
+      {
+        "train": [
+          "NCT00958633",
+          "NCT01736124",
+          "NCT01901432",
+          "NCT01934140",
+          "NCT01939158",
+          "NCT02040441",
+          "NCT02064387",
+          "NCT02112526",
+          "NCT02207816",
+          "NCT02240680",
+          "NCT02513472",
+          "NCT02517398",
+          "NCT02589626",
+          "NCT02614794",
+          "NCT02643303",
+          "NCT02723773",
+          "NCT02738151",
+          "NCT02759016",
+          "NCT02782104",
+          "NCT02872051",
+          "NCT02924727",
+          "NCT02959307",
+          "NCT03044249",
+          "NCT03052725",
+          "NCT03098979",
+          "NCT03226457",
+          "NCT03264157",
+          "NCT03321968",
+          "NCT03330405",
+          "NCT03460756",
+          "NCT03548584",
+          "NCT03560466",
+          "NCT03727646",
+          "NCT03808948",
+          "NCT03811470",
+          "NCT03890666",
+          "NCT03930680",
+          "NCT03954704",
+          "NCT03999996",
+          "NCT04072861",
+          "NCT04153864",
+          "NCT04180696",
+          "NCT04252287",
+          "NCT04457973",
+          "NCT04506944",
+          "NCT04619420",
+          "NCT04677959",
+          "NCT04823650",
+          "NCT04891978",
+          "NCT04981717",
+          "NCT05012943",
+          "NCT05026177",
+          "NCT05070247",
+          "NCT05433584",
+          "NCT05457842",
+          "NCT05696444",
+          "NCT05874804",
+          "NCT06080932",
+          "NCT06232408",
+          "NCT06350123",
+          "NCT07099833",
+          "NCT07705074",
+          "NCT07781579",
+          "NCT07811947",
+          "NCT07835490",
+          "NCT07904195"
+        ],
+        "validation": [
+          "NCT02114879",
+          "NCT02319005",
+          "NCT02431260",
+          "NCT02495168",
+          "NCT03018938",
+          "NCT03478657",
+          "NCT03486314",
+          "NCT03531073",
+          "NCT03724981",
+          "NCT03988634",
+          "NCT04123613",
+          "NCT04819113",
+          "NCT05108922",
+          "NCT05744375"
+        ]
+      },
+      {
+        "train": [
+          "NCT00958633",
+          "NCT01736124",
+          "NCT01901432",
+          "NCT01934140",
+          "NCT01939158",
+          "NCT02040441",
+          "NCT02064387",
+          "NCT02112526",
+          "NCT02114879",
+          "NCT02207816",
+          "NCT02240680",
+          "NCT02319005",
+          "NCT02431260",
+          "NCT02495168",
+          "NCT02517398",
+          "NCT02589626",
+          "NCT02614794",
+          "NCT02723773",
+          "NCT02738151",
+          "NCT02759016",
+          "NCT02782104",
+          "NCT02924727",
+          "NCT02959307",
+          "NCT03018938",
+          "NCT03044249",
+          "NCT03098979",
+          "NCT03321968",
+          "NCT03330405",
+          "NCT03460756",
+          "NCT03478657",
+          "NCT03486314",
+          "NCT03531073",
+          "NCT03548584",
+          "NCT03560466",
+          "NCT03724981",
+          "NCT03727646",
+          "NCT03808948",
+          "NCT03811470",
+          "NCT03954704",
+          "NCT03988634",
+          "NCT03999996",
+          "NCT04072861",
+          "NCT04123613",
+          "NCT04153864",
+          "NCT04180696",
+          "NCT04457973",
+          "NCT04506944",
+          "NCT04677959",
+          "NCT04819113",
+          "NCT04823650",
+          "NCT04891978",
+          "NCT04981717",
+          "NCT05012943",
+          "NCT05026177",
+          "NCT05070247",
+          "NCT05108922",
+          "NCT05433584",
+          "NCT05457842",
+          "NCT05696444",
+          "NCT05744375",
+          "NCT05874804",
+          "NCT06080932",
+          "NCT07705074",
+          "NCT07781579",
+          "NCT07835490",
+          "NCT07904195"
+        ],
+        "validation": [
+          "NCT02513472",
+          "NCT02643303",
+          "NCT02872051",
+          "NCT03052725",
+          "NCT03226457",
+          "NCT03264157",
+          "NCT03890666",
+          "NCT03930680",
+          "NCT04252287",
+          "NCT04619420",
+          "NCT06232408",
+          "NCT06350123",
+          "NCT07099833",
+          "NCT07811947"
+        ]
+      },
+      {
+        "train": [
+          "NCT01736124",
+          "NCT01901432",
+          "NCT01934140",
+          "NCT01939158",
+          "NCT02064387",
+          "NCT02112526",
+          "NCT02114879",
+          "NCT02240680",
+          "NCT02319005",
+          "NCT02431260",
+          "NCT02495168",
+          "NCT02513472",
+          "NCT02643303",
+          "NCT02723773",
+          "NCT02738151",
+          "NCT02872051",
+          "NCT02924727",
+          "NCT02959307",
+          "NCT03018938",
+          "NCT03044249",
+          "NCT03052725",
+          "NCT03098979",
+          "NCT03226457",
+          "NCT03264157",
+          "NCT03321968",
+          "NCT03330405",
+          "NCT03460756",
+          "NCT03478657",
+          "NCT03486314",
+          "NCT03531073",
+          "NCT03548584",
+          "NCT03560466",
+          "NCT03724981",
+          "NCT03808948",
+          "NCT03811470",
+          "NCT03890666",
+          "NCT03930680",
+          "NCT03954704",
+          "NCT03988634",
+          "NCT04072861",
+          "NCT04123613",
+          "NCT04153864",
+          "NCT04180696",
+          "NCT04252287",
+          "NCT04457973",
+          "NCT04506944",
+          "NCT04619420",
+          "NCT04819113",
+          "NCT04823650",
+          "NCT04891978",
+          "NCT04981717",
+          "NCT05012943",
+          "NCT05070247",
+          "NCT05108922",
+          "NCT05433584",
+          "NCT05457842",
+          "NCT05696444",
+          "NCT05744375",
+          "NCT05874804",
+          "NCT06080932",
+          "NCT06232408",
+          "NCT06350123",
+          "NCT07099833",
+          "NCT07705074",
+          "NCT07811947",
+          "NCT07904195"
+        ],
+        "validation": [
+          "NCT00958633",
+          "NCT02040441",
+          "NCT02207816",
+          "NCT02517398",
+          "NCT02589626",
+          "NCT02614794",
+          "NCT02759016",
+          "NCT02782104",
+          "NCT03727646",
+          "NCT03999996",
+          "NCT04677959",
+          "NCT05026177",
+          "NCT07781579",
+          "NCT07835490"
+        ]
+      },
+      {
+        "train": [
+          "NCT00958633",
+          "NCT01934140",
+          "NCT01939158",
+          "NCT02040441",
+          "NCT02112526",
+          "NCT02114879",
+          "NCT02207816",
+          "NCT02240680",
+          "NCT02319005",
+          "NCT02431260",
+          "NCT02495168",
+          "NCT02513472",
+          "NCT02517398",
+          "NCT02589626",
+          "NCT02614794",
+          "NCT02643303",
+          "NCT02723773",
+          "NCT02738151",
+          "NCT02759016",
+          "NCT02782104",
+          "NCT02872051",
+          "NCT02924727",
+          "NCT02959307",
+          "NCT03018938",
+          "NCT03044249",
+          "NCT03052725",
+          "NCT03226457",
+          "NCT03264157",
+          "NCT03330405",
+          "NCT03478657",
+          "NCT03486314",
+          "NCT03531073",
+          "NCT03560466",
+          "NCT03724981",
+          "NCT03727646",
+          "NCT03808948",
+          "NCT03811470",
+          "NCT03890666",
+          "NCT03930680",
+          "NCT03954704",
+          "NCT03988634",
+          "NCT03999996",
+          "NCT04072861",
+          "NCT04123613",
+          "NCT04252287",
+          "NCT04457973",
+          "NCT04506944",
+          "NCT04619420",
+          "NCT04677959",
+          "NCT04819113",
+          "NCT04891978",
+          "NCT05026177",
+          "NCT05070247",
+          "NCT05108922",
+          "NCT05433584",
+          "NCT05457842",
+          "NCT05696444",
+          "NCT05744375",
+          "NCT06080932",
+          "NCT06232408",
+          "NCT06350123",
+          "NCT07099833",
+          "NCT07781579",
+          "NCT07811947",
+          "NCT07835490",
+          "NCT07904195"
+        ],
+        "validation": [
+          "NCT01736124",
+          "NCT01901432",
+          "NCT02064387",
+          "NCT03098979",
+          "NCT03321968",
+          "NCT03460756",
+          "NCT03548584",
+          "NCT04153864",
+          "NCT04180696",
+          "NCT04823650",
+          "NCT04981717",
+          "NCT05012943",
+          "NCT05874804",
+          "NCT07705074"
+        ]
+      },
+      {
+        "train": [
+          "NCT00958633",
+          "NCT01736124",
+          "NCT01901432",
+          "NCT02040441",
+          "NCT02064387",
+          "NCT02112526",
+          "NCT02114879",
+          "NCT02207816",
+          "NCT02319005",
+          "NCT02431260",
+          "NCT02495168",
+          "NCT02513472",
+          "NCT02517398",
+          "NCT02589626",
+          "NCT02614794",
+          "NCT02643303",
+          "NCT02723773",
+          "NCT02759016",
+          "NCT02782104",
+          "NCT02872051",
+          "NCT02959307",
+          "NCT03018938",
+          "NCT03044249",
+          "NCT03052725",
+          "NCT03098979",
+          "NCT03226457",
+          "NCT03264157",
+          "NCT03321968",
+          "NCT03460756",
+          "NCT03478657",
+          "NCT03486314",
+          "NCT03531073",
+          "NCT03548584",
+          "NCT03560466",
+          "NCT03724981",
+          "NCT03727646",
+          "NCT03808948",
+          "NCT03811470",
+          "NCT03890666",
+          "NCT03930680",
+          "NCT03988634",
+          "NCT03999996",
+          "NCT04123613",
+          "NCT04153864",
+          "NCT04180696",
+          "NCT04252287",
+          "NCT04619420",
+          "NCT04677959",
+          "NCT04819113",
+          "NCT04823650",
+          "NCT04981717",
+          "NCT05012943",
+          "NCT05026177",
+          "NCT05070247",
+          "NCT05108922",
+          "NCT05433584",
+          "NCT05696444",
+          "NCT05744375",
+          "NCT05874804",
+          "NCT06232408",
+          "NCT06350123",
+          "NCT07099833",
+          "NCT07705074",
+          "NCT07781579",
+          "NCT07811947",
+          "NCT07835490"
+        ],
+        "validation": [
+          "NCT01934140",
+          "NCT01939158",
+          "NCT02240680",
+          "NCT02738151",
+          "NCT02924727",
+          "NCT03330405",
+          "NCT03954704",
+          "NCT04072861",
+          "NCT04457973",
+          "NCT04506944",
+          "NCT04891978",
+          "NCT05457842",
+          "NCT06080932",
+          "NCT07904195"
+        ]
+      }
+    ]
+  },
+  "buckets": {
+    "oncology-phase2": 11,
+    "vaccine-phase3": 11,
+    "cardiology": 12,
+    "diabetes-phase4": 10,
+    "neurology-alzheimer": 8,
+    "psychiatry-depression": 10,
+    "respiratory-child-asthma": 11,
+    "oncology-phase1": 10,
+    "observational-cohort": 8,
+    "nephrology-ckd": 9
+  }
+}
