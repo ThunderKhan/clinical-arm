@@ -1,7 +1,7 @@
 import pytest
 
 from clinical_arm import ranking, review
-from clinical_arm.passages import passages, score
+from clinical_arm.passages import passages, score, is_toc
 from clinical_arm.verify import planned_counts, screen
 
 
@@ -76,10 +76,14 @@ def test_partially_overlapping_windows_collapse():
              "end": first + len("patients with migraine") + 480}
     raw_b = {"page": 1, "start": max(0, second - 70),
              "end": second + len("patients with epilepsy") + 480}
+    # The context windows overlap, but the matched anchors are distinct
+    # clinical facts, so both must survive deduplication.
     assert 0.3 <= overlap_ratio(raw_a, raw_b) < 0.5
     result = passages([page])["indication"]
-    assert len(result) == 1
-    assert result[0]["snippet"].startswith("patients with migraine")
+    assert len(result) == 2
+    snippets = [item["snippet"] for item in result]
+    assert any("patients with migraine" in snippet for snippet in snippets)
+    assert any("patients with epilepsy" in snippet for snippet in snippets)
 
 
 def test_adjacent_distinct_evidence_preserved():
@@ -210,6 +214,54 @@ def test_numbered_section_evidence_is_not_toc():
     assert len(result) == 1
     assert result[0]["snippet"] == "2.1 Study duration: 24 weeks."
     assert page[result[0]["start"]:result[0]["end"]] == result[0]["snippet"]
+
+
+def test_is_toc_preserves_numbered_body_headings():
+    assert not is_toc("2.1 STUDY DURATION 24 WEEKS")
+    assert not is_toc("2.1 STUDY DURATION 24 WEEKS AND FOLLOW-UP")
+    assert not is_toc("2.1 PLANNED ENROLLMENT 120 PATIENTS")
+    assert is_toc("2.6. SAMPLE SIZE 22 2.7. SCREENING")
+    assert is_toc("SAMPLE SIZE 22 2.7")
+    assert is_toc("Table of contents: Study duration .... 12")
+
+
+def test_numbered_body_heading_is_evidence():
+    result = passages(["2.1 STUDY DURATION 24 WEEKS"])["study_duration"]
+    assert len(result) == 1
+    assert result[0]["snippet"] == "2.1 STUDY DURATION 24 WEEKS"
+
+
+def test_dotless_contents_entries_are_rejected():
+    page = ("Rationale for a phase Ib/II study 40 2. STUDY OBJECTIVES 40 "
+            "2.1 Primary objectives 40 2.2 Secondary objectives 41")
+    assert is_toc(page)
+    assert passages([page])["study_duration"] == []
+
+
+@pytest.mark.parametrize("text,values", [
+    ("A sample size of 120 participants was calculated based on previous study results.", [120]),
+    ("The planned enrollment is 120 participants, consistent with prior trials.", [120]),
+    ("The study will enroll 120 patients in the expansion cohort.", [120]),
+    ("Planned enrollment: 120 participants (actual enrollment 100).", [120]),
+    ("The study will enroll 120 patients to evaluate the actual effect of treatment.", [120]),
+    ("Sample size of 120 participants was selected based on published literature.", [120]),
+    ("A sample size of 120 participants was calculated using prior data.", [120]),
+    ("The study will enroll 120 patients, and previous data support this.", [120]),
+])
+def test_sample_size_exclusion_terms_must_qualify_the_count(text, values):
+    assert [item["value"] for item in passages([text])["estimated_sample_size"]] == values
+
+
+@pytest.mark.parametrize("text", [
+    "The study will enroll 120 patients in the treatment arm and 60 patients in the control arm.",
+    "The treatment arm will enroll 120 patients.",
+    "The study will enroll 120 patients in Arm A.",
+    "The control group will enroll 60 participants.",
+    "The study will enroll 120 patients in the treatment group.",
+])
+def test_arm_or_group_scoped_counts_are_not_study_totals(text):
+    assert passages([text])["estimated_sample_size"] == []
+    assert list(planned_counts([(1, " ".join(text.split()))])) == []
 
 
 def test_sample_size_planned_total_survives_dropout_and_sites():

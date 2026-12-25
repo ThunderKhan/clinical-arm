@@ -35,9 +35,17 @@ COUNT = re.compile(
 # ellipsis or a prose mention of the contents stays eligible as evidence.
 TOC_HEADING = re.compile(r"^\s*table of contents\b", re.I)
 TOC_REFERENCE = re.compile(r"(?:\.{3,}|…)\s*\d{1,4}\b")
+# A contents entry ends with its page number: the number is followed by dot
+# leaders, another section number, or the end of the snippet. A genuine
+# numbered body heading ("2.1 STUDY DURATION 24 WEEKS") continues with body
+# text, so it is not a contents entry.
+_TERMINAL = r"(?=\s*(?:\.{2,}|\d+(?:\.\d+)?|$))"
 TOC_SECTION = re.compile(
-    r"^\s*(?:\d+(?:\.\d+)+\.?\s+[A-Z][A-Z0-9 ,&./()'-]{2,}\s+\d{1,4}\b|"
-    r"[A-Z][A-Z0-9 ,&./()'-]{2,}\s+\d{1,4}\s+\d+(?:\.\d+)+)")
+    r"^\s*(?:\d+(?:\.\d+)+\.?\s+[A-Z][A-Z0-9 ,&./()'-]{2,}\s+\d{1,4}\b" + _TERMINAL +
+    r"|[A-Z][A-Z0-9 ,&./()'-]{2,}\s+\d{1,4}\s+\d+(?:\.\d+)(?:\.\d+)*(?=\s*(?:\.|,|;|$)))")
+# Dotless tables of contents still repeat section/page pairs
+# ("objectives 40 2.1 primary objectives 40 2.3").
+_SECTION_PAGE = re.compile(r"\b\d{1,4}\s+\d+(?:\.\d+)+\b")
 PAST_ACTUAL = re.compile(
     r"^[^\d]{0,60}?\b(?:was|were)\s+(?:enrolled|recruited|randomi[sz]ed|treated|"
     r"observed|reported|dosed|completed|included|analy[sz]ed)\b", re.I)
@@ -49,10 +57,47 @@ PER_UNIT_AFTER = re.compile(
     r"^\s*(?:(?:patients|participants|subjects)\s+)?"
     r"(?:(?:in|for|at)\s+)?(?:per|each)\s+(?:\w+\s+){0,3}" + _UNIT + r"\b|"
     r"^\s*(?:(?:patients|participants|subjects)\s*)?/\s*" + _UNIT + r"\b", re.I)
-SIZE_REJECT = re.compile(
-    r"\b(?:subgroup|evaluable|previous|prior|earlier|historical|published|"
-    r"original(?:ly)?|actual|cohort|sub-?stud(?:y|ies)|stratum\s+\d|"
+# Exclusion terms disqualify a count only when they qualify the matched
+# count itself, not when they appear anywhere in the surrounding passage.
+# Rationale words (previous study, prior trials, published data) explain why
+# a count was chosen and only matter before the matched number.
+RATIONALE_VETO = re.compile(
+    r"\b(?:previous|prior|earlier|historical|published|original(?:ly)?)\b", re.I)
+# Population-scope words describe who was counted and disqualify the count
+# when they sit next to the matched number. "actual" and "cohort" are
+# deliberately excluded: "(actual enrollment 100)" enumerates a different
+# count next to a planned total, and "expansion cohort" can describe the
+# whole study.
+SCOPE_VETO = re.compile(
+    r"\b(?:subgroup|evaluable|sub-?stud(?:y|ies)|stratum\s+\d|"
     r"effective\s+sample\s+size)\b", re.I)
+_VETO_CHARS = 25  # how far a scope term may sit before the matched number
+_VETO_TAIL_CHARS = 60  # post-number window; parenthesized enumerations skipped
+
+
+def _veto_disqualifies(text, hit):
+    """True when an exclusion term qualifies this matched count."""
+    before = text[max(0, hit.start() - _VETO_CHARS):hit.end()]
+    if RATIONALE_VETO.search(before) or SCOPE_VETO.search(before):
+        return True
+    tail = text[hit.end():hit.end() + _VETO_TAIL_CHARS]
+    # A veto inside parentheses describes a different enumeration, for
+    # example "(actual enrollment 100)" next to "planned enrollment: 120".
+    tail = re.sub(r"\([^)]*\)", "", tail)
+    return bool(SCOPE_VETO.search(tail))
+
+
+# A count scoped to a single treatment or control arm/group is not a
+# study-wide total. These patterns catch scoped subjects ("the treatment arm
+# will enroll") and scoped objects ("120 patients in Arm A").
+_PARTIAL_BEFORE = re.compile(
+    r"\b(?:treatment|control|experimental|placebo|active)\s+(?:arm|group)s?\b",
+    re.I)
+_PARTIAL_AFTER = re.compile(
+    r"\b(?:in|for|at|within)\s+(?:the\s+)?"
+    r"(?:treatment|control|experimental|placebo|active)\s+(?:arm|group)s?\b|"
+    r"\b(?:in|for|at|within)\s+(?:arm|group)\s+[a-z0-9]\b",
+    re.I)
 DOSE_COHORT = re.compile(
     r"\b(?:starting\s+(?:with|at)\s+(?:a\s+)?dose[- ]level|"
     r"(?:each|per|every)\s+DL|sequentially\b[^;]{0,80}\bdose[- ]levels?)\b",
@@ -68,8 +113,9 @@ def _per_unit(text, hit):
 
 def is_toc(snippet):
     references = len(TOC_REFERENCE.findall(snippet))
+    section_pages = len(_SECTION_PAGE.findall(snippet))
     return bool(TOC_HEADING.match(snippet) or TOC_SECTION.match(snippet)
-                or references >= 2)
+                or references >= 2 or section_pages >= 2)
 
 
 def normalize(value):
@@ -117,7 +163,7 @@ def planned_count_spans(pages):
             stop = min(hit.end()+120, end if end >= 0 else len(text))
             start, stop, snippet = _trim_span(text, start, stop)
             if (is_toc(snippet)
-                    or SIZE_REJECT.search(snippet)
+                    or _veto_disqualifies(text, hit)
                     or DOSE_COHORT.search(snippet)
                     or _per_unit(text, hit)
                     or PAST_ACTUAL.search(text[hit.end():stop])
@@ -125,6 +171,13 @@ def planned_count_spans(pages):
                     or (hit["future"] and re.search(
                         r"\d[\d,]*\s*(?:[-–—]|and|or|to)\s*$",
                         text[max(0, hit.start()-30):hit.start()], re.I))):
+                continue
+            before = text[max(0, hit.start() - 80):hit.start()]
+            if _PARTIAL_BEFORE.search(before):
+                continue
+            after = text[hit.end():hit.end() + 80]
+            partial = _PARTIAL_AFTER.search(after)
+            if partial and not re.search(r"\d", after[:partial.start()]):
                 continue
             count = int((hit["count"] or hit["future"]).replace(",", ""))
             if count > 0:

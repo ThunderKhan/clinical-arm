@@ -1,7 +1,7 @@
 """Rank PDF-only evidence candidates; scores are heuristics, not labels."""
 import re
 from .review import propose
-from .verify import PHASE, is_toc, window_spans
+from .verify import HEADINGS, PHASE, is_toc
 
 PATTERNS = {
     "study_title": r"\b(?:protocol title|study title|official title|full title)\b",
@@ -24,6 +24,12 @@ PARSED_ONLY = {"estimated_sample_size"}
 NUMBER = re.compile(r"\b\d[\d,]*\b")
 DURATION = re.compile(r"\b\d+\s*(?:days?|weeks?|months?|years?)\b", re.I)
 HISTORICAL = re.compile(r"\b(?:previous|prior|historical|published)\s+(?:study|trial|studies)\b", re.I)
+# Heading anchors for the fields review.propose proposes from window_spans;
+# used to give every candidate a matched-anchor core for deduplication.
+HEADING_PATTERNS = {
+    name: re.compile(r"\b(?:" + head + r")\b", re.I)
+    for name, head in HEADINGS.items()
+}
 # Regex candidate windows are roughly 550 characters. Two spans on the same
 # page are treated as the same source region when at least 30% of the shorter
 # span is shared (overlap coefficient = shared / shorter). Shifted windows
@@ -43,6 +49,42 @@ def overlap_ratio(first, second):
     return shared / shorter if shorter > 0 else 0.0
 
 
+def _anchor_overlap(first, second):
+    """Overlap of two anchor spans on the same page; 0 for different pages."""
+    if first[0] != second[0]:
+        return 0.0
+    shared = min(first[1], second[1]) - max(first[0], second[0])
+    if shared <= 0:
+        return 0.0
+    shorter = min(first[1] - first[0], second[1] - second[0])
+    return shared / shorter if shorter > 0 else 0.0
+
+
+_ANCHOR_GAP_CHARS = 200  # identical anchors this close on one page are a
+                         # repetition cluster, not distinct evidence
+
+
+def _duplicate_anchor(a, b):
+    """True when two same-page candidates duplicate one evidence anchor.
+
+    Deduplication is based on the matched anchor, not on the surrounding
+    context window: distinct clinical facts keep separate candidates, while
+    the same match (shifted windows around it) or a tight cluster of
+    identical anchors collapses to one.
+    """
+    if a["page"] != b["page"]:
+        return False
+    ca, cb = a.get("core"), b.get("core")
+    if ca is None or cb is None:
+        return (a["start"], a["end"]) == (b["start"], b["end"])
+    if _anchor_overlap(ca[:2], cb[:2]) >= 0.5:
+        return True
+    if ca[2].strip().casefold() == cb[2].strip().casefold():
+        if abs(ca[0] - cb[0]) <= _ANCHOR_GAP_CHARS:
+            return True
+    return False
+
+
 def score(field, snippet):
     """Prefer explicit field cues and nearby values; never infer an answer."""
     hits = len(list(re.finditer(PATTERNS[field], snippet, re.I)))
@@ -58,29 +100,47 @@ def score(field, snippet):
     return result
 
 
-def _candidate(page, text, start, stop):
+def _candidate(page, text, start, stop, core=None):
     """Build a trimmed candidate whose [start, end) offsets match text."""
     start = max(0, min(start, len(text)))
     stop = max(start, min(stop, len(text)))
     raw = text[start:stop]
     snippet = raw.strip()
     start += len(raw) - len(raw.lstrip())
-    return {"page": page, "start": start, "end": start + len(snippet), "snippet": snippet}
+    candidate = {"page": page, "start": start, "end": start + len(snippet),
+                 "snippet": snippet}
+    if core is not None:
+        candidate["core"] = core
+    return candidate
 
 
 def passages(page_texts):
     pages = [(i, " ".join(page.split())) for i, page in enumerate(page_texts, 1)]
     choices = propose(pages, with_spans=True)
-    choices["target_patient_population"] = [
-        {"page": page, "start": start, "end": end, "snippet": snippet}
-        for page, start, end, snippet in window_spans(pages, "target_patient_population")
-    ]
     for field, pattern in PATTERNS.items():
         candidates = list(choices.get(field, []))
+        # Candidates proposed by review.propose carry spans but no anchor;
+        # recover the matched anchor so deduplication compares evidence, not
+        # surrounding context windows. Fields without a heading pattern keep
+        # their regex-hit cores (or fall back to exact-span comparison).
+        headings_pattern = HEADING_PATTERNS.get(field)
+        for item in candidates:
+            if headings_pattern is None or "core" in item:
+                continue
+            match = headings_pattern.match(item["snippet"])
+            item["core"] = (
+                item["start"],
+                item["start"] + match.end(),
+                match.group(),
+            ) if match else (item["start"], item["end"], item["snippet"])
         if field not in PARSED_ONLY:
+            pat = re.compile(pattern, re.I)
             for page, text in pages:
-                for hit in re.finditer(pattern, text, re.I):
-                    candidates.append(_candidate(page, text, hit.start() - 70, hit.end() + 480))
+                for hit in pat.finditer(text):
+                    candidates.append(_candidate(
+                        page, text, hit.start() - 70, hit.end() + 480,
+                        (hit.start(), hit.end(), hit.group())))
+        # estimated_sample_size keeps the parsed planned_count_spans proposals.
         ranked = []
         seen = set()
         for item in candidates:
@@ -97,10 +157,13 @@ def passages(page_texts):
             -item["score"], item["page"], item["start"], item["end"], item["snippet"]))
         selected = []
         for item in ranked:
-            if any(overlap_ratio(item, old) >= OVERLAP_THRESHOLD for old in selected):
+            if any(_duplicate_anchor(item, old) for old in selected):
                 continue
             selected.append(item)
             if len(selected) == 3:
                 break
-        choices[field] = selected
+        choices[field] = [
+            {key: value for key, value in item.items() if key != "core"}
+            for item in selected
+        ]
     return choices

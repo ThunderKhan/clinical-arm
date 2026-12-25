@@ -82,19 +82,52 @@ Fold 0 candidate coverage out of 66 training protocols:
 | Field | With a possible passage |
 |---|---:|
 | Objective | 63 |
-| Inclusion | 57 |
-| Exclusion | 61 |
-| Primary endpoints | 52 |
-| Secondary endpoints | 46 |
-| Planned sample size | 38 |
-| Target population | 51 |
-| Title | 38 |
+| Inclusion | 60 |
+| Exclusion | 62 |
+| Primary endpoints | 54 |
+| Secondary endpoints | 49 |
+| Planned sample size | 32 |
+| Target population | 61 |
+| Title | 40 |
 | Phase | 47 |
 | Design | 59 |
-| Indication | 58 |
-| Therapeutic area | 5 |
-| Duration | 49 |
+| Indication | 61 |
+| Therapeutic area | 48 |
+| Duration | 48 |
 
-These values depend on text extraction and can include false positives.
-Resolve whether therapeutic area should be explicit or mapped via a documented
-taxonomy before annotation. Count this separately from explicit extraction.
+These figures were measured on the remediated retrieval pipeline
+(`feat/t003-01-evidence-retrieval`) over Fold 0 training data. They depend on
+text extraction and can include false positives; candidate availability is not
+verified extraction accuracy. Resolve whether therapeutic area should be
+explicit or mapped via a documented taxonomy before annotation. Count that
+separately from explicit extraction.
+
+## Dataset exposure incident (T003-01 review)
+
+During pre-remediation exploration for PR #5, an unguarded script iterated
+every PDF in `data/protocols/` without checking fold membership and printed
+sample-size comparison snippets for 53 studies. Echoed output containing
+held-out study IDs was captured for 19 of them, which are therefore no longer
+unseen for final evaluation:
+
+- Fold 0 validation (9): NCT02114879, NCT02319005, NCT02431260,
+  NCT03478657, NCT03724981, NCT03988634, NCT04819113, NCT05108922,
+  NCT05744375
+- Test (10): NCT01696279, NCT02588092, NCT02661217, NCT02980133,
+  NCT03092934, NCT03691610, NCT03847896, NCT04053764, NCT05263037,
+  NCT07829510
+
+No dataset partition was modified (`data/expanded/cohort.json` is untouched)
+and no held-out protocol text is reproduced here. Because rule tuning was
+informed by held-out content, any scoring involving these 19 IDs is not
+independent and must be treated as contaminated.
+
+Simplest resolution: keep the split frozen, exclude the 19 exposed IDs from
+final held-out scoring (or replace them with reserved IDs from the development
+bucket), and document the decision before any scoring is published.
+
+`scripts/step8_passages.py:prepare` enforces Fold training membership and PDF
+hash checks before any protocol is read; any other workflow that reads protocol
+PDFs must replicate that membership check. This safeguard constrains the
+repository's development and evaluation workflows only — it does not prevent
+arbitrary direct filesystem access, and no such claim is made.
