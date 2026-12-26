@@ -1,0 +1,126 @@
+<!doctype html><meta charset="utf-8"><title>Clinical ARM · Reference review</title>
+<style>
+body{margin:0;font:16px/1.6 system-ui;color:#193140;background:#f5f7fa}
+aside{position:fixed;inset:0 auto 0 0;width:335px;padding:24px;background:white;overflow:auto}
+main{margin-left:410px;max-width:830px;padding:25px}article{background:white;padding:24px;margin-bottom:22px;white-space:pre-wrap}
+button,select,input{font:inherit;padding:6px;margin:4px 0;max-width:100%}button{cursor:pointer}
+strong{color:#146355}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+</style>
+<aside>
+<strong>Clinical ARM · Reference review</strong>
+<p id="progress"></p>
+<select id="slot" aria-label="Study and field"></select>
+<button id="pendingSuggestion">Next suggestion</button>
+<section id="proposal" hidden>
+<strong id="source"></strong><p id="quote"></p>
+<button id="accept">Confirm excerpt</button>
+</section>
+<p>Search with Ctrl+F. Select exact text within one page. Add each required excerpt separately.</p>
+<input id="size" type="number" min="1" placeholder="Planned total">
+<select id="area" aria-label="Therapeutic area"></select>
+<button id="add">Add selection</button>
+<button id="unknown">Missing or ambiguous</button>
+<button id="clear">Reset field</button>
+<pre id="answer"></pre>
+<button id="next">Next pending</button>
+<button id="exportKey">Download references.json</button>
+<p>Download before closing. To resume, load your saved references below.</p>
+<input id="loadKey" type="file" accept=".json">
+</aside><main id="paper"></main>
+<script>
+const [docs,areas,refs,suggestions]=PAYLOAD
+const el=id=>document.getElementById(id)
+const keys=Object.keys(refs), slot=el('slot')
+for(const key of keys) slot.add(new Option(key,key))
+for(const a of ['Choose area',...areas]) el('area').add(new Option(a,a))
+let study, selection
+function show(){
+ const [id,field]=slot.value.split('/'), ref=refs[slot.value]
+ if(study!==id){
+  study=id
+  el('paper').replaceChildren()
+  docs[id].forEach((text,i)=>{
+   const h=document.createElement('strong'),p=document.createElement('article')
+   h.textContent='Page '+(i+1)
+   p.dataset.page=i+1
+   p.textContent=text
+   el('paper').append(h,p)
+  })
+  window.scrollTo(0,0)
+ }
+ selection=null
+ const tip=suggestions[slot.value]
+ el('proposal').hidden=!tip||ref.value!==null
+ if(!el('proposal').hidden){
+  el('source').textContent=field.replaceAll('_',' ')+' · AI suggestion · page '+tip.page
+  el('quote').textContent=tip.snippet
+  el('paper').querySelector('[data-page="'+tip.page+'"]').scrollIntoView()
+ }
+ el('size').hidden=field!=='estimated_sample_size'
+ el('area').hidden=field!=='therapeutic_area'
+ el('size').value=Number.isInteger(ref.value)?ref.value:''
+ el('area').selectedIndex=areas.indexOf(ref.value)+1
+ el('answer').textContent=JSON.stringify(ref,null,2)
+ el('progress').textContent=keys.filter(k=>refs[k].value!==null).length+' / '+keys.length+' reviewed'
+}
+el('paper').onmouseup=()=>{
+ const s=getSelection(), p=s.anchorNode?.nodeType===1?s.anchorNode:s.anchorNode?.parentElement
+ selection=p?.dataset.page && s.anchorNode===s.focusNode && s.toString().trim()?
+  {page:Number(p.dataset.page),snippet:s.toString().trim()}:null
+}
+slot.onchange=show
+el('pendingSuggestion').onclick=()=>{
+ for(let i=1;i<=keys.length;i++){
+  const j=(slot.selectedIndex+i)%keys.length
+  if(suggestions[keys[j]]&&refs[keys[j]].value===null){
+   slot.selectedIndex=j;show();return
+  }
+ }
+ alert('No more suggestions. Download your progress.')
+}
+el('accept').onclick=()=>{
+ const tip=suggestions[slot.value]
+ refs[slot.value]={value:[tip.snippet],evidence:[tip]}
+ show()
+ el('pendingSuggestion').click()
+}
+el('add').onclick=()=>{
+ if(!selection)return alert('Select text inside a single page first.')
+ const ref=refs[slot.value]
+ let evidence=[...ref.evidence,selection], value=evidence.map(e=>e.snippet)
+ if(!el('size').hidden){
+  value=Number(el('size').value)
+  if(!Number.isSafeInteger(value)||value<=0)return alert('Enter the planned study total.')
+  evidence=[selection]
+ }
+ if(!el('area').hidden){
+  value=el('area').value
+  if(!areas.includes(value))return alert('Choose an area.')
+  evidence=[selection]
+ }
+ refs[slot.value]={value,evidence}
+ show()
+}
+el('clear').onclick=()=>{refs[slot.value]={value:null,evidence:[]};show()}
+el('unknown').onclick=()=>{refs[slot.value]={value:'unknown',evidence:[]};show()}
+el('next').onclick=()=>{
+ for(let i=1;i<=keys.length;i++){
+  const j=(slot.selectedIndex+i)%keys.length
+  if(refs[keys[j]].value===null){slot.selectedIndex=j;show();return}
+ }
+ alert('Review complete. Download references.json.')
+}
+el('exportKey').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(refs,null,2)],{type:'application/json'}))
+ a.download='references.json';a.click()
+}
+el('loadKey').onchange=async e=>{
+ const data=JSON.parse(await e.target.files[0].text())
+ if(!keys.every(k=>Object.hasOwn(data,k)))return alert('Wrong review file')
+ for(const k of keys)if(refs[k].value===null&&data[k]?.value!=null)refs[k]=data[k]
+ show()
+ if(el('proposal').hidden) el('pendingSuggestion').click()
+}
+show()
+</script>

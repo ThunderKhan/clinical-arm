@@ -1,0 +1,79 @@
+import pytest
+from clinical_arm.evaluation import check_reference, score
+
+
+def test_wrong_answer_and_invalid_do_not_disappear():
+    result = score([
+        (["one"], dict(status="matched", value=["ONE"], seconds=1)),
+        (["two"], dict(status="matched", value=["three"], seconds=2)),
+        (["two"], dict(status="invalid_json", value="unknown", seconds=3)),
+        ("unknown", dict(status="abstained", value="unknown", seconds=4)),
+        ("unknown", dict(status="invalid_shape", value="unknown", seconds=5)),
+    ])
+    assert (result["tp"], result["fp"], result["fn"]) == (1, 1, 2)
+    assert result["f1"] == .4
+    assert result["json_valid"] == .8 and result["schema_valid"] == .6
+    assert result["missing"] == 2 and result["correct_abstentions"] == 1
+
+
+def test_no_positives():
+    result = score([("unknown", dict(status="abstained", value="unknown", seconds=1))])
+    assert result["f1"] is None
+
+
+@pytest.mark.parametrize("page", [0, -1, 2, True])
+def test_bad_page(page):
+    with pytest.raises(ValueError):
+        check_reference("objective", dict(value=["test"], evidence=[
+            dict(page=page, snippet="test")]), ["test"])
+
+
+def test_reference():
+    check_reference("study_title", dict(value=["test"], evidence=[
+        dict(page=1, snippet="test")]), ["a test"])
+    check_reference("phase", dict(value="unknown", evidence=[]), ["a test"])
+    with pytest.raises(ValueError):
+        check_reference("phase", dict(value=None, evidence=[]), ["a test"])
+
+
+def test_blind_workflow(tmp_path, monkeypatch):
+    import json
+    import sys
+    from pathlib import Path
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    import step17_evaluate as ev
+    monkeypatch.setattr(ev, "ROOT", tmp_path)
+    monkeypatch.setattr(ev, "PIN", tmp_path / "pin.json")
+    (tmp_path / "evaluation-excerpts.json").write_text("{}")
+    (tmp_path / "evaluation-title-spans.json").write_text("{}")
+    monkeypatch.setattr(ev, "extract_pdf", lambda p: dict(error=None, page_texts=["Protocol Title: Example"]))
+    (tmp_path / "pdf").mkdir()
+    (tmp_path / "pdf" / "demo.pdf").write_bytes(b"example")
+    cohort = json.dumps([dict(nct_id="demo", sha256=ev.digest(b"example"))])
+    for f in ("pin.json", "lock.json"):
+        (tmp_path / f).write_text(cohort)
+    monkeypatch.setattr(sys, "argv", ["eval"])
+    ev.main()
+    refs = tmp_path / "references.json"
+    answers = ev.read(refs)
+    assert len(answers) == 13
+    monkeypatch.setattr(sys, "argv", ["eval", "--freeze"])
+    with pytest.raises(ValueError, match="Check reference"):
+        ev.main()
+    for ref in answers.values():
+        ref["value"] = "unknown"
+    answers["demo/study_title"] = dict(value=["Example"], evidence=[dict(page=1, snippet="Example")])
+    refs.write_text(json.dumps(answers))
+    ev.main()
+    compile("".join(ev.read(tmp_path / "Compare.ipynb")["cells"][1]["source"]), "eval", "exec")
+    results = {k: dict(raw=json.dumps({k.split("/")[1]: v["value"]}), seconds=1)
+               for k, v in answers.items()}
+    path = tmp_path / "report.json"
+    path.write_text(json.dumps(dict(inputs=ev.read(tmp_path / "frozen.json")["inputs"],
+        revision=ev.REVISION, runs=dict(base=results, v1=results, v2=results))))
+    monkeypatch.setattr(sys, "argv", ["eval", "--score", str(path)])
+    ev.main()
+    assert ev.read(tmp_path / "metrics.json")["base"]["overall"]["f1"] == 1
+    refs.write_text(json.dumps({k: dict(value="unknown", evidence=[]) for k in answers}))
+    with pytest.raises(ValueError, match="Frozen"):
+        ev.main()
