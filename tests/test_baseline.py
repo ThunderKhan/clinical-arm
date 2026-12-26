@@ -40,3 +40,12 @@ def test_prompt_contract():
     assert '{"phase": ["exact excerpt"]}' in request("phase", [])
     assert '{"phase": "unknown"}' in request("phase", [])
     assert request("phase", []).endswith("[]")
+
+
+def test_buffered_rejects_incomplete_checkpoint(tmp_path):
+    from clinical_arm.baseline import checked_weights
+
+    path = tmp_path / "model.safetensors"
+    path.write_bytes(b"partial")
+    with pytest.raises(ValueError, match="pinned checkpoint"):
+        checked_weights(path)

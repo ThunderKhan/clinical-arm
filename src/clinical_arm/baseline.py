@@ -51,14 +51,38 @@ def validate(raw, field, inputs, candidates):
     return "matched", value, evidence
 
 
-def load_model(offline, threads):
+def checked_weights(path):
+    from hashlib import sha256
+    from pathlib import Path
+    data = Path(path).read_bytes()
+    if sha256(data).hexdigest() != "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe":
+        raise ValueError("Cached Qwen weights differ from the pinned checkpoint")
+    return data
+
+
+def load_model(offline, threads, buffered=False):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
     torch.set_num_threads(threads)
     options = dict(revision=REVISION, local_files_only=offline, trust_remote_code=False)
     tokenizer = AutoTokenizer.from_pretrained(MODEL, **options)
-    model = AutoModelForCausalLM.from_pretrained(
-        MODEL, torch_dtype=torch.float32, use_safetensors=True, **options)
+    if buffered:
+        from huggingface_hub import hf_hub_download
+        from safetensors.torch import load
+        from transformers import AutoConfig, GenerationConfig
+        path = hf_hub_download(MODEL, "model.safetensors", revision=REVISION,
+                               local_files_only=offline)
+        print("Reading and checking checkpoint bytes", flush=True)
+        weights = load(checked_weights(path))
+        print("Loading BF16 tensors on CPU", flush=True)
+        model = AutoModelForCausalLM.from_pretrained(
+            None, config=AutoConfig.from_pretrained(MODEL, **options),
+            state_dict=weights, torch_dtype=torch.bfloat16)
+        model.generation_config = GenerationConfig.from_pretrained(
+            MODEL, revision=REVISION, local_files_only=offline)
+    else:
+        model = AutoModelForCausalLM.from_pretrained(
+            MODEL, torch_dtype=torch.float32, use_safetensors=True, **options)
     return tokenizer, model.eval()
 
 
