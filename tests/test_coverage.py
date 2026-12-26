@@ -42,3 +42,40 @@ def test_cross_page_context():
     result = review_windows(["Primary endpoint ..... 2", "Primary endpoint", "continuation"], "primary_endpoints")
     assert [x["page"] for x in result[0]] == [2, 3]
     assert result[0][1]["snippet"] == "continuation"
+
+
+def test_continuation_requires_both_pages(monkeypatch):
+    from clinical_arm import coverage
+    import json
+    field = "exclusion_criteria"
+    first, second = "1. First exclusion", "2. Next exclusion"
+    decision = spec(first)
+    decision["continuation"] = [2, *spec(second)["span"][1:]]
+    pages = [first, second]
+    inputs = [dict(page=1, text=first)]
+    monkeypatch.setattr(coverage, "model_input", lambda *a, **kw: inputs)
+    row = dict(field=field, status="unreviewed")
+    assert extra_row(row, decision, pages, {}, {})["status"] == "retrieval_miss"
+    inputs.append(dict(page=2, text=second))
+    result = extra_row(row, decision, pages, {}, {})
+    assert json.loads(result["messages"][1]["content"])[field] == pages
+    decision["continuation"] = spec(first)["span"]
+    with pytest.raises(ValueError, match="continuation"):
+        extra_row(row, decision, pages, {}, {})
+
+
+def test_expanded_retrieval_preserves_pilot():
+    from clinical_arm.batch import model_input
+    field = "study_duration"
+    pages = ["", "", "Trial duration will be approximately 43 months"]
+    choices = {field: []}
+    assert model_input(pages, choices, field) == []
+    assert model_input(pages, choices, field, expanded=True)[0]["page"] == 3
+
+
+def test_inclusion_does_not_repeat_long_pilot_context():
+    from clinical_arm.batch import model_input
+    field = "inclusion_criteria"
+    pages = ["", "", "Inclusion criteria 1. " + "example " * 120]
+    choices = {field: []}
+    assert model_input(pages, choices, field, expanded=True) == model_input(pages, choices, field)

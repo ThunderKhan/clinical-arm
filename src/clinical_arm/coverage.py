@@ -42,8 +42,17 @@ def extra_row(row, spec, pages, choices, registry):
         value = n
     else:
         value = [quote]
-    inputs = model_input(pages, choices, field)
-    if not any(c["page"] == ev["page"] and quote in c["text"] for c in inputs):
+    inputs = model_input(pages, choices, field, expanded=True)
+    evidence = [ev]
+    if "continuation" in spec:
+        following = verify(pages, spec["continuation"])
+        if not field.endswith("_criteria") or following["page"] != ev["page"] + 1:
+            raise ValueError("invalid continuation")
+        evidence.append(following)
+        result["continuation"] = following
+        value.append(following["snippet"])
+    if not all(any(c["page"] == part["page"] and part["snippet"] in c["text"]
+                   for c in inputs) for part in evidence):
         return dict(result, status="retrieval_miss")
     return dict(result, status="silver", messages=[
         dict(role="user", content=request(field, inputs)),
@@ -106,7 +115,7 @@ def audit(data):
                 approved.add(field)
             elif decision["status"] != "pending":
                 raise ValueError("unknown review status")
-        for row in annotate(study, pages, pilot[study], approved, choices=choices):
+        for row in annotate(study, pages, pilot[study], approved, choices=choices, expanded=True):
             spec = extra[study].get(row["field"])
             if spec:
                 row = extra_row(row, spec, pages, choices, registry)

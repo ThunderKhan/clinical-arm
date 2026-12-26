@@ -86,13 +86,13 @@ def load_model(offline, threads, buffered=False):
     return tokenizer, model.eval()
 
 
-def infer(pages, fields, tokenizer, model, budget):
+def infer(pages, fields, tokenizer, model, budget, *, expanded=False):
     import torch
     pages = [" ".join(t.split()) for t in pages]
     choices = passages(pages)
     result = {}
     for field in fields:
-        inputs = model_input(pages, choices, field)
+        inputs = model_input(pages, choices, field, expanded=expanded)
         prompt = request(field, inputs)
         tokens = tokenizer.apply_chat_template(
             [dict(role="user", content=prompt)], add_generation_prompt=True,
