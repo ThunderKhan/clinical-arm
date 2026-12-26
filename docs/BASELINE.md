@@ -5,7 +5,7 @@ Use Python 3.12 in the project virtual environment.
 ```powershell
 python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements-baseline.txt
-python scripts/step12_baseline.py --fields study_title objective --max-new-tokens 96
+python scripts/step12_baseline.py --fields study_title objective --max-new-tokens 192
 python scripts/step12_baseline.py --offline --all-fields
 ```
 

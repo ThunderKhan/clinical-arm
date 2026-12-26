@@ -37,5 +37,6 @@ def test_count():
 
 
 def test_prompt_contract():
-    assert request("phase", []) == (
-        "Extract phase as a list of verbatim excerpts. Return JSON with key phase.\n[]")
+    assert '{"phase": ["exact excerpt"]}' in request("phase", [])
+    assert '{"phase": "unknown"}' in request("phase", [])
+    assert request("phase", []).endswith("[]")

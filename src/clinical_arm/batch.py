@@ -62,8 +62,12 @@ def model_input(pages, choices, field):
 
 
 def request(field, inputs):
-    rule = "an integer" if field == SIZE else "a list of verbatim excerpts"
-    prompt = f"Extract {field} as {rule}. Return JSON with key {field}.\n"
+    rule = "planned whole-study enrollment as a positive integer" if field == SIZE else "a list of exact excerpts"
+    shape = encode({field: 123 if field == SIZE else ["exact excerpt"]})
+    prompt = (f"Extract {field} as {rule} from the protocol. "
+              f"Return only one JSON object in this format: {shape}. "
+              f'If missing or ambiguous use {{"{field}": "unknown"}}. '
+              "No Markdown, no explanations, no outer array. Protocol pages:\n")
     return prompt + encode(inputs)
 
 
