@@ -71,8 +71,9 @@ def request(field, inputs):
     return prompt + encode(inputs)
 
 
-def annotate(study, pages, spans, approved):
-    choices = passages(pages)
+def annotate(study, pages, spans, approved, *, choices=None):
+    if choices is None:
+        choices = passages(pages)
     if not spans.keys() <= choices.keys():
         raise ValueError("unexpected field")
     rows = []
