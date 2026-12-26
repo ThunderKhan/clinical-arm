@@ -29,12 +29,12 @@ def discover(bucket):
     return [(study, bucket["bucket"]) for study in read(path)]
 
 
-def fetch(item):
+def fetch(item, *, records=RECORDS_DIR, protocols=PROTOCOLS_DIR):
     study, bucket = item
     if not re.fullmatch(r"NCT\d{8}", study):
         raise ValueError(study)
-    record = RECORDS_DIR / (study + ".json")
-    pdf = PROTOCOLS_DIR / (study + ".pdf")
+    record = records / (study + ".json")
+    pdf = protocols / (study + ".pdf")
     if not record.exists():
         save(record, json.dumps(api.get_study(study)))
     data = read(record)
@@ -64,7 +64,7 @@ def candidates(pool):
                 yield item
 
 
-def inspect_pdf(result):
+def inspect_pdf(result, *, root=ROOT):
     from hashlib import sha256
     from clinical_arm.cohort import fingerprint
     from clinical_arm.pdf_extract import extract_pdf
@@ -72,7 +72,7 @@ def inspect_pdf(result):
     study, bucket, data, url, pdf = result
     digest = sha256(pdf.read_bytes()).hexdigest()
     record_digest = sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
-    cache = ROOT / f"{study}.stats.json"
+    cache = root / f"{study}.stats.json"
     if cache.exists():
         cached = read(cache)
         if (cached["sha256"], cached["record_sha256"]) == (digest, record_digest):

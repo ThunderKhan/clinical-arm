@@ -1,0 +1,49 @@
+# Independent pilot
+
+Run step 7 first for the 100 original fingerprints. Step 16 replays a separate
+10-study lock, one per discovery bucket, selected in cached step 7 round-robin
+order after excluding prior local records and PDFs. It checks the PDF hashes
+and screens all 100 prior and earlier selected studies using cohort.related.
+This is heuristic screening. Prior external exposure cannot be ruled out.
+Do not tune on these studies or use them to select a checkpoint.
+
+Run from the project root in the activated environment.
+
+    python scripts/step16_holdout.py
+    python scripts/step17_evaluate.py
+
+Open data/expanded/evaluation/review.html locally. Review the full document
+without model predictions. Select exact excerpts, one per item. Capture all
+criteria and endpoints in their respective lists, including time points.
+Use the full official title, stated phase, design, indication, intended
+population, primary objective and overall study duration. For enrollment use
+the planned study total with supporting context. For therapeutic area choose
+the closest supported category and highlight the full title. Use unknown
+only after checking the PDF for absent or ambiguous information. Resolve
+uncertainty with a second reader. A blank slot blocks export.
+
+Download regularly and reload the latest saved file to resume. Replace
+data/expanded/evaluation/references.json with the completed download.
+Keep this folder private. Check prompt excerpts for personal information
+and permitted use before sending them to Colab.
+
+    python scripts/step17_evaluate.py --freeze
+
+Open Compare.ipynb in a GPU runtime. Upload prompts.json and the original
+clinical-arm-adapter.zip and clinical-arm-v2.zip together. The notebook
+checks exact file hashes. Keep the reference key local. Save predictions.json.
+
+    python scripts/step17_evaluate.py --score "$env:USERPROFILE\Downloads\predictions.json"
+
+Read metrics.json and audit.json in the evaluation directory. Each model
+receives identical expanded prompts and greedy decoding with a 256-token cap.
+Report cap hits, hardware and median generation seconds per field, excluding
+tokenization, retrieval and model loading. Each field is one exact-set decision
+(case and whitespace normalized, order ignored, multiplicity retained).
+A wrong accepted value counts as FP and, if an answer exists, FN.
+Rejected output cannot earn a correct abstention. Undefined ratios are null.
+Overall scores pool decisions. Filled fraction measures accepted output
+coverage. JSON validity uses the project parser including duplicate-key rejection.
+Manually inspect raw answers and page citations for partial credit, semantic
+errors and unsupported claims. Exact quotes alone cannot establish correctness.
+Ten studies give exploratory results only. No model scores are supplied yet.
