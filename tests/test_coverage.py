@@ -79,3 +79,28 @@ def test_inclusion_does_not_repeat_long_pilot_context():
     pages = ["", "", "Inclusion criteria 1. " + "example " * 120]
     choices = {field: []}
     assert model_input(pages, choices, field, expanded=True) == model_input(pages, choices, field)
+
+
+def test_derived_area_roundtrip():
+    from clinical_arm.baseline import validate
+    title = "Trial in Heart Failure"
+    row = dict(field=AREA, status="unreviewed")
+    choices = {AREA: []}
+    result = extra_row(row, spec(title, value="Cardiology"), [title], choices,
+                       {AREA: "Cardiology"})
+    assert result["status"] == "derived_silver"
+    text = result["messages"][1]["content"]
+    inputs = [dict(page=1, text=title)]
+    assert validate(text, AREA, inputs, [], expanded=True)[:2] == ("derived", "Cardiology")
+    assert validate(text, AREA, [], [], expanded=True)[0] == "unsupported"
+    assert validate(text, AREA, inputs, [])[0] == "invalid_shape"
+    assert validate(text.replace("Cardiology", "fake"), AREA, inputs, [], expanded=True)[0] == "invalid_shape"
+
+
+def test_derived_invisible_title_excluded():
+    title = "Trial in Heart Failure"
+    decision = spec(title, value="Cardiology")
+    decision["span"][0] = 3
+    result = extra_row(dict(field=AREA, status="missing_passage"), decision,
+                       ["", "", title], {AREA: []}, {AREA: "Cardiology"})
+    assert result["status"] == "retrieval_miss" and "messages" not in result

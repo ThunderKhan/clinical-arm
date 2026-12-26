@@ -8,7 +8,9 @@ After step 9 run `python scripts/step14_coverage.py`. The audit uses the pinned 
 
 The supplemental index records selected normalized PDF spans. Design phrases can describe only part of a design. Quoted durations must distinguish study length from treatment and follow-up. Counts target planned study-wide enrollment. Actual registry enrollment is not an equivalent target. A different estimated registry count is routed to review. Explicit conflict rationales accompany selected totals.
 
-Therapeutic area is a derived classification based on the protocol title. Registry categories are weak corroboration and may disagree in overlapping specialties. Even agreement does not create a verbatim answer. Both derived statuses stay outside the extractive export. Do not count them as gold or use the training audit for evaluation.
+Therapeutic area is a derived classification based on the protocol title. Registry categories are weak corroboration and may disagree in overlapping specialties. Even agreement does not create a verbatim answer. The separate derived.jsonl file contains derived_silver examples only when a category agrees with the registry and the full indexed title is visible in model context. The category choices cover this pilot taxonomy only. A disagreement stays in derived_review. The silver_by_field report counts direct extraction only, so therapeutic_area remains zero there. Use derived_examples for the separate classification count.
+
+The expanded therapeutic-area prompt asks for a category and title quote. The inference status derived checks vocabulary and literal quote presence only. It cannot prove the quote is a complete title or that the classification is correct. Default inference and step 13 still use the pilot contract. Do not count them as gold or use the training audit for evaluation.
 
 This is a partial annotation pass. Completeness of long lists and all protocol amendments has not been verified. Neither the validation nor test documents are part of this audit.
 

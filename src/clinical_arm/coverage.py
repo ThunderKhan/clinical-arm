@@ -3,7 +3,7 @@ from collections import Counter
 import json
 import re
 
-from .batch import annotate, verify, model_input, request, SIZE, PATTERNS
+from .batch import AREAS, annotate, verify, model_input, request, SIZE, PATTERNS
 from .cohort import training_ids, training_pages
 from .dataset import read, save, encode, fingerprints
 from .mapping import registry_to_pair
@@ -24,8 +24,15 @@ def extra_row(row, spec, pages, choices, registry):
     result = dict(row, evidence=ev, source="v2")
     if field == AREA:
         area = spec["value"]
-        result.update(category=area, registry_agrees=registry[field] == area,
-                      status="derived_review" if registry[field] != area else "derived_agreement")
+        result.update(category=area, registry_agrees=registry[field] == area, status="derived_review")
+        if area not in AREAS or not result["registry_agrees"]:
+            return result
+        inputs = model_input(pages, choices, field, expanded=True)
+        if not any(c["page"] == ev["page"] and quote in c["text"] for c in inputs):
+            return dict(result, status="retrieval_miss")
+        result.update(status="derived_silver", messages=[
+            dict(role="user", content=request(field, inputs, expanded=True)),
+            dict(role="assistant", content=encode({field: area, "evidence": quote}))])
         return result
     if field == SIZE:
         n = spec["value"]
@@ -92,7 +99,7 @@ def audit(data):
     root = data / "expanded/fold-0"
     out = root / "v2"
     out.mkdir(exist_ok=True, parents=True)
-    for name in ("report.json", "silver.jsonl", "audit.jsonl"):
+    for name in ("report.json", "silver.jsonl", "derived.jsonl", "audit.jsonl"):
         (out / name).unlink(missing_ok=True)
     if set(ids) != set(pilot) or set(ids) != set(extra):
         raise ValueError("annotation cohort mismatch")
@@ -118,14 +125,17 @@ def audit(data):
         for row in annotate(study, pages, pilot[study], approved, choices=choices, expanded=True):
             spec = extra[study].get(row["field"])
             if spec:
+                if row["field"] == AREA and spec["span"] != pilot[study].get("study_title"):
+                    raise ValueError("category evidence must be the indexed study title")
                 row = extra_row(row, spec, pages, choices, registry)
             if row["status"] in {"unreviewed", "missing_passage", "conflict"}:
                 row["review_windows"] = review_windows(pages, row["field"])
             records.append(row)
     silver = [r for r in records if r["status"] == "silver"]
-    report = dict(studies=len(ids), total=len(records), statuses=dict(Counter(r["status"] for r in records)),
+    derived = [r for r in records if r["status"] == "derived_silver"]
+    report = dict(derived_examples=len(derived), studies=len(ids), total=len(records), statuses=dict(Counter(r["status"] for r in records)),
                   silver_by_field={f:sum(r["field"] == f for r in silver) for f in PATTERNS})
-    for name, rows in (("silver", silver), ("audit", records)):
+    for name, rows in (("silver", silver), ("derived", derived), ("audit", records)):
         save(out / f"{name}.jsonl", "".join(encode(r)+"\n" for r in rows))
     save(out / "report.json", json.dumps(report, indent=2))
     return report

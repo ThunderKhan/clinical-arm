@@ -92,11 +92,24 @@ def model_input(pages, choices, field, *, expanded=False):
     texts.extend(section_windows(pages, field))
     if expanded:
         texts.extend(focused_windows(pages, field))
+        if field == "therapeutic_area":
+            texts.extend((c["page"], c["snippet"]) for c in choices.get("study_title", []))
     return [dict(page=i, text=STAFF.split(clean(t), maxsplit=1)[0][:1800])
             for i, t in texts if t]
 
 
-def request(field, inputs):
+AREAS = ("Allergy & Immunology", "Cardiology", "Endocrinology & Metabolism",
+         "Infectious Diseases", "Nephrology", "Neurology", "Oncology",
+         "Psychiatry", "Respiratory Medicine", "Urology")
+
+
+def request(field, inputs, *, expanded=False):
+    if expanded and field == "therapeutic_area":
+        return ("Classify the primary therapeutic area from the study title. "
+                "Use one of " + encode(AREAS) + ". Return only JSON with "
+                '"therapeutic_area" (one category) and "evidence" (the verbatim title). '
+                'If unclear return {"therapeutic_area":"unknown"}. Protocol pages:\n'
+                + encode(inputs))
     rule = "planned whole-study enrollment as a positive integer" if field == SIZE else "a list of exact excerpts"
     shape = encode({field: 123 if field == SIZE else ["exact excerpt"]})
     prompt = (f"Extract {field} as {rule} from the protocol. "
