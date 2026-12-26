@@ -3,7 +3,7 @@ import json
 import re
 from time import perf_counter
 
-from .batch import model_input, request
+from .batch import AREAS, model_input, request
 from .passages import passages
 from .ranking import SIZE
 
@@ -18,11 +18,23 @@ def unique_keys(pairs):
     return obj
 
 
-def validate(raw, field, inputs, candidates):
+def validate(raw, field, inputs, candidates, *, expanded=False):
     try:
         obj = json.loads(raw, object_pairs_hook=unique_keys)
     except (ValueError, RecursionError):
         return "invalid_json", "unknown", []
+    if expanded and field == "therapeutic_area":
+        if obj == {field: "unknown"}:
+            return "abstained", "unknown", []
+        if (not isinstance(obj, dict) or set(obj) != {field, "evidence"}
+                or obj[field] not in AREAS or not isinstance(obj["evidence"], str)
+                or not obj["evidence"].strip()):
+            return "invalid_shape", "unknown", []
+        quote = obj["evidence"]
+        for item in inputs:
+            if quote in item["text"]:
+                return "derived", obj[field], [dict(page=item["page"], snippet=quote)]
+        return "unsupported", "unknown", []
     if not isinstance(obj, dict) or set(obj) != {field}:
         return "invalid_shape", "unknown", []
     value = obj[field]
@@ -86,14 +98,14 @@ def load_model(offline, threads, buffered=False):
     return tokenizer, model.eval()
 
 
-def infer(pages, fields, tokenizer, model, budget):
+def infer(pages, fields, tokenizer, model, budget, *, expanded=False):
     import torch
     pages = [" ".join(t.split()) for t in pages]
     choices = passages(pages)
     result = {}
     for field in fields:
-        inputs = model_input(pages, choices, field)
-        prompt = request(field, inputs)
+        inputs = model_input(pages, choices, field, expanded=expanded)
+        prompt = request(field, inputs, expanded=expanded)
         tokens = tokenizer.apply_chat_template(
             [dict(role="user", content=prompt)], add_generation_prompt=True,
             return_tensors="pt")
@@ -108,7 +120,7 @@ def infer(pages, fields, tokenizer, model, budget):
         elapsed = perf_counter() - start
         answer = output[0, length:]
         raw = tokenizer.decode(answer, skip_special_tokens=True)
-        status, value, evidence = validate(raw, field, inputs, choices[field])
+        status, value, evidence = validate(raw, field, inputs, choices[field], expanded=expanded)
         result[field] = dict(status=status, value=value, evidence=evidence, raw=raw,
                              input_tokens=length, output_tokens=len(answer),
                              seconds=round(elapsed, 3))

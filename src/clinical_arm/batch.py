@@ -52,16 +52,64 @@ def section_windows(pages, field):
     return [(page, window) for _, page, window in windows[:3]]
 
 
-def model_input(pages, choices, field):
+FOCUSED = {
+    "objective": r"(?:primary (?:aim|objective)|purpose of this study)(?: of (?:this|the) (?:study|trial))?[: ]+(?:is )?(?:• | )?to ",
+    "study_duration": r"(?:maximum duration of subject involvement|participation will last|duration of (?:the )?(?:study|trial)|(?:study|trial) duration|duration of study participation).{0,70}?\d+\s*(?:months?|weeks?|years?|days?)",
+    "primary_endpoints": r"primary (?:efficacy )?(?:endpoint|outcome(?: measure)?)\b(?: of (?:this|the) (?:study|trial))?[: ]+(?:is |will be |• | |The |Change )",
+    "secondary_endpoints": r"secondary (?:endpoints|outcome measures) (?:are|include)",
+}
+
+
+def focused_windows(pages, field):
+    """Include direct statements, even when a heading is absent."""
+    if field == "exclusion_criteria":
+        hits = []
+        for page, text in enumerate(pages, 1):
+            for match in re.finditer(field.replace("_", " "), text, re.I):
+                tail = text[match.end():].lstrip(": ")
+                if tail and not re.match(r"(?:[1-9]\.|[-•]|[IE] 01)", tail):
+                    continue
+                hits.append((page, text[match.start():match.start()+1500]))
+                if page < len(pages) and len(tail) < 1500:
+                    hits.append((page+1, pages[page][:800]))
+                if len(hits) >= 4:
+                    return hits[:4]
+        return hits
+    if field not in FOCUSED:
+        return []
+    pattern = re.compile(FOCUSED[field], re.I)
+    hits = []
+    for i, text in enumerate(pages, 1):
+        for match in pattern.finditer(text):
+            hits.append((i, text[max(0, match.start()-30):match.start()+550]))
+    return hits if len(hits) <= 4 else hits[:2] + hits[-2:]
+
+
+def model_input(pages, choices, field, *, expanded=False):
     # Never use the answer, label offsets or registry to select context.
     texts = [(i, text) for i, text in enumerate(pages[:2], 1)]
     texts.extend((c["page"], c["snippet"]) for c in choices[field])
     texts.extend(section_windows(pages, field))
+    if expanded:
+        texts.extend(focused_windows(pages, field))
+        if field == "therapeutic_area":
+            texts.extend((c["page"], c["snippet"]) for c in choices.get("study_title", []))
     return [dict(page=i, text=STAFF.split(clean(t), maxsplit=1)[0][:1800])
             for i, t in texts if t]
 
 
-def request(field, inputs):
+AREAS = ("Allergy & Immunology", "Cardiology", "Endocrinology & Metabolism",
+         "Infectious Diseases", "Nephrology", "Neurology", "Oncology",
+         "Psychiatry", "Respiratory Medicine", "Urology")
+
+
+def request(field, inputs, *, expanded=False):
+    if expanded and field == "therapeutic_area":
+        return ("Classify the primary therapeutic area from the study title. "
+                "Use one of " + encode(AREAS) + ". Return only JSON with "
+                '"therapeutic_area" (one category) and "evidence" (the verbatim title). '
+                'If unclear return {"therapeutic_area":"unknown"}. Protocol pages:\n'
+                + encode(inputs))
     rule = "planned whole-study enrollment as a positive integer" if field == SIZE else "a list of exact excerpts"
     shape = encode({field: 123 if field == SIZE else ["exact excerpt"]})
     prompt = (f"Extract {field} as {rule} from the protocol. "
@@ -71,8 +119,9 @@ def request(field, inputs):
     return prompt + encode(inputs)
 
 
-def annotate(study, pages, spans, approved):
-    choices = passages(pages)
+def annotate(study, pages, spans, approved, *, choices=None, expanded=False):
+    if choices is None:
+        choices = passages(pages)
     if not spans.keys() <= choices.keys():
         raise ValueError("unexpected field")
     rows = []
@@ -87,7 +136,7 @@ def annotate(study, pages, spans, approved):
             rows.append(dict(row, status=status))
             continue
         evidence = verify(pages, spans[field])
-        inputs = model_input(pages, choices, field)
+        inputs = model_input(pages, choices, field, expanded=expanded)
         quote = evidence["snippet"]
         visible = any(c["page"] == evidence["page"] and quote in c["text"] for c in inputs)
         if field == SIZE:
