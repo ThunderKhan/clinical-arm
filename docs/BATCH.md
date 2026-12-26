@@ -12,7 +12,7 @@ The committed fold0-spans index contains page numbers, zero-based half-open char
 
 The script reads training PDFs via the shared membership and fingerprint guard. It checks every selected quote and excludes approved fields. Per-study checkpoints depend on code, normalized text, annotations and approval state. Run again to resume. Only consume aggregate files after a successful run with report.json.
 
-In data/expanded/fold-0/batch-66, silver.jsonl contains weak field examples. Each prompt uses the first two page prefixes plus up to three field candidates. The same input builder should be used for inference. Contact trimming is heuristic. Review before sharing. No automatic changes to human decisions.
+In data/expanded/fold-0/batch-66, silver.jsonl contains weak field examples. Each prompt uses the first two page prefixes plus up to three field candidates. Objectives, criteria and endpoints also use up to three 1,600-character windows beginning at matching headings. These remain weak labels. A bounded section can omit amendments or other eligibility groups. The same input builder should be used for inference. Contact trimming is heuristic. Review before sharing. No automatic changes to human decisions.
 
 review.jsonl contains unresolved fields. Use step 10 for review. A retrieval miss means a selected quote was absent from inference context. Missing passages and unreviewed fields cannot be used as negative labels. Counts with competing values require review.
 

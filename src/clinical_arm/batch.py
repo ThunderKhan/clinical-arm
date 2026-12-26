@@ -25,10 +25,38 @@ def verify(pages, span):
     return dict(page=page, snippet=quote)
 
 
+SECTION = {
+    "objective": r"primary objectives?",
+    "inclusion_criteria": r"inclusion criteria",
+    "exclusion_criteria": r"exclusion criteria",
+    "primary_endpoints": r"primary endpoints?",
+    "secondary_endpoints": r"secondary endpoints?",
+}
+
+
+def section_windows(pages, field):
+    """Bounded heading search independent of annotations and registry labels."""
+    if field not in SECTION:
+        return []
+    pattern = re.compile(r"\b" + SECTION[field] + r"\b", re.I)
+    windows = []
+    for page, text in enumerate(pages, 1):
+        for match in pattern.finditer(text):
+            tail = text[match.end():].lstrip(": ")
+            if len(tail) < 50 or tail.startswith(("...", "…", "#")):
+                continue
+            window = text[match.start():match.start()+1600]
+            score = int(match[0][0].isupper()) + int(tail[0].isupper() or tail[0].isdigit() or tail[0] in "•-")
+            windows.append((score, page, window))
+    windows.sort(key=lambda item: -item[0])
+    return [(page, window) for _, page, window in windows[:3]]
+
+
 def model_input(pages, choices, field):
     # Never use the answer, label offsets or registry to select context.
     texts = [(i, text) for i, text in enumerate(pages[:2], 1)]
     texts.extend((c["page"], c["snippet"]) for c in choices[field])
+    texts.extend(section_windows(pages, field))
     return [dict(page=i, text=STAFF.split(clean(t), maxsplit=1)[0][:1800])
             for i, t in texts if t]
 

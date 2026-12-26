@@ -46,3 +46,20 @@ def test_visible_only():
     assert silver["status"] == "silver"
     assert "@" not in silver["messages"][0]["content"]
     assert quote in silver["messages"][1]["content"]
+
+
+def test_long_section_visible_without_answer_offsets():
+    field = "inclusion_criteria"
+    quote = "1. Adults " + "with documented history " * 35 + "2. Consent required."
+    pages = ["Cover", "", "Inclusion Criteria: " + quote + " Exclusion Criteria"]
+    row = next(r for r in batch.annotate("study", pages, {field: [3, 20, 20 + len(quote), span(3, quote)[3]]}, set())
+               if r["field"] == field)
+    assert row["status"] == "silver"
+    assert quote in row["messages"][0]["content"]
+
+
+def test_section_windows_skip_contents_and_keep_stable_cap():
+    pages = ["Primary endpoint ......." + " 10" * 40] + [
+        "Primary endpoint: The outcome is " + str(i) * 70 for i in range(5)]
+    assert [p for p, _ in batch.section_windows(pages, "primary_endpoints")] == [2, 3, 4]
+    assert not batch.section_windows(pages, "study_title")
