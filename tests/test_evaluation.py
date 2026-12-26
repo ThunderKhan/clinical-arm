@@ -44,6 +44,7 @@ def test_blind_workflow(tmp_path, monkeypatch):
     import step17_evaluate as ev
     monkeypatch.setattr(ev, "ROOT", tmp_path)
     monkeypatch.setattr(ev, "PIN", tmp_path / "pin.json")
+    (tmp_path / "evaluation-excerpts.json").write_text("{}")
     (tmp_path / "evaluation-title-spans.json").write_text("{}")
     monkeypatch.setattr(ev, "extract_pdf", lambda p: dict(error=None, page_texts=["Protocol Title: Example"]))
     (tmp_path / "pdf").mkdir()

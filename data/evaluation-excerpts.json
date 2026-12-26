@@ -1,0 +1,176 @@
+{
+  "NCT02165761/target_patient_population": [
+    1,
+    359,
+    380,
+    "3897a8ec4419fa444752337b44cd90ef53eafdabfc8a85562eab74fd03a24051"
+  ],
+  "NCT04539938/phase": [
+    1,
+    228,
+    235,
+    "c33607debdcdcf786591ba427663b6cc17495b39c6e51297b7b8b596b1c3c6e4"
+  ],
+  "NCT04539938/study_design": [
+    1,
+    205,
+    227,
+    "5f59d18c6d51974e2ae23329f37d7dbdca0fa6daf6bfd9943dce8efe81aceefa"
+  ],
+  "NCT04539938/indication": [
+    1,
+    315,
+    397,
+    "502018f2d37fd0869a7f507ad733825f72d2d25439c497f003e53a1debff1aa9"
+  ],
+  "NCT04539938/target_patient_population": [
+    1,
+    301,
+    397,
+    "a9cc59eebda797dc5bf0d89c040df392edc160c7d226bd7d0419b1d140593215"
+  ],
+  "NCT04762680/phase": [
+    1,
+    1593,
+    1605,
+    "9d722ea0878d8650eeca22afe81d54f3b3dac7dbc035a3dd6073a9851bf65c3f"
+  ],
+  "NCT04762680/target_patient_population": [
+    1,
+    248,
+    280,
+    "045afdf278bd446f5c767e19a49505b2e40eb9da0dbe0b591b8385d35869ea6f"
+  ],
+  "NCT02787044/study_title": [
+    1,
+    83,
+    242,
+    "7876c518c4462499e5abb2cd2edb0e99f0885dedc45635b898cf331e40a721cc"
+  ],
+  "NCT06370715/phase": [
+    2,
+    87,
+    94,
+    "d7cd6c1fdc6e7e317610501bae5d1dd3d76ebfe82a760d55ee7905a50f779e7d"
+  ],
+  "NCT06370715/study_design": [
+    2,
+    50,
+    85,
+    "2e92f0ac8427d93758d15bd9dd084e17a0e355211fd0050d5706edde42d302d9"
+  ],
+  "NCT06370715/indication": [
+    2,
+    156,
+    180,
+    "d578724a4511568a3cdb761474d1ca1551c34bf739d8d89fe9fd73f299dfbb77"
+  ],
+  "NCT06370715/target_patient_population": [
+    2,
+    136,
+    189,
+    "091e3e57d2f0955a8b71cb8e72d35c4aea76aa3f5855148fee90c95a6d4cb2cf"
+  ],
+  "NCT02788513/phase": [
+    1,
+    565,
+    583,
+    "9ada1cf7f8c95434c2171e3dde3b915c39f12c483f3bd010cba89f373188bd75"
+  ],
+  "NCT02788513/study_design": [
+    1,
+    217,
+    288,
+    "6121d885b209a61f26f9e9637f9035a0a0545585711739e55d3a0a68eada6b45"
+  ],
+  "NCT02788513/indication": [
+    1,
+    428,
+    475,
+    "7093d3a84b829f0ff6babc99604cd30f8b1eb54e9862c5e50cf66612acb22845"
+  ],
+  "NCT02788513/target_patient_population": [
+    1,
+    414,
+    475,
+    "a8601e0c4f38149d953353ed29bf473a8c5daa63700ad9eed9cd1cdf94501263"
+  ],
+  "NCT03482882/study_design": [
+    1,
+    19,
+    29,
+    "400656e9d3d8a17a81984d6956b7161443d9156d7e5114bda2353e71cfd7f905"
+  ],
+  "NCT03482882/indication": [
+    1,
+    108,
+    142,
+    "c40a6079c434ca18232ea821781bc72605e238ae21e85dec20dd58a3d94a6e3f"
+  ],
+  "NCT03482882/target_patient_population": [
+    1,
+    96,
+    142,
+    "21786e8280e69fc4db0bac7ebd24241edc33d0291a8e3458a5b1a37723b37860"
+  ],
+  "NCT05755906/study_title": [
+    1,
+    384,
+    742,
+    "19f4a7026aa1a52868f693bf4c85c72235f6a811739276f39dc8803b2406a378"
+  ],
+  "NCT05755906/study_design": [
+    1,
+    386,
+    459,
+    "eb922632f0bbe9e01dd8b5d02cb29bbeb3c221b1a8fa2da95a651ed1a8e3b1c3"
+  ],
+  "NCT05755906/indication": [
+    1,
+    684,
+    728,
+    "83bd581d71c6312ceafe90a0b3b4484a88c5b8ea8f7143fbd7e12a79e8ae8f6b"
+  ],
+  "NCT02315066/phase": [
+    1,
+    106,
+    113,
+    "b0a6d4d68e695000a4833281a0ed869d552c79286d3a3b66e453e0f856935b89"
+  ],
+  "NCT02315066/study_design": [
+    1,
+    115,
+    148,
+    "1f6e76ff721ac2710225a1593964d914c970755659ab496c496de5b7cc0bbee0"
+  ],
+  "NCT02315066/indication": [
+    1,
+    235,
+    282,
+    "1148cdbc171a0188183f9989126c47c3e7138812d9038ece79900915d9713b39"
+  ],
+  "NCT02315066/target_patient_population": [
+    1,
+    221,
+    282,
+    "4158b2bb436f26322a042e07271058524c5e43862af207fe47c0ee7a8ba65f6e"
+  ],
+  "NCT02605642/study_design": [
+    1,
+    169,
+    207,
+    "10bad89e78156472741c830b505e5759d85144ecad4f91cfd58fcd8bd3da9c81"
+  ],
+  "NCT02605642/indication": [
+    1,
+    271,
+    290,
+    "2f69e9d71640fa1711fdceca42fb620d1c351fdbca61cf3431aa6a1ac6c3f1e9"
+  ],
+  "NCT02605642/target_patient_population": [
+    1,
+    257,
+    371,
+    "eb9865dcb95098e6b23b4d3e0d9c8c0d18830dfee61d9e8b1f9c9005bb277a1c"
+  ]
+}

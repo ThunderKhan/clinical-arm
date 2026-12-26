@@ -55,3 +55,10 @@ mismatch suppresses a suggestion. Verify the complete title against the
 original page before confirming. Report this as AI-assisted review.
 Two titles with fragmented text remain pending. Consult the PDFs rather
 than treating extraction failures as missing study information.
+
+The second review batch adds 29 proposed excerpts for titles, phase, design,
+indication and population. Load your saved JSON before starting. Import fills
+only blank slots. Verify scope and completeness before confirming, especially
+for fields that may need multiple quotes. Skip questionable suggestions.
+Two title excerpts preserve fragmented PDF spacing. Check visually against
+page 1. These reference offsets never enter the inference prompts.

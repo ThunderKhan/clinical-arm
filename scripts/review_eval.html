@@ -10,10 +10,10 @@ strong{color:#146355}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1
 <strong>Clinical ARM · Reference review</strong>
 <p id="progress"></p>
 <select id="slot" aria-label="Study and field"></select>
-<button id="pendingTitle">Next suggested title</button>
+<button id="pendingSuggestion">Next suggestion</button>
 <section id="proposal" hidden>
 <strong id="source"></strong><p id="quote"></p>
-<button id="accept">Confirm complete title</button>
+<button id="accept">Confirm excerpt</button>
 </section>
 <p>Search with Ctrl+F. Select exact text within one page. Add each required excerpt separately.</p>
 <input id="size" type="number" min="1" placeholder="Planned total">
@@ -52,7 +52,7 @@ function show(){
  const tip=suggestions[slot.value]
  el('proposal').hidden=!tip||ref.value!==null
  if(!el('proposal').hidden){
-  el('source').textContent='AI suggestion · page '+tip.page
+  el('source').textContent=field.replaceAll('_',' ')+' · AI suggestion · page '+tip.page
   el('quote').textContent=tip.snippet
   el('paper').querySelector('[data-page="'+tip.page+'"]').scrollIntoView()
  }
@@ -69,20 +69,20 @@ el('paper').onmouseup=()=>{
   {page:Number(p.dataset.page),snippet:s.toString().trim()}:null
 }
 slot.onchange=show
-el('pendingTitle').onclick=()=>{
+el('pendingSuggestion').onclick=()=>{
  for(let i=1;i<=keys.length;i++){
   const j=(slot.selectedIndex+i)%keys.length
   if(suggestions[keys[j]]&&refs[keys[j]].value===null){
    slot.selectedIndex=j;show();return
   }
  }
- alert('No more suggested titles. Download your progress.')
+ alert('No more suggestions. Download your progress.')
 }
 el('accept').onclick=()=>{
  const tip=suggestions[slot.value]
  refs[slot.value]={value:[tip.snippet],evidence:[tip]}
  show()
- el('pendingTitle').click()
+ el('pendingSuggestion').click()
 }
 el('add').onclick=()=>{
  if(!selection)return alert('Select text inside a single page first.')
@@ -118,8 +118,9 @@ el('exportKey').onclick=()=>{
 el('loadKey').onchange=async e=>{
  const data=JSON.parse(await e.target.files[0].text())
  if(!keys.every(k=>Object.hasOwn(data,k)))return alert('Wrong review file')
- for(const k of keys)refs[k]=data[k]
+ for(const k of keys)if(refs[k].value===null&&data[k]?.value!=null)refs[k]=data[k]
  show()
+ if(el('proposal').hidden) el('pendingSuggestion').click()
 }
 show()
 </script>

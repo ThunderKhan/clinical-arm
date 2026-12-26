@@ -32,17 +32,17 @@ def notebook(expected):
     return dict(nbformat=4, nbformat_minor=4, metadata={"accelerator": "GPU"}, cells=cells)
 
 
-def title_suggestions(docs):
-    spans = read(PIN.with_name("evaluation-title-spans.json"))
+def review_suggestions(docs):
+    spans = {k + "/study_title": v for k, v in
+             read(PIN.with_name("evaluation-title-spans.json")).items()}
+    spans.update(read(PIN.with_name("evaluation-excerpts.json")))
     suggestions = {}
-    for study, pages in docs.items():
-        if study not in spans:
-            continue
-        page, start, end, expected = spans[study]
-        if 1 <= page <= len(pages):
-            title = pages[page-1][start:end]
-            if digest(title.encode()) == expected:
-                suggestions[study + "/study_title"] = dict(page=page, snippet=title)
+    for key, (page, start, end, expected) in spans.items():
+        pages = docs.get(key.split("/")[0], [])
+        if 1 <= page <= len(pages) and 0 <= start < end <= len(pages[page-1]):
+            text = pages[page-1][start:end]
+            if digest(text.encode()) == expected:
+                suggestions[key] = dict(page=page, snippet=text)
     return suggestions
 
 
@@ -85,8 +85,8 @@ def main():
         save(keyfile, json.dumps(template, indent=2))
     if not args.freeze and not args.score:
         html = Path(__file__).with_name("review_eval.html").read_text(encoding="utf8")
-        suggestions = title_suggestions(docs)
-        print(len(suggestions), "title suggestions available for review")
+        suggestions = review_suggestions(docs)
+        print(sum(refs.get(k, {}).get("value") is None for k in suggestions), "suggestions available for review")
         payload = json.dumps([docs, AREAS, refs or template, suggestions]).replace("<", r"\u003c")
         save(ROOT / "review.html", html.replace("PAYLOAD", payload))
         print(len(tasks), "reference slots in", keyfile)
