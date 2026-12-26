@@ -30,14 +30,6 @@ HEADING_PATTERNS = {
     name: re.compile(r"\b(?:" + head + r")\b", re.I)
     for name, head in HEADINGS.items()
 }
-# Regex candidate windows are roughly 550 characters. Two spans on the same
-# page are treated as the same source region when at least 30% of the shorter
-# span is shared (overlap coefficient = shared / shorter). Shifted windows
-# around the same passage can share 35-47% (e.g. NCT07781579) or more; 0.3
-# removes those duplicates while retaining adjacent, non-overlapping evidence.
-OVERLAP_THRESHOLD = 0.3
-
-
 def overlap_ratio(first, second):
     """Overlap length / shorter span; 0 for different pages or disjoint spans."""
     if first["page"] != second["page"]:
@@ -50,9 +42,7 @@ def overlap_ratio(first, second):
 
 
 def _anchor_overlap(first, second):
-    """Overlap of two anchor spans on the same page; 0 for different pages."""
-    if first[0] != second[0]:
-        return 0.0
+    """Overlap of two half-open intervals already known to share a page."""
     shared = min(first[1], second[1]) - max(first[0], second[0])
     if shared <= 0:
         return 0.0
@@ -74,6 +64,8 @@ def _duplicate_anchor(a, b):
     """
     if a["page"] != b["page"]:
         return False
+    if "value" in a and "value" in b:
+        return a["value"] == b["value"]
     ca, cb = a.get("core"), b.get("core")
     if ca is None or cb is None:
         return (a["start"], a["end"]) == (b["start"], b["end"])
@@ -82,7 +74,8 @@ def _duplicate_anchor(a, b):
     if ca[2].strip().casefold() == cb[2].strip().casefold():
         if abs(ca[0] - cb[0]) <= _ANCHOR_GAP_CHARS:
             return True
-    return False
+    # Nearby cues within almost identical windows share one evidence slot.
+    return abs(ca[0] - cb[0]) <= 150 and overlap_ratio(a, b) >= 0.75
 
 
 def score(field, snippet):
@@ -148,7 +141,7 @@ def passages(page_texts):
             # TOC policy is defined once in verify.is_toc and applied before scoring.
             if not snippet or is_toc(snippet):
                 continue
-            key = (item["page"], item["start"], item["end"])
+            key = (item["page"], item["start"], item["end"], item.get("value"))
             if key in seen:
                 continue
             seen.add(key)
@@ -157,6 +150,8 @@ def passages(page_texts):
             -item["score"], item["page"], item["start"], item["end"], item["snippet"]))
         selected = []
         for item in ranked:
+            if "value" in item and any(old["value"] == item["value"] for old in selected):
+                continue
             if any(_duplicate_anchor(item, old) for old in selected):
                 continue
             selected.append(item)

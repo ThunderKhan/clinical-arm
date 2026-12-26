@@ -86,7 +86,7 @@ Fold 0 candidate coverage out of 66 training protocols:
 | Exclusion | 62 |
 | Primary endpoints | 54 |
 | Secondary endpoints | 49 |
-| Planned sample size | 32 |
+| Planned sample size | 29 |
 | Target population | 61 |
 | Title | 40 |
 | Phase | 47 |
@@ -122,12 +122,17 @@ and no held-out protocol text is reproduced here. Because rule tuning was
 informed by held-out content, any scoring involving these 19 IDs is not
 independent and must be treated as contaminated.
 
-Simplest resolution: keep the split frozen, exclude the 19 exposed IDs from
-final held-out scoring (or replace them with reserved IDs from the development
-bucket), and document the decision before any scoring is published.
+Preserve v1 for development and incident reproducibility. Do not describe
+the original test set as untouched. Before independent scoring, reserve
+fresh, unrelated studies outside this development history and freeze a
+separate evaluation manifest. Never substitute training studies.
 
-`scripts/step8_passages.py:prepare` enforces Fold training membership and PDF
-hash checks before any protocol is read; any other workflow that reads protocol
-PDFs must replicate that membership check. This safeguard constrains the
-repository's development and evaluation workflows only — it does not prevent
-arbitrary direct filesystem access, and no such claim is made.
+Use clinical_arm.cohort.training_ids and training_pages for development
+probes. Step 8 checks membership before opening each PDF and verifies the
+digest before parsing. This does not restrict direct filesystem access.
+
+The enrollment parser abstains on scoped counts, sometimes losing plausible
+totals. For example NCT02040441's group wording now needs manual review.
+Different candidate values may represent amendments or PDF extraction errors.
+The top three are review suggestions only. Keep multiple totals unresolved
+until verified against the original page.

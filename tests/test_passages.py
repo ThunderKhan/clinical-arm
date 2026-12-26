@@ -52,9 +52,8 @@ def test_empty_document():
 
 
 def test_overlap_metric_boundaries_and_adjacent_spans():
-    from clinical_arm.passages import OVERLAP_THRESHOLD, overlap_ratio
+    from clinical_arm.passages import overlap_ratio
 
-    assert OVERLAP_THRESHOLD == 0.3
     first = {"page": 1, "start": 0, "end": 100}
     assert overlap_ratio(first, {"page": 1, "start": 0, "end": 100}) == 1.0
     assert overlap_ratio(first, {"page": 1, "start": 25, "end": 75}) == 1.0
@@ -65,7 +64,7 @@ def test_overlap_metric_boundaries_and_adjacent_spans():
     assert overlap_ratio(first, {"page": 2, "start": 0, "end": 100}) == 0.0
 
 
-def test_partially_overlapping_windows_collapse():
+def test_distinct_indications_survive_context_overlap():
     from clinical_arm.passages import overlap_ratio
 
     page = ("patients with migraine " + "filler " * 50 +
@@ -395,3 +394,30 @@ def test_sample_size_proposal_and_consumers_keep_contract():
         "page": 1,
         "snippet": "The planned enrollment is 120 participants across 12 sites",
     }]
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("Approximately 100 patients will be enrolled to enable approximately 80 evaluable patients.", [100]),
+    ("9.8.1 Original sample size planning A sample size of 4650 patients", []),
+    ("Cohort B1 will enroll up to approximately 20 patients with TNBC.", []),
+    ("Cohort E1: Up to approximately 20 patients will be enrolled.", []),
+    ("The sample size of 40 subjects in the MM cohort", []),
+    ("30 subjects will be enrolled into Part 1, Schedule 1.", []),
+    ("The study will enroll 10, 20 or 40 patients.", []),
+    ("The study will enroll 1,200 patients.", [1200]),
+])
+def test_count_scope(text, expected):
+    assert [c["value"] for c in passages([text])["estimated_sample_size"]] == expected
+
+
+def test_revised_count_survives_repeated_initial_count():
+    pages = ["Sample size of 4,650 patients."] * 4 + ["Sample size of 5,650 patients."]
+    assert {c["value"] for c in passages(pages)["estimated_sample_size"]} == {4650, 5650}
+
+
+def test_anchor_coordinates_and_cluster():
+    from clinical_arm.passages import _anchor_overlap
+    assert _anchor_overlap((10, 20), (15, 30)) == .5
+    assert _anchor_overlap((10, 20), (20, 30)) == 0
+    pages = ["Study design: randomized " + "detail " * 100, "Observational study"]
+    assert [c["page"] for c in passages(pages)["study_design"]] == [1, 2]

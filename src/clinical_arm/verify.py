@@ -24,7 +24,7 @@ COUNT = re.compile(
     r"sample size|will (?:enroll|enrol|recruit|randomize))"
     r"[\s:=-]*(?:(?:is|of|approximately|up to|about|a total of)\s+)*"
     rf"(?P<count>{COUNT_NUMBER})\b"
-    r"(?![.,]\d|\s*(?:%|percent\b|sites?\b|cent(?:er|re)s?\b|investigators?\b|"
+    r"(?![.,]\d|,\s+\d|\s*(?:%|percent\b|sites?\b|cent(?:er|re)s?\b|investigators?\b|"
     r"(?:treatment\s+|study\s+|dose\s+)?(?:arms?|groups?|cohorts?|events?|parts?|"
     r"countries?|visits?|cycles?|levels?|strata?|stratum)\b|"
     r"(?:[-–—]|and|or|to)\s*\d))|"
@@ -71,33 +71,31 @@ RATIONALE_VETO = re.compile(
 SCOPE_VETO = re.compile(
     r"\b(?:subgroup|evaluable|sub-?stud(?:y|ies)|stratum\s+\d|"
     r"effective\s+sample\s+size)\b", re.I)
-_VETO_CHARS = 25  # how far a scope term may sit before the matched number
-_VETO_TAIL_CHARS = 60  # post-number window; parenthesized enumerations skipped
+
+# Scope ends at a clause boundary or the next population count.
+NEXT_COUNT = re.compile(r"\b\d[\d,]*\s+(?:\w+\s+){0,2}(?:patients|participants|subjects)\b", re.I)
+_PARTIAL_BEFORE = re.compile(
+    r"\b(?:arm|group|cohort|part|schedule)s?\b", re.I)
+_PARTIAL_AFTER = re.compile(
+    r"\b(?:in|into|for|within)\s+(?:the\s+)?"
+    r"(?:(?:[\w-]+\s+){0,2}(?:arm|group)|(?:cohort|part|schedule)\s+[\w-]+|"
+    r"(?!expansion\b)[\w-]+\s+cohort)\b", re.I)
 
 
 def _veto_disqualifies(text, hit):
-    """True when an exclusion term qualifies this matched count."""
-    before = text[max(0, hit.start() - _VETO_CHARS):hit.end()]
-    if RATIONALE_VETO.search(before) or SCOPE_VETO.search(before):
+    """Scope exclusions to this sentence and stop at the next count."""
+    start = max(text.rfind(sep, 0, hit.start()) for sep in (". ", "; ")) + 1
+    subject = text[start:hit.start()]
+    prefix = subject.rsplit(", ", 1)[-1]
+    if (RATIONALE_VETO.search(prefix) or SCOPE_VETO.search(prefix + hit.group())
+            or _PARTIAL_BEFORE.search(subject)):
         return True
-    tail = text[hit.end():hit.end() + _VETO_TAIL_CHARS]
-    # A veto inside parentheses describes a different enumeration, for
-    # example "(actual enrollment 100)" next to "planned enrollment: 120".
+    tail = re.split(r"[.;,]\s+|\s+to (?:enable|obtain|ensure)\b", text[hit.end():], 1, flags=re.I)[0]
+    tail = NEXT_COUNT.split(tail, 1)[0]
     tail = re.sub(r"\([^)]*\)", "", tail)
-    return bool(SCOPE_VETO.search(tail))
+    return bool(SCOPE_VETO.search(tail) or _PARTIAL_AFTER.search(tail))
 
 
-# A count scoped to a single treatment or control arm/group is not a
-# study-wide total. These patterns catch scoped subjects ("the treatment arm
-# will enroll") and scoped objects ("120 patients in Arm A").
-_PARTIAL_BEFORE = re.compile(
-    r"\b(?:treatment|control|experimental|placebo|active)\s+(?:arm|group)s?\b",
-    re.I)
-_PARTIAL_AFTER = re.compile(
-    r"\b(?:in|for|at|within)\s+(?:the\s+)?"
-    r"(?:treatment|control|experimental|placebo|active)\s+(?:arm|group)s?\b|"
-    r"\b(?:in|for|at|within)\s+(?:arm|group)\s+[a-z0-9]\b",
-    re.I)
 DOSE_COHORT = re.compile(
     r"\b(?:starting\s+(?:with|at)\s+(?:a\s+)?dose[- ]level|"
     r"(?:each|per|every)\s+DL|sequentially\b[^;]{0,80}\bdose[- ]levels?)\b",
@@ -171,13 +169,6 @@ def planned_count_spans(pages):
                     or (hit["future"] and re.search(
                         r"\d[\d,]*\s*(?:[-–—]|and|or|to)\s*$",
                         text[max(0, hit.start()-30):hit.start()], re.I))):
-                continue
-            before = text[max(0, hit.start() - 80):hit.start()]
-            if _PARTIAL_BEFORE.search(before):
-                continue
-            after = text[hit.end():hit.end() + 80]
-            partial = _PARTIAL_AFTER.search(after)
-            if partial and not re.search(r"\d", after[:partial.start()]):
                 continue
             count = int((hit["count"] or hit["future"]).replace(",", ""))
             if count > 0:

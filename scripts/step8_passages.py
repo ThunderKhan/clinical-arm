@@ -1,7 +1,6 @@
 """Generate PDF-only candidates for one training fold, never its validation or test IDs."""
 import argparse
 from collections import Counter
-import hashlib
 import json
 from pathlib import Path
 import sys
@@ -9,27 +8,15 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from clinical_arm.config import DATA_DIR, PROTOCOLS_DIR
 from clinical_arm.passages import passages
-from clinical_arm.pdf_extract import extract_pdf
+from clinical_arm.cohort import training_ids, training_pages
 from clinical_arm.review import save
 
 
 def prepare(cohort, fold):
-    split = cohort["split"]
-    selection = split["folds"][fold]
-    train = set(selection["train"])
-    blocked = set(selection["validation"]) | set(split["test"])
-    if train & blocked or not train <= set(split["development"]):
-        raise ValueError("unsafe training selection")
-    fingerprints = {row["nct_id"]: row["sha256"] for row in cohort["studies"]}
+    train = training_ids(cohort, fold)
     counts = Counter()
-    for study in sorted(train):
-        pdf = PROTOCOLS_DIR / f"{study}.pdf"
-        if hashlib.sha256(pdf.read_bytes()).hexdigest() != fingerprints[study]:
-            raise ValueError(f"PDF changed for {study}")
-        extraction = extract_pdf(pdf)
-        if extraction["error"]:
-            raise ValueError(study)
-        choices = passages(extraction["page_texts"])
+    for study in train:
+        choices = passages(training_pages(cohort, fold, study, PROTOCOLS_DIR))
         counts.update({k: int(bool(v)) for k, v in choices.items()})
         yield dict(study_id=study, candidates=choices)
     print(len(train), "training studies. Passage availability:", dict(counts))
