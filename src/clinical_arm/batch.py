@@ -61,6 +61,12 @@ def model_input(pages, choices, field):
             for i, t in texts if t]
 
 
+def request(field, inputs):
+    rule = "an integer" if field == SIZE else "a list of verbatim excerpts"
+    prompt = f"Extract {field} as {rule}. Return JSON with key {field}.\n"
+    return prompt + encode(inputs)
+
+
 def annotate(study, pages, spans, approved):
     choices = passages(pages)
     if not spans.keys() <= choices.keys():
@@ -91,9 +97,7 @@ def annotate(study, pages, spans, approved):
             value = [quote]
         row.update(evidence=evidence, status="silver" if visible else "retrieval_miss")
         if visible:
-            rule = "an integer" if field == SIZE else "a list of verbatim excerpts"
-            prompt = f"Extract {field} as {rule}. Return JSON with key {field}.\n"
-            row["messages"] = [dict(role="user", content=prompt + encode(inputs)),
+            row["messages"] = [dict(role="user", content=request(field, inputs)),
                                dict(role="assistant", content=encode({field: value}))]
         rows.append(row)
     return rows
