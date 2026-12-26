@@ -4,6 +4,7 @@ from hashlib import sha256
 from itertools import combinations
 import json
 
+from .annotation import context, hint
 from .cohort import related, training_ids, training_pages
 from .mapping import registry_to_pair
 from .passages import passages
@@ -35,7 +36,7 @@ def example(key, decision, pages, conflict):
             if field == SIZE else "Return a list of verbatim supporting excerpts.")
     prompt = f"Extract {field} from these protocol pages. {rule} Use JSON with key {field}.\n"
     return dict(key, evidence=row["evidence"], messages=[
-        dict(role="user", content=prompt + encode(row["input"])),
+        dict(role="user", content=prompt + encode(context(row))),
         dict(role="assistant", content=encode(row["output"])),
     ])
 
@@ -101,11 +102,14 @@ def build(data, fold):
             if decision["status"] != "pending":
                 raise ValueError(f"invalid status for {study} {field}")
             priority, reason, ranked, suggestion = rank(field, items, labels[field])
-            queue.append(dict(key, priority=priority, reason=reason, candidates=ranked))
+            tier, value = hint(field, ranked, suggestion)
+            queue.append(dict(key, priority=priority, reason=reason, candidates=ranked,
+                              tier=tier, suggestion=value))
             if suggestion:
                 silver.append(dict(key, scope="item", source="machine", evidence=[suggestion]))
     queue.sort(key=lambda r: ("high", "normal", "low").index(r["priority"]))
     report = dict(studies=len(ids), family_pairs_checked=len(ids)*(len(ids)-1)//2,
+                  review_types=dict(Counter(r["tier"] for r in queue)),
                   pending=len(queue), machine_items=len(silver), approved=len(train),
                   approved_studies=len({r["study_id"] for r in train}),
                   competing_counts=conflicts,
