@@ -32,6 +32,20 @@ def notebook(expected):
     return dict(nbformat=4, nbformat_minor=4, metadata={"accelerator": "GPU"}, cells=cells)
 
 
+def title_suggestions(docs):
+    spans = read(PIN.with_name("evaluation-title-spans.json"))
+    suggestions = {}
+    for study, pages in docs.items():
+        if study not in spans:
+            continue
+        page, start, end, expected = spans[study]
+        if 1 <= page <= len(pages):
+            title = pages[page-1][start:end]
+            if digest(title.encode()) == expected:
+                suggestions[study + "/study_title"] = dict(page=page, snippet=title)
+    return suggestions
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--freeze", action="store_true")
@@ -71,7 +85,9 @@ def main():
         save(keyfile, json.dumps(template, indent=2))
     if not args.freeze and not args.score:
         html = Path(__file__).with_name("review_eval.html").read_text(encoding="utf8")
-        payload = json.dumps([docs, AREAS, refs or template]).replace("<", r"\u003c")
+        suggestions = title_suggestions(docs)
+        print(len(suggestions), "title suggestions available for review")
+        payload = json.dumps([docs, AREAS, refs or template, suggestions]).replace("<", r"\u003c")
         save(ROOT / "review.html", html.replace("PAYLOAD", payload))
         print(len(tasks), "reference slots in", keyfile)
         return

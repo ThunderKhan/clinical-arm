@@ -47,3 +47,11 @@ coverage. JSON validity uses the project parser including duplicate-key rejectio
 Manually inspect raw answers and page citations for partial credit, semantic
 errors and unsupported claims. Exact quotes alone cannot establish correctness.
 Ten studies give exploratory results only. No model scores are supplied yet.
+
+Eight title suggestions were located by an AI assistant reading protocol
+pages before inference. These offsets are evaluation annotations only.
+Never import them into training, retrieval or prompt generation. A hash
+mismatch suppresses a suggestion. Verify the complete title against the
+original page before confirming. Report this as AI-assisted review.
+Two titles with fragmented text remain pending. Consult the PDFs rather
+than treating extraction failures as missing study information.

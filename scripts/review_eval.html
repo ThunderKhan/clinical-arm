@@ -10,6 +10,11 @@ strong{color:#146355}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1
 <strong>Clinical ARM · Reference review</strong>
 <p id="progress"></p>
 <select id="slot" aria-label="Study and field"></select>
+<button id="pendingTitle">Next suggested title</button>
+<section id="proposal" hidden>
+<strong id="source"></strong><p id="quote"></p>
+<button id="accept">Confirm complete title</button>
+</section>
 <p>Search with Ctrl+F. Select exact text within one page. Add each required excerpt separately.</p>
 <input id="size" type="number" min="1" placeholder="Planned total">
 <select id="area" aria-label="Therapeutic area"></select>
@@ -23,7 +28,7 @@ strong{color:#146355}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1
 <input id="loadKey" type="file" accept=".json">
 </aside><main id="paper"></main>
 <script>
-const [docs,areas,refs]=PAYLOAD
+const [docs,areas,refs,suggestions]=PAYLOAD
 const el=id=>document.getElementById(id)
 const keys=Object.keys(refs), slot=el('slot')
 for(const key of keys) slot.add(new Option(key,key))
@@ -44,6 +49,13 @@ function show(){
   window.scrollTo(0,0)
  }
  selection=null
+ const tip=suggestions[slot.value]
+ el('proposal').hidden=!tip||ref.value!==null
+ if(!el('proposal').hidden){
+  el('source').textContent='AI suggestion · page '+tip.page
+  el('quote').textContent=tip.snippet
+  el('paper').querySelector('[data-page="'+tip.page+'"]').scrollIntoView()
+ }
  el('size').hidden=field!=='estimated_sample_size'
  el('area').hidden=field!=='therapeutic_area'
  el('size').value=Number.isInteger(ref.value)?ref.value:''
@@ -57,6 +69,21 @@ el('paper').onmouseup=()=>{
   {page:Number(p.dataset.page),snippet:s.toString().trim()}:null
 }
 slot.onchange=show
+el('pendingTitle').onclick=()=>{
+ for(let i=1;i<=keys.length;i++){
+  const j=(slot.selectedIndex+i)%keys.length
+  if(suggestions[keys[j]]&&refs[keys[j]].value===null){
+   slot.selectedIndex=j;show();return
+  }
+ }
+ alert('No more suggested titles. Download your progress.')
+}
+el('accept').onclick=()=>{
+ const tip=suggestions[slot.value]
+ refs[slot.value]={value:[tip.snippet],evidence:[tip]}
+ show()
+ el('pendingTitle').click()
+}
 el('add').onclick=()=>{
  if(!selection)return alert('Select text inside a single page first.')
  const ref=refs[slot.value]
