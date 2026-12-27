@@ -1,5 +1,11 @@
 # Clinical ARM
 
+## Run Studio
+
+Run `docker compose up --build` in the repository, then open http://localhost:3000.
+For inference, put the original Colab adapter in `models/clinical-arm-v3.zip` before startup.
+Without it, the app starts in preview mode. See [Studio setup](docs/STUDIO.md).
+
 **Task 002** — [100-study cohort and five-fold validation plan](docs/VALIDATION.md).
 The commands below describe the original ten-study pilot.
 

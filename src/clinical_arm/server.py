@@ -221,9 +221,23 @@ def create_app(tokenizer, model):
     return app
 
 
-def local_app(path, threads):
+def docker_app(path, threads):
+    if not path.exists():
+        print("Preview only. Place clinical-arm-v3.zip in models/ and restart for inference.")
+        return create_app(None, None)
+    return local_app(path, threads, populate_cache=True)
+
+
+def local_app(path, threads, *, populate_cache=False):
     if sha256(path.read_bytes()).hexdigest() != V3:
         raise ValueError("Select the original clinical-arm-v3.zip from Colab.")
+    if populate_cache:
+        from huggingface_hub import hf_hub_download, try_to_load_from_cache
+        for filename in ("config.json", "generation_config.json", "tokenizer_config.json",
+                         "tokenizer.json", "vocab.json", "merges.txt", "model.safetensors"):
+            if not isinstance(try_to_load_from_cache(MODEL, filename, revision=REVISION), str):
+                print(f"Downloading pinned model file {filename}")
+                hf_hub_download(MODEL, filename, revision=REVISION)
     tokenizer, base = load_model(offline=True, threads=threads, buffered=True)
     model, digest = attach(base, path)
     if digest != V3:

@@ -1,5 +1,23 @@
 # Clinical ARM Studio
 
+## Docker Compose
+
+Start Docker Desktop with Linux containers. From the repository root run
+`docker compose up --build`. Open http://localhost:3000 after startup.
+Press Ctrl+C to stop. Port 3000 is published only on the local loopback interface.
+No local Python or Node installation is required.
+
+For inference, place the original Colab ZIP at `models/clinical-arm-v3.zip`
+before starting. Leave it out to preview documents without extraction.
+An invalid adapter fails startup. The adapter directory is read-only and
+excluded from the build. The first inference startup downloads the pinned
+Qwen checkpoint (about 1 GB) into the Docker volume. Subsequent launches
+reuse that cache. Removing the volume with `docker compose down -v` clears it.
+If you add the adapter while preview is running, restart the service and refresh.
+The health endpoint reports `ready: false` during preview.
+
+## Native setup
+
 Use Node 22.12+ and the Python environment from [the local API guide](SERVER.md).
 From the repository root, build once and launch the local server.
 
@@ -9,7 +27,7 @@ npm run build --prefix web
 python scripts/step23_server.py --preview
 ```
 
-Open http://127.0.0.1:8000 and click **Try a sample**. The two-page protocol is
+Open http://localhost:3000 and click **Try a sample**. The two-page protocol is
 fictional. Its colored sections are printed in the sample PDF. They do not
 represent model detections. Preview mode disables Run and returns HTTP 503
 for extraction. Stop with Ctrl+C and restart with the original Colab archive
@@ -21,7 +39,7 @@ python scripts/step23_server.py --adapter "$env:USERPROFILE\Downloads\clinical-a
 
 Refresh after switching modes. For frontend development, keep FastAPI running
 and use `npm run dev --prefix web` in another terminal. Vite proxies API
-requests to the local server. Rebuild and restart to serve changes on port 8000.
+requests to the local server. Rebuild and restart to serve changes on port 3000.
 
 ## Review a protocol
 

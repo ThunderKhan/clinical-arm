@@ -16,12 +16,12 @@ Start in the repository with the correct path to the original V3 download.
 python scripts/step23_server.py --adapter "$env:USERPROFILE\Downloads\clinical-arm-v3.zip"
 ```
 
-Open http://127.0.0.1:8000/docs or use a second PowerShell terminal.
+Open http://localhost:3000/docs or use a second PowerShell terminal.
 
 ```powershell
-Invoke-RestMethod http://127.0.0.1:8000/health
+Invoke-RestMethod http://localhost:3000/health
 $body = @{text="Study title: Example protocol for a walking study"; field="study_title"; variant="v3"}
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/extract -Body $body | ConvertTo-Json -Depth 12
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/extract -Body $body | ConvertTo-Json -Depth 12
 ```
 
 POST /extract accepts form data. Supply text or a file (PDF or UTF-8 TXT).

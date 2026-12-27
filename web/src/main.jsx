@@ -285,7 +285,7 @@ function Code({ mode, field }) {
     mode +
     '" ' +
     (field ? '-F "field=' + field + '" ' : '') +
-    'http://127.0.0.1:8000/extract'
+    window.location.origin + '/extract'
   return (
     <div className="results">
       <strong>Local API</strong>

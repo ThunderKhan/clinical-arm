@@ -18,3 +18,7 @@ data/reports/
 Thumbs.db
 data/review/
 data/expanded/
+
+# Local adapters
+models/*
+!models/README.md
