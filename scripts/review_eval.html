@@ -13,7 +13,7 @@ strong{color:#146355}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1
 <button id="pendingSuggestion">Next suggestion</button>
 <section id="proposal" hidden>
 <strong id="source"></strong><p id="quote"></p>
-<button id="accept">Confirm excerpt</button>
+<button id="accept">Confirm answer</button>
 </section>
 <p>Search with Ctrl+F. Select exact text within one page. Add each required excerpt separately.</p>
 <input id="size" type="number" min="1" placeholder="Planned total">
@@ -52,9 +52,10 @@ function show(){
  const tip=suggestions[slot.value]
  el('proposal').hidden=!tip||ref.value!==null
  if(!el('proposal').hidden){
-  el('source').textContent=field.replaceAll('_',' ')+' · AI suggestion · page '+tip.page
-  el('quote').textContent=tip.snippet
-  el('paper').querySelector('[data-page="'+tip.page+'"]').scrollIntoView()
+  const source=tip.evidence[0]
+  el('source').textContent=field.replaceAll('_',' ')+' · AI suggestion · page '+source.page
+  el('quote').textContent=(Array.isArray(tip.value)?'':tip.value+' — ')+source.snippet
+  el('paper').querySelector('[data-page="'+source.page+'"]').scrollIntoView()
  }
  el('size').hidden=field!=='estimated_sample_size'
  el('area').hidden=field!=='therapeutic_area'
@@ -80,7 +81,7 @@ el('pendingSuggestion').onclick=()=>{
 }
 el('accept').onclick=()=>{
  const tip=suggestions[slot.value]
- refs[slot.value]={value:[tip.snippet],evidence:[tip]}
+ refs[slot.value]=tip
  show()
  el('pendingSuggestion').click()
 }

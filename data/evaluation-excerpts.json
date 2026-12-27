@@ -172,5 +172,137 @@
     257,
     371,
     "eb9865dcb95098e6b23b4d3e0d9c8c0d18830dfee61d9e8b1f9c9005bb277a1c"
+  ],
+  "NCT02165761/therapeutic_area": [
+    1,
+    300,
+    480,
+    "a5f49d24990668de80ca72732766a6611f892880a0a53e7fd3444daeeceacdcb",
+    "Nephrology"
+  ],
+  "NCT04539938/therapeutic_area": [
+    1,
+    203,
+    397,
+    "3a0f6c3ec20567313080b9544826ace704546e54556ece8e45baf52f213773e5",
+    "Oncology"
+  ],
+  "NCT04762680/therapeutic_area": [
+    1,
+    157,
+    436,
+    "b2a2fc9cbdce532d0fb53a517c345a2d273ccb6692e3cff774137cda893c752f",
+    "Infectious Diseases"
+  ],
+  "NCT02787044/therapeutic_area": [
+    1,
+    83,
+    242,
+    "7876c518c4462499e5abb2cd2edb0e99f0885dedc45635b898cf331e40a721cc",
+    "Cardiology"
+  ],
+  "NCT06370715/therapeutic_area": [
+    2,
+    39,
+    189,
+    "a588363d69c14e89c899462dbef3eca0933bba50b5cc165fb46f08981383364d",
+    "Endocrinology & Metabolism"
+  ],
+  "NCT02788513/therapeutic_area": [
+    1,
+    215,
+    476,
+    "e5e4db607aafcd142d8ae506baabeb314a3eb2cad89137e2688faa0b4b97ffd8",
+    "Neurology"
+  ],
+  "NCT05755906/therapeutic_area": [
+    1,
+    384,
+    742,
+    "19f4a7026aa1a52868f693bf4c85c72235f6a811739276f39dc8803b2406a378",
+    "Respiratory Medicine"
+  ],
+  "NCT02315066/therapeutic_area": [
+    1,
+    104,
+    282,
+    "d653837d20f754051d8dbb41ab6fd111e5a88da6d1840291561f56cc5b9c2df5",
+    "Oncology"
+  ],
+  "NCT06370715/estimated_sample_size": [
+    46,
+    519,
+    590,
+    "af6b3494d1dfb4a480330379693577d32bedadd4d123778a5cf0b7d1a3b69a93",
+    150
+  ],
+  "NCT03482882/estimated_sample_size": [
+    6,
+    481,
+    547,
+    "e2e799ec7380d2847cdc96838b26cacf46e8f98ec82dc0ea11d720c9d0529cca",
+    40
+  ],
+  "NCT02315066/estimated_sample_size": [
+    31,
+    2745,
+    2828,
+    "39f4c3411fbb68a03961cfb4c3facf550bf3f7df5c23771744a21978d270a51d",
+    210
+  ],
+  "NCT02605642/estimated_sample_size": [
+    10,
+    1172,
+    1224,
+    "f6cd201b98b2f03c8458d37bb218ef1016f813b4fde36f82ce5ba7c3b0d18874",
+    1500
+  ],
+  "NCT02165761/study_design": [
+    2,
+    600,
+    653,
+    "05fd63af40bf903e684173113167cf8bb2fe1d488ba22ab8ba92bdad6557ffb4"
+  ],
+  "NCT02165761/objective": [
+    2,
+    670,
+    890,
+    "8bd19db4edda866e815e1676bc9e6725f05bb1986407effb193b6949ec7efc93"
+  ],
+  "NCT02165761/primary_endpoints": [
+    2,
+    1336,
+    1447,
+    "96d1597fb29c759c52139797077ab2b6320c36a445b80e79f8f38d8643db0d96"
+  ],
+  "NCT03482882/objective": [
+    5,
+    597,
+    702,
+    "cc8d1182086e5563dd89b0be2f8425b134213b27f48a972dc6992caf33cd0b42"
+  ],
+  "NCT03482882/primary_endpoints": [
+    5,
+    720,
+    814,
+    "4a24eaa2fb525471a9dc3efc0725e3b2f2bc99c91dee43b07725aaccab54ba12"
+  ],
+  "NCT02788513/primary_endpoints": [
+    3,
+    870,
+    998,
+    "b45923e630082553491c321c45762c1a2a8a2f949eaa491addec2d236fbf8604"
+  ],
+  "NCT02788513/objective": [
+    3,
+    1413,
+    1524,
+    "c59360aa3f603e17778af3784a90aed817d3bba55495fab165166b6ee21bc93d"
+  ],
+  "NCT06370715/objective": [
+    44,
+    467,
+    551,
+    "0ed41a1306d400a156d1e5f0aaceae43cc55f360b1b6c691f48c66f3c93a5e94"
   ]
 }

@@ -77,3 +77,22 @@ def test_blind_workflow(tmp_path, monkeypatch):
     refs.write_text(json.dumps({k: dict(value="unknown", evidence=[]) for k in answers}))
     with pytest.raises(ValueError, match="Frozen"):
         ev.main()
+
+
+def test_review_scalar_and_excerpt(tmp_path, monkeypatch):
+    import sys
+    from pathlib import Path
+    import json
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    import step17_evaluate as ev
+    monkeypatch.setattr(ev, "PIN", tmp_path / "pin.json")
+    span = [1, 0, 8, ev.digest(b"Trial 40")]
+    (tmp_path / "evaluation-title-spans.json").write_text(json.dumps({"demo": span}))
+    (tmp_path / "evaluation-excerpts.json").write_text(json.dumps({
+        "demo/estimated_sample_size": span + [40],
+        "demo/therapeutic_area": span + ["Oncology"]}))
+    result = ev.review_suggestions({"demo": ["Trial 40"]})
+    assert result["demo/study_title"]["value"] == ["Trial 40"]
+    assert result["demo/estimated_sample_size"]["value"] == 40
+    assert result["demo/therapeutic_area"]["value"] == "Oncology"
+    assert ev.review_suggestions({"demo": ["Trial 41"]}) == {}

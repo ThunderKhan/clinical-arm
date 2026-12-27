@@ -62,3 +62,8 @@ only blank slots. Verify scope and completeness before confirming, especially
 for fields that may need multiple quotes. Skip questionable suggestions.
 Two title excerpts preserve fragmented PDF spacing. Check visually against
 page 1. These reference offsets never enter the inference prompts.
+
+The third batch adds 20 suggestions. Numeric totals and therapeutic areas
+show the proposed value alongside the source excerpt. Categories are
+interpretations of titles. Verify them against the protocol and skip
+ambiguous classifications. Confirm enrollment against the whole study.
