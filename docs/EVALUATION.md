@@ -75,3 +75,20 @@ with separate PDF page numbers. Any span mismatch suppresses the whole
 proposal. Report truncation separately. Exact list scores are sensitive
 to segmentation and the 256-token output limit, so audit partial answers
 against the underlying items before interpreting the comparison.
+
+Batch five adds 24 proposed answers. Fragmented PDF text is kept verbatim.
+Check against the visual page, especially numbers and phase. INVESTED has
+conflicting phase descriptions and no phase suggestion.
+
+    python scripts/step17_evaluate.py --resume path/to/downloaded.json
+
+This rebuilds review.html from the selected partial file, leaving both JSON
+files untouched. Download your work again before closing. For final freeze,
+place the completed review at references.json as above. Resume needs the
+cached baseline tokenizer. reference-limits.json records compact reference
+JSON token lengths (without EOS) and the result of replaying each answer
+through the existing validator. These are diagnostics, not model metrics.
+Alternative wording, segmentation and whitespace can affect length. Some
+answers also fail because the prompt lacks text or the count guard rejects
+them. Keep all examples in the benchmark. Never use these held-out results
+to tune retrieval, generation or scoring.

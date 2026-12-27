@@ -112,3 +112,17 @@ def test_multi_page_review_requires_every_span(tmp_path, monkeypatch):
     assert ev.review_suggestions({"demo": ["one", "two"]})[key]["value"] == ["one", "two"]
     assert not ev.review_suggestions({"demo": ["one", "bad"]})
     assert not ev.review_suggestions({"demo": ["one"]})
+
+
+@pytest.mark.parametrize("count,over", [(256, False), (257, True)])
+def test_reference_limits(monkeypatch, count, over):
+    import sys
+    from pathlib import Path
+    from types import SimpleNamespace
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    import step17_evaluate as ev
+    tokenizer = SimpleNamespace(encode=lambda raw, add_special_tokens: SimpleNamespace(ids=range(count)))
+    refs = {"a": {"value": ["missing"]}, "b": {"value": None}}
+    context = {"a": ("study_title", [{"page": 1, "text": "Other"}], [])}
+    assert ev.reference_limits(refs, context, tokenizer) == {
+        "a": dict(reference_tokens=count, over_budget=over, replay_status="unsupported")}

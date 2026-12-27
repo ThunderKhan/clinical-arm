@@ -522,5 +522,201 @@
       3104,
       "2c475fdbe131cb79d573b25ce3327bc5fedc5c0d6623199660a861a0b6fafae7"
     ]
+  ],
+  "NCT02787044/objective": [
+    10,
+    1034,
+    1303,
+    "ba93ab475e096ffe2321e9037033e9134bf34fcbee91a28d4949b9c8815149ff"
+  ],
+  "NCT02787044/primary_endpoints": [
+    24,
+    1638,
+    1782,
+    "932b4d489d52fbb2f71908fa66199af8a4884ab8a52e2c5fc7004f964d5c9d19"
+  ],
+  "NCT02787044/secondary_endpoints": [
+    24,
+    1846,
+    2403,
+    "29830087411d35a9493cc3f28f510f2b716093961f761ad54387448ac4e58407"
+  ],
+  "NCT02787044/study_design": [
+    10,
+    457,
+    569,
+    "a23883a3b3b59056d81dcf808af4bddd1602382678facaef9a425e495a2c3c2b"
+  ],
+  "NCT02787044/target_patient_population": [
+    10,
+    638,
+    761,
+    "bff80350fedaee7fae8984e86cb4d99b082eff8859e4c281af6e43e216e7b192"
+  ],
+  "NCT02787044/indication": [
+    10,
+    691,
+    759,
+    "cb9f7f10b78ba8012737f72e3ac436382f038f90c48edf5db2abe39fbaa950a2"
+  ],
+  "NCT02787044/study_duration": [
+    10,
+    784,
+    859,
+    "8b92f3f831e64334986034338b6aa72cebcb9702f471ce8769b66da70809595d"
+  ],
+  "NCT02787044/estimated_sample_size": [
+    16,
+    819,
+    976,
+    "387526a2726d708daa501c68a5b12b2540af771275114c37ea3cd556d72f60b0",
+    9300
+  ],
+  "NCT02787044/inclusion_criteria": [
+    15,
+    1562,
+    3408,
+    "274fdf0b0e5739371cc42707a7149035296cdcdf1caa7aec8bc123ab421d80e4"
+  ],
+  "NCT02787044/exclusion_criteria": [
+    [
+      15,
+      3436,
+      4464,
+      "81e8e1089e7b2214a0ca7927f65d1b890555732cb7db8a2e7ab8e74ff80ac648"
+    ],
+    [
+      16,
+      85,
+      794,
+      "e7f6cfc38d0c69df34b0072de4f51c9464e3590f92631dfa2897e46b0a1ac529"
+    ]
+  ],
+  "NCT05755906/phase": [
+    16,
+    218,
+    228,
+    "d4e161bc8cea8f087b228dfbd1923f4336f9b9d10782d881d684224acc661cee"
+  ],
+  "NCT05755906/target_patient_population": [
+    16,
+    401,
+    612,
+    "1c3cf1b3815f9ca4c88ceaac555ab52aaefe2bca339996245fe6e3c5acdb8786"
+  ],
+  "NCT05755906/estimated_sample_size": [
+    16,
+    2618,
+    2670,
+    "cbe72fbc02736ef810e6f3446a8997caa1a13a0f146df798dcb2ea3d534ba23b",
+    340
+  ],
+  "NCT05755906/objective": [
+    13,
+    290,
+    401,
+    "76ee6944972394099979b712a9c74f8f4625c793565bc4806930ec6061a6a6da"
+  ],
+  "NCT05755906/primary_endpoints": [
+    [
+      13,
+      612,
+      674,
+      "e4208d5d145b958d6d3d3adaa9448a2008f56dd945c973b627100b7df5992d20"
+    ],
+    [
+      13,
+      695,
+      784,
+      "061a4d1be639601b7526955a1b7b3580e6682d849ee6b59c0aaf732549470c0d"
+    ]
+  ],
+  "NCT04539938/objective": [
+    35,
+    1035,
+    1214,
+    "74ae7e545d8bf6709431f284761c290f3dc355acddeb1898e5de9c1b992df6e1"
+  ],
+  "NCT04539938/primary_endpoints": [
+    35,
+    1217,
+    1319,
+    "04adb4012890d8abc45084b3e306076a9a59f67e35b323ab61c2525fd169c13e"
+  ],
+  "NCT04539938/secondary_endpoints": [
+    [
+      35,
+      1534,
+      1581,
+      "e34363cabcc34e61b06f7012c08de140254f1016d241b49e71b1c3525bdc4758"
+    ],
+    [
+      35,
+      1736,
+      1783,
+      "71a37aacb22e7245d2cc31cb94f131a7d19f420d3d19abb60f6c49b33ac8028b"
+    ],
+    [
+      35,
+      1938,
+      1985,
+      "541d323e21dd2e4ce684128d32b970a728bb5292781152f5a238667f2d4f723c"
+    ],
+    [
+      35,
+      2091,
+      2095,
+      "d688340fd78c385112d990493161bc845fd5e616c630524d10f28f03b5c207ed"
+    ],
+    [
+      35,
+      2183,
+      2383,
+      "070bfa93e667ee831d5c6faa52eb30e68278c269d0b07dfe8b70088fc5dd2079"
+    ]
+  ],
+  "NCT06370715/primary_endpoints": [
+    10,
+    2564,
+    2723,
+    "9bae074852d4e44f203d1b81dc1325c495c53b9484a9254b99fcc3850b4f2873"
+  ],
+  "NCT06370715/study_duration": [
+    12,
+    1154,
+    1235,
+    "2079a4430d304b64d508a18b6cba2c118ae22b27fbf4627d2faa0454e8a1d9a5"
+  ],
+  "NCT02315066/study_duration": [
+    32,
+    1714,
+    1884,
+    "97bacdfffc7a284a3546bd72d9783926a93818999fe91532c6b72b91fd8c717c"
+  ],
+  "NCT03482882/study_duration": [
+    6,
+    723,
+    952,
+    "03be58d8ceb6173f02be61dc8683fd3e5fa4d99fc549aaa6cc2148d331381230"
+  ],
+  "NCT02605642/study_duration": [
+    14,
+    2914,
+    2978,
+    "c3f04049b716b03702d171769844cc356d9bb863869e9fbcc938d1214b5a5163"
+  ],
+  "NCT06370715/secondary_endpoints": [
+    [
+      11,
+      167,
+      672,
+      "d4689818faf3377c30fd792b32f7947434ec8c64338540aedfdb73123a7c415d"
+    ],
+    [
+      11,
+      746,
+      1082,
+      "95055b747005b5196ff41fcc076a7bf78f15216c8d5dbffaa5c981daec1e81ad"
+    ]
   ]
 }

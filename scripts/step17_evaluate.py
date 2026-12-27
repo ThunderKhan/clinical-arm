@@ -57,16 +57,38 @@ def review_suggestions(docs):
     return suggestions
 
 
+def reference_limits(refs, context, tokenizer):
+    """Replay reference JSON locally. No reference content enters GPU prompts."""
+    results = {}
+    for key, ref in refs.items():
+        if ref["value"] is None:
+            continue
+        field, inputs, candidates = context[key]
+        answer = {field: ref["value"]}
+        if field == "therapeutic_area" and ref["value"] != "unknown":
+            answer["evidence"] = ref["evidence"][0]["snippet"]
+        raw = json.dumps(answer, ensure_ascii=False, separators=(",", ":"))
+        status, _, _ = validate(raw, field, inputs, candidates, expanded=True)
+        count = len(tokenizer.encode(raw, add_special_tokens=False).ids)
+        results[key] = dict(reference_tokens=count, over_budget=count > 256,
+                            replay_status=status)
+    return results
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--freeze", action="store_true")
-    parser.add_argument("--score", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--resume", type=Path, help="Load a partial review without overwriting it")
+    mode.add_argument("--freeze", action="store_true")
+    mode.add_argument("--score", type=Path)
     args = parser.parse_args()
     cohort = read(ROOT / "lock.json")
     if cohort != read(PIN):
         raise ValueError("Wrong evaluation lock")
     keyfile = ROOT / "references.json"
     refs = json.loads(keyfile.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_keys) if keyfile.exists() else {}
+    if args.resume:
+        refs = json.loads(args.resume.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_keys)
     docs = {}
     tasks, context, template = {}, {}, {}
     for row in cohort:
@@ -85,14 +107,25 @@ def main():
             tasks[key] = request(field, inputs, expanded=True)
             context[key] = (field, inputs, candidates)
             template[key] = dict(value=None, evidence=[])
-            if args.freeze or args.score:
+            if args.freeze or args.score or (args.resume and refs.get(key, {}).get("value") is not None):
                 try:
                     check_reference(field, refs[key], pages)
                 except (ValueError, KeyError, TypeError) as exc:
                     raise ValueError("Check reference " + key) from exc
         if not args.score and not args.freeze:
             docs[study] = pages
-    if not keyfile.exists():
+    if args.resume:
+        if set(refs) != set(tasks):
+            raise ValueError("Reference keys differ")
+        from huggingface_hub import hf_hub_download
+        from tokenizers import Tokenizer
+        path = hf_hub_download(MODEL, "tokenizer.json", revision=REVISION, local_files_only=True)
+        limits = reference_limits(refs, context, Tokenizer.from_file(path))
+        save(ROOT / "reference-limits.json", json.dumps(limits, indent=2))
+        print(len(limits), "reviewed,", sum(x["over_budget"] for x in limits.values()),
+              "over budget,", sum(x["replay_status"] in ("unsupported", "unconfirmed_count")
+                                  for x in limits.values()), "unsupported by current inputs or checks")
+    if not keyfile.exists() and not args.resume:
         save(keyfile, json.dumps(template, indent=2))
     if not args.freeze and not args.score:
         html = Path(__file__).with_name("review_eval.html").read_text(encoding="utf8")
