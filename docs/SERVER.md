@@ -43,3 +43,38 @@ Use authorized public protocols only. No clinical decisions. Local prototype,
 no authentication. Keep on loopback. Uploads may be spooled temporarily by
 the framework. Application limits after form parsing are 25 MiB, 500 PDF
 pages and two million characters. No OCR or encrypted PDF support.
+
+## Review workspace integration
+
+Use a same-origin frontend proxy forwarding /api/extract to /extract and
+/api/health to /health on the local host. Preserve the query string. Disable
+proxy buffering and allow long requests. Keep the model on the host while
+developing. A container has its own loopback, so a containerized proxy cannot
+assume 127.0.0.1 points to Windows. Do not expose the inference port publicly.
+
+GET /health returns model, revision, adapter, adapter_sha256, fields and busy.
+For progressive rendering use POST /extract?stream=true with the same form as
+/extract. Read the response with fetch and TextDecoderStream. Split on newlines,
+retaining any incomplete line for the next read. A network read may include
+multiple records. Do not use EventSource for this POST.
+
+| Event | Client action |
+| --- | --- |
+| start | Allocate progress for total generated fields across selected variants. |
+| field | Render result under variant and field. Increment completed count once. |
+| heartbeat | Keep waiting. No new result yet. |
+| complete | Use runs and pages as the final result, including metadata and summary. |
+| error | Mark the run incomplete. Never export partial results as final. |
+
+An early EOF without complete is also a failure. Validation and busy errors
+return HTTP errors before streaming. On disconnect, stopping is best effort at
+a field boundary. The model stays locked through the active generation.
+The stream does not store request history. Use the original browser File or
+pasted text for the source pane. Render extracted values as text, never HTML.
+
+Evidence start and end are half-open Unicode code point indices on one page
+after whitespace normalization (collapse whitespace to a space and trim).
+Repeated text yields null offsets. A missing quote yields unknown. These are
+not PDF coordinates. PDF viewers should navigate to the one-based page and
+search for the snippet. Show page and quote without a precise highlight when
+the viewer's text layer differs. Document ID is metadata, outside progress.

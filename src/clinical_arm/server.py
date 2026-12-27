@@ -3,10 +3,14 @@ from contextlib import nullcontext
 from hashlib import sha256
 from pathlib import Path
 import re
-from threading import Lock
+import json
+from queue import Empty, Queue
+from threading import Event, Lock, Thread
 from time import perf_counter
 from typing import Literal
 
+from fastapi.responses import StreamingResponse
+from starlette.concurrency import run_in_threadpool
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 
 from .adapter import attach
@@ -79,16 +83,36 @@ def identifier(pages):
     return dict(status="ambiguous" if found else "missing", value="unknown", evidence=[])
 
 
-def extract(pages, fields, variant, tokenizer, model):
+def detail(item, pages):
+    """Return only validated output. Offsets refer to normalized page text."""
+    quotes = []
+    for ev in item["evidence"]:
+        text = pages[ev["page"] - 1]
+        snippet = ev["snippet"]
+        start = text.find(snippet)
+        if start < 0:
+            return dict(status="unsupported", value="unknown", evidence=[])
+        if text.find(snippet, start + 1) != -1:
+            quotes.append(dict(ev, start=None, end=None))
+        else:
+            quotes.append(dict(ev, start=start, end=start + len(snippet)))
+    return dict(status=item["status"], value=item["value"], evidence=quotes)
+
+
+def extract(pages, fields, variant, tokenizer, model, emit=None):
+    def progress(field, item):
+        emit(dict(event="field", variant=variant, field=field, result=detail(item, pages)))
+
+    options = {"on_field": progress} if emit else {}
     adapted = variant == "v3"
     start = perf_counter()
     with nullcontext() if adapted else model.disable_adapter():
-        predictions = infer(pages, fields, tokenizer, model, 256, expanded=True)
+        predictions = infer(pages, fields, tokenizer, model, 256, expanded=True, **options)
     elapsed = round(perf_counter() - start, 3)
-    results = {"nct_id": identifier(pages)}
+    results = {"nct_id": detail(identifier(pages), pages)}
     for field in fields:
         item = predictions[field]
-        results[field] = {key: item[key] for key in ("value", "status", "evidence")}
+        results[field] = detail(item, pages)
     values = {key: item["value"] for key, item in results.items()}
     missing = [key for key, value in values.items() if value == "unknown"]
     lines = []
@@ -104,16 +128,63 @@ def extract(pages, fields, variant, tokenizer, model):
                 summary="\n".join(lines) or "No supported fields found.")
 
 
+class Disconnected(Exception):
+    pass
+
+
+def stream_runs(pages, fields, variants, tokenizer, model, busy):
+    """One worker owns the model lock through adapter restoration."""
+    events = Queue()
+    stopped = Event()
+
+    def emit(event):
+        if stopped.is_set():
+            raise Disconnected
+        events.put(event)
+
+    def worker():
+        try:
+            emit(dict(event="start", pages=len(pages), total=len(fields) * len(variants)))
+            runs = {v: extract(pages, fields, v, tokenizer, model, emit) for v in variants}
+            emit(dict(event="complete", pages=len(pages), runs=runs))
+        except Disconnected:
+            pass
+        except Exception:
+            events.put(dict(event="error", message="Local extraction failed."))
+        finally:
+            busy.release()
+            events.put(None)
+
+    async def body():
+        try:
+            while True:
+                try:
+                    event = await run_in_threadpool(events.get, timeout=10)
+                except Empty:
+                    event = dict(event="heartbeat")
+                if event is None:
+                    break
+                yield json.dumps(event) + "\n"
+        finally:
+            stopped.set()
+
+    response = StreamingResponse(body(), media_type="application/x-ndjson",
+                                 headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+    Thread(target=worker, daemon=True).start()
+    return response
+
+
 def create_app(tokenizer, model):
     app = FastAPI(title="Clinical ARM", version="0.1.0")
     busy = Lock()
 
     @app.get("/health")
     def health():
-        return dict(model=MODEL, revision=REVISION, adapter="v3", busy=busy.locked())
+        return dict(model=MODEL, revision=REVISION, adapter="v3", adapter_sha256=V3,
+                    fields=FIELDS, busy=busy.locked())
 
     @app.post("/extract")
-    def run(text: str = Form(""), file: UploadFile | None = File(None),
+    def run(stream: bool = False, text: str = Form(""), file: UploadFile | None = File(None),
             variant: Literal["v3", "base", "both"] = Form("v3"),
             field: str | None = Form(None)):
         """Omit field for all fields. Use one field for a quick local check."""
@@ -121,14 +192,20 @@ def create_app(tokenizer, model):
             raise HTTPException(422, "Unknown extraction field.")
         if not busy.acquire(blocking=False):
             raise HTTPException(409, "Model busy. Retry when the current request finishes.")
+        transferred = False
         try:
-            pages = document(text, file)
+            pages = [" ".join(page.split()) for page in document(text, file)]
             fields = [field] if field else FIELDS
             variants = ("v3", "base") if variant == "both" else (variant,)
+            if stream:
+                response = stream_runs(pages, fields, variants, tokenizer, model, busy)
+                transferred = True
+                return response
             runs = {v: extract(pages, fields, v, tokenizer, model) for v in variants}
             return dict(pages=len(pages), runs=runs)
         finally:
-            busy.release()
+            if not transferred:
+                busy.release()
 
     return app
 

@@ -26,7 +26,7 @@ class Model:
 
 @pytest.fixture
 def client(monkeypatch):
-    def predict(pages, fields, tokenizer, model, budget, *, expanded):
+    def predict(pages, fields, tokenizer, model, budget, *, expanded, on_field=None):
         assert expanded and budget == 256
         pages = [" ".join(p.split()) for p in pages]
         choices = passages(pages)
@@ -36,6 +36,8 @@ def client(monkeypatch):
             inputs = model_input(pages, choices, field, expanded=True)
             status, value, evidence = validate(raw, field, inputs, choices[field], expanded=True)
             rows[field] = dict(status=status, value=value, evidence=evidence, raw=raw)
+            if on_field:
+                on_field(field, rows[field])
         return rows
     monkeypatch.setattr(server, "infer", predict)
     with TestClient(server.create_app(None, Model())) as test:
@@ -66,7 +68,7 @@ def test_pdf_page(client):
     response = client.post("/extract", files={"file": ("study.PDF", data)},
                            data={"field": "study_title"})
     result = response.json()["runs"]["v3"]
-    assert result["details"]["study_title"]["evidence"] == [dict(page=2, snippet="Example protocol")]
+    assert result["details"]["study_title"]["evidence"] == [dict(page=2, snippet="Example protocol", start=13, end=29)]
     assert set(result["extraction"]) == {"nct_id", "study_title"}
 
 
@@ -113,3 +115,44 @@ def test_busy_and_cleanup(client, monkeypatch):
     with pytest.raises(RuntimeError, match="inference failed"):
         client.post("/extract", data={"text": "protocol"})
     assert not client.get("/health").json()["busy"]
+
+
+def test_stream_and_json_agree(client):
+    import json
+    data = dict(text="Study Title:  Example\n protocol", variant="both")
+    response = client.post("/extract?stream=true", data=data)
+    assert response.headers["content-type"].startswith("application/x-ndjson")
+    events = [json.loads(line) for line in response.iter_lines()]
+    assert events[0] == dict(event="start", total=26, pages=1)
+    assert events[-1]["event"] == "complete"
+    fields = [e for e in events if e["event"] == "field"]
+    assert [(e["variant"], e["field"]) for e in fields] == [
+        (variant, f) for variant in ("v3", "base") for f in server.FIELDS]
+    expected = client.post("/extract", data=data).json()["runs"]
+    for event in fields:
+        row = event["result"]
+        assert "raw" not in row
+        assert row == expected[event["variant"]]["details"][event["field"]]
+    for v in ("v3", "base"):
+        assert events[-1]["runs"][v]["details"] == expected[v]["details"]
+
+
+def test_stream_error_unlocks_and_restores(client, monkeypatch):
+    import json
+    original = server.infer
+    def fail(*args, **kwargs):
+        raise RuntimeError("private input")
+    monkeypatch.setattr(server, "infer", fail)
+    response = client.post("/extract?stream=true", data=dict(text="abc", variant="base"))
+    assert "private input" not in response.text
+    assert json.loads(response.text.splitlines()[-1])["event"] == "error"
+    assert not client.get("/health").json()["busy"]
+    monkeypatch.setattr(server, "infer", original)
+    response = client.post("/extract", data=dict(text="Study title: Example protocol"))
+    assert response.json()["runs"]["v3"]["extraction"]["study_title"] == ["Example protocol"]
+
+
+def test_repeated_and_missing_evidence():
+    row = dict(status="matched", value=["item"], evidence=[dict(page=1, snippet="item")])
+    assert server.detail(row, ["item item"])["evidence"][0]["start"] is None
+    assert server.detail(row, ["other"])["value"] == "unknown"

@@ -98,7 +98,7 @@ def load_model(offline, threads, buffered=False):
     return tokenizer, model.eval()
 
 
-def infer(pages, fields, tokenizer, model, budget, *, expanded=False):
+def infer(pages, fields, tokenizer, model, budget, *, expanded=False, on_field=None):
     import torch
     pages = [" ".join(t.split()) for t in pages]
     choices = passages(pages)
@@ -124,5 +124,7 @@ def infer(pages, fields, tokenizer, model, budget, *, expanded=False):
         result[field] = dict(status=status, value=value, evidence=evidence, raw=raw,
                              input_tokens=length, output_tokens=len(answer),
                              seconds=round(elapsed, 3))
+        if on_field is not None:
+            on_field(field, result[field])
         print(field, status, round(elapsed, 2), "seconds", flush=True)
     return result
