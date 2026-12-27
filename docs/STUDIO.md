@@ -63,7 +63,7 @@ localhost. Model outputs are research suggestions and require human review.
 
 ## Studio section checks
 
-The API labels each run with `pipeline: studio-sections-v2`. Both model variants
+The API labels each run with `pipeline: studio-sections-v3`. Both model variants
 use the same checks. Existing offline evaluation and training defaults stay fixed.
 When comparing runs, record both the model revision and pipeline version.
 

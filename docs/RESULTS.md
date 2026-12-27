@@ -1,0 +1,64 @@
+# Evaluation record
+
+The benchmark commit is f7e5f5b4f0b5dfd7a99ee7f8bdb53e69c5cb1638.
+The first two variants use identical expanded prompts. Studio adds targeted
+retrieval, prompts and source checks. All use greedy inference and a 256-token
+generation cap. CPU times exclude model loading and PDF parsing. SDPA emitted
+a sliding-window warning, so hardware and software changes require retesting.
+
+| Frozen run | Exact | FP | FN | Precision | Recall | F1 | Populated | Median seconds |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Qwen base | 0 | 0 | 123 | undefined | 0% | 0% | 0/130 | 220.3 |
+| v3 | 22 | 72 | 101 | 23.4% | 17.9% | 20.3% | 94/130 | 137.1 |
+| Studio sections v2 | 21 | 51 | 102 | 29.2% | 17.1% | 21.5% | 72/130 | 132.3 |
+
+Base produced 123 invalid JSON responses and v3 produced four. Studio had
+three final invalid JSON statuses. Rule recovery can mask earlier failures.
+Six of seven unknown reference values were withheld by Studio, versus two by
+v3. None was an explicit model abstention. All 90 Studio excerpts were found
+on their source pages. Only 18 exactly matched the reviewed evidence.
+
+The four list fields returned zero exact item matches against 109 reviewed
+excerpts. A reviewed excerpt can span multiple criteria. Two Studio lists
+match after restoring numbering and joining items. Keep the strict score.
+Separately review individual items, preserving negation, units and operators.
+
+## Audit and new source checks
+
+Run step25_audit.py with --folder pointing at the original 30 checkpoints
+and the existing Step 17 frozen references and PDFs. Use --references PATH
+when the reviewed key lives elsewhere. The evaluation key stays private.
+Audit output includes 390 row outcomes, per-row evidence availability and
+a replay of new source rules on the prior Studio outputs. It never trains.
+Of 123 known fields, 61 lacked at least one complete reference snippet at
+the specified page in Studio inputs. Alternate valid passages and handwritten
+transcription corrections limit this diagnostic. It is not a causal error count.
+
+Studio sections v3 recovers only unknown fields using unique explicit enrollment
+patterns or standalone early-page phase labels. These are review suggestions.
+Four additional sample sizes matched in replay, with 25 exact answers, 51 FP,
+98 FN and F1 25.1%. No further training or new latency measurement was involved.
+These checks were developed on the benchmark. Do not present them as unseen performance.
+
+## Restricted cover check
+
+Run python scripts/step26_cover.py with Step 7 data, the pinned adapter and
+a populated native Hugging Face cache. Four reserved studies with legible cover
+metadata were selected before inference. The script extracts keys from fixed
+cover boundaries and compares eight values with the same normalization. The
+model never receives the keys. NCT02259114, NCT02545517 and NCT02588092
+matched both fields with v3 and Studio. Both missed the title on NCT02615002.
+Only Studio recovered its phase from a document label. Base matched 0/8, v3
+6/8 and Studio 7/8. These four studies are now used. No full independent
+13-field evaluation of this updated pipeline has been completed.
+
+## Deployment decision
+
+Use human review only. With 50 examples, prioritize representative trials,
+negative examples and adjudicated long lists. Reserve untouched study families.
+Compare retrieval alone, base and LoRA on identical inputs. Inspect disagreement
+and expert correction time alongside precision, recall and exact citations.
+Adopt the simplest option that meets agreed quality and latency targets. Reject
+a weaker adapter if a simpler approach wins. Keep original predictions, document
+fingerprints and reviewer corrections separate. Track failure rates by field
+and PDF quality on each change. Do not train automatically on reviewer edits.

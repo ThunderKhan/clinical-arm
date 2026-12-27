@@ -34,6 +34,7 @@ import {
 import { download } from './download'
 const Viewer = React.lazy(() => import('./Viewer'))
 import './style.css'
+import Review from './Review'
 
 const labels = { v3: 'Clinical ARM v3', base: 'Qwen2.5-0.5B', both: 'Compare both' }
 const title = (s) =>
@@ -189,7 +190,7 @@ function Config({ mode, change, settings, setSettings, health, field, setField }
         <p>Select one field for a faster run on CPU.</p>
       </Section>
       <Section label="Retrieval">
-        <p>Standard passage retrieval. Experimental chunk merging is disabled.</p>
+        <p>Section retrieval with fallback to ranked passages. Check all suggestions against the source.</p>
       </Section>
       <Section label="Formatting">
         <p>Export JSON with validated excerpts. Missing values use “unknown”.</p>
@@ -203,7 +204,7 @@ function Config({ mode, change, settings, setSettings, health, field, setField }
     </>
   )
 }
-function Result({ result, settings, go, save }) {
+function Result({ result, settings, go, save, review }) {
   const [choice, select] = useState('v3'),
     [json, view] = useState(false)
   const variants = Object.keys(result.runs)
@@ -221,7 +222,7 @@ function Result({ result, settings, go, save }) {
           <Braces />
         </button>
         {result.done && (
-          <button title="Export results" onClick={save}>
+          <button title="Export original results" onClick={save}>
             <Download />
           </button>
         )}
@@ -243,6 +244,10 @@ function Result({ result, settings, go, save }) {
               {run.adapted ? 'Fine-tuned' : 'Original'}
             </p>
           )}
+          {result.done && <div className="review-call">
+            <span>Unreviewed output · {run.unknown_fields.length} unknown</span>
+            <button className="outline" onClick={review}>Review fields</button>
+          </div>}
           {json ? (
             <pre>{JSON.stringify(run.extraction || run.details, null, 2)}</pre>
           ) : (
@@ -261,6 +266,8 @@ function Result({ result, settings, go, save }) {
                   <article key={f}>
                     <strong>{title(f)}</strong>
                     <p className="copy">{Array.isArray(item.value) ? item.value.join('\n') : item.value}</p>
+                    {['source_phase', 'source_estimated_sample_size'].includes(item.status) &&
+                      <small>Source rule · verify context</small>}
                     {item.status === 'source_list' && <small>Recovered from numbered list</small>}
                     {item.status === 'participant_duration' && <small>Per participant only</small>}
                     {item.status === 'source_duration' && <small>From duration section</small>}
@@ -334,7 +341,7 @@ function App() {
   const [mode, select] = useState('v3'),
     [field, setField] = useState(''),
     [history, log] = useState([]),
-    [name, rename] = useState('Ayan Khan')
+    [name, rename] = useState('Research')
   const [mobile, flip] = useState(false),
     [drag, dragging] = useState(false)
   const picker = useRef(),
@@ -438,6 +445,12 @@ function App() {
       narrow.removeEventListener('change', resize)
     }
   }, [])
+  useEffect(() => {
+    if (!projects.some(p => p.docs.some(d => d.review?.length))) return
+    function warn(e) { e.preventDefault(); e.returnValue = '' }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [projects])
   async function run() {
     if (running) {
       controller.current.abort()
@@ -635,7 +648,7 @@ function App() {
             )}
             <button className="account" onClick={() => dialog('Settings')}>
               <span className="avatar">{name[0]}</span>
-              <span>{name} Personal Workspace</span>
+              <span>{name} Workspace</span>
               <ChevronDown />
             </button>
           </aside>
@@ -793,7 +806,7 @@ function App() {
                 items={['Rename pipeline', 'Run history', 'Open settings']}
                 onSelect={(i) => dialog(['Rename pipeline', 'Usage', 'Settings'][i])}
               />
-              <button title="Export results" onClick={save}>
+              <button title="Export original results" onClick={save}>
                 <Upload />
               </button>
             </div>
@@ -840,7 +853,7 @@ function App() {
               </React.Suspense>
               <div className="right">
                 <div className="tabs">
-                  {['Configure', 'Result', 'Code'].map((t) => (
+                  {['Configure', 'Result', 'Review', 'Code'].map((t) => (
                     <button key={t} className={tab === t ? 'active' : ''} onClick={() => tabTo(t)}>
                       {t}
                     </button>
@@ -861,6 +874,12 @@ function App() {
                       field={field}
                       setField={setField}
                     />
+                  ) : tab === 'Review' ? (
+                    <Review key={id + '-' + index} doc={doc} fields={health?.fields || []}
+                      title={title} go={(ev) => { go(ev); flip(true) }}
+                      setReview={(review) => update(id, (p) => ({ ...p,
+                        docs: p.docs.map((d, i) => i === index ? { ...d, review } : d)
+                      }))} />
                   ) : tab === 'Code' ? (
                     <Code mode={active} field={field} />
                   ) : doc.result ? (
@@ -871,7 +890,7 @@ function App() {
                         go(ev)
                         flip(true)
                       }}
-                      save={save}
+                      save={save} review={() => tabTo('Review')}
                     />
                   ) : (
                     <p>Run extraction to review fields and source evidence.</p>

@@ -55,6 +55,10 @@ def train_v2(source, destination, smoke=False):
         if max(len(x) for x, _ in pairs) > 4096:
             raise ValueError("Context exceeds 4096 tokens. No truncation.")
         encoded[name] = [min(pairs, key=lambda p: len(p[0]))] if smoke else pairs
+    from time import perf_counter
+    if torch.cuda.is_available():
+        torch.cuda.reset_peak_memory_stats()
+    started = perf_counter()
     train_set, dev = encoded["train"], encoded["validation"]
     base = AutoModelForCausalLM.from_pretrained(MODEL, revision=REVISION,
                                                use_safetensors=True, torch_dtype=torch.float32)
@@ -99,6 +103,10 @@ def train_v2(source, destination, smoke=False):
             best = score
             report["best_epoch"] = epoch
             model.save_pretrained(destination, safe_serialization=True, save_embedding_layers=False)
+        report["elapsed_seconds"] = perf_counter() - started
+        if torch.cuda.is_available():
+            report["gpu"] = torch.cuda.get_device_name()
+            report["peak_allocated_bytes"] = torch.cuda.max_memory_allocated()
         Path(destination, "training.json").write_text(json.dumps(report, indent=2))
         if report["best_epoch"] != epoch:
             break

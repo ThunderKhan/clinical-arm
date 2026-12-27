@@ -25,7 +25,16 @@ MAX_CHARS = 2_000_000
 FIELDS = ASSIGNMENT_FIELDS[1:]
 
 
+_pdf_lock = Lock()
+
+
 def pdf_pages(data):
+    # PyMuPDF document reads must not overlap across concurrent review requests.
+    with _pdf_lock:
+        return _read_pages(data)
+
+
+def _read_pages(data):
     try:
         with pymupdf.open(stream=data, filetype="pdf") as doc:
             if not doc.is_pdf or doc.needs_pass:
@@ -125,7 +134,7 @@ def extract(raw_pages, fields, variant, tokenizer, model, emit=None):
         display = " / ".join(value) if isinstance(value, list) else str(value)
         label = "NCT ID" if key == "nct_id" else key.replace("_", " ").capitalize()
         lines.append(f"{label} — {display}")
-    return dict(pipeline="studio-sections-v2", model=MODEL, revision=REVISION, adapted=adapted, variant=variant,
+    return dict(pipeline="studio-sections-v3", model=MODEL, revision=REVISION, adapted=adapted, variant=variant,
                 adapter_sha256=V3 if adapted else None, inference_seconds=elapsed,
                 extraction=values, details=results, unknown_fields=missing,
                 summary="\n".join(lines) or "No supported fields found.")
@@ -186,6 +195,12 @@ def create_app(tokenizer, model):
         return dict(model=MODEL, revision=REVISION, adapter="v3", adapter_sha256=V3,
                     fields=FIELDS, busy=busy.locked(), ready=model is not None)
 
+    @app.post("/source")
+    def source(file: UploadFile = File(...)):
+        """Review against the same page normalization used for model citations."""
+        pages = document("", file)
+        return {"pages": [" ".join(page.split()) for page in pages]}
+
     @app.post("/extract")
     def run(stream: bool = False, text: str = Form(""), file: UploadFile | None = File(None),
             variant: Literal["v3", "base", "both"] = Form("v3"),
@@ -215,7 +230,8 @@ def create_app(tokenizer, model):
     @app.get("/sample.pdf")
     def sample():
         from .sample import protocol
-        return Response(protocol(), media_type="application/pdf")
+        with _pdf_lock:
+            return Response(protocol(), media_type="application/pdf")
 
     frontend = Path(__file__).resolve().parents[2] / "web" / "dist"
     if (frontend / "index.html").is_file():

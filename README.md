@@ -1,218 +1,102 @@
-# Clinical ARM
+# Clinical ARM Studio
 
-## Run Studio
+A local research prototype for checking proposed trial metadata against the protocol.
+Qwen2.5-0.5B-Instruct with a trained LoRA adapter proposes values for 13 fields.
+The app separately identifies trial IDs and shows page evidence. Review every field
+before using a result. The model can omit criteria, copy unrelated text and confuse
+planned and actual counts. Do not use this prototype for clinical decisions.
 
-Run `docker compose up --build` in the repository, then open http://localhost:3000.
-For inference, put the original Colab adapter in `models/clinical-arm-v3.zip` before startup.
-Without it, the app starts in preview mode. See [Studio setup](docs/STUDIO.md).
+## Run locally
 
-**Task 002** — [100-study cohort and five-fold validation plan](docs/VALIDATION.md).
-The commands below describe the original ten-study pilot.
-
-
-**Clinical ARM (Clinical Automated Research Mining)** - Task 001: project
-initialization and dataset feasibility for the Grae Z "Data-Efficient Clinical
-Research Intelligence Model" assessment.
-
-Task 001 scope (per instructions): initialize the project, research the
-ClinicalTrials.gov API v2, download 10 diverse trial records with publicly
-available full protocol PDFs, extract protocol text with PyMuPDF, map registry
-fields to the assignment JSON schema, verify that registry labels are actually
-supported by the protocol text, and document dataset feasibility, licensing,
-limitations and potential data leakage. **No model training, no UI, no bulk
-dataset download** (that is later tasks).
-
-
-## Verification audit (Task 001.1)
-
-Treat step 3 JSON as registry candidates only. Step 4 screens page-local text
-and keeps registry values separate from evidence. Neither file is a training set.
-Install tests with `python -m pip install -e ".[test]"` and run `python -m pytest -q`.
-Run `python scripts/step4_verify_labels.py` after downloading the sample.
-
-| Screening status | d7b1d9d | Revised |
-|---|---:|---:|
-| supported | 94 | 16 |
-| partial | 18 | 63 |
-| unsupported | 0 | 29 |
-| not_found | 5 | 8 |
-| derived | 20 | 20 |
-| label_unknown | 3 | 0 |
-| not_applicable | 0 | 4 |
-| discrepancy | 0 | 0 |
-
-Same ten PDFs and 140 checks. Definitions changed. These counts measure
-screening behavior, not accuracy. Nine actual enrollment counts were excluded
-from planned enrollment. The tenth had no recognized planned count.
-The 16 matches cover IDs (7), titles (5), indications (2) and phases (2).
-Review all fields against the PDF before creating gold labels. Partial
-passages are review aids. Missing matches do not establish absence.
-Page boundaries, short heading windows and literal matching can miss valid
-paraphrases and multi-page lists. Design terms alone cannot validate a full
-design. Phase mentions can still describe other studies.
-
-## Repository layout
-
-```
-clinical-arm/
-├── README.md                        this file
-├── pyproject.toml                   package metadata (Python >= 3.12)
-├── requirements.txt                 requests, PyMuPDF
-├── data/
-│   ├── manifest.json                the 10 selected trials + discovery statistics
-│   ├── records/                      10 full API v2 study records (JSON)
-│   ├── protocols/                    10 protocol PDFs from ClinicalTrials.gov
-│   ├── pairs/                        10 x {NCT}_input.txt + {NCT}_output.json
-│   └── reports/                     download log, extraction quality, verification
-├── docs/
-│   ├── API_RESEARCH.md              ClinicalTrials.gov API v2 research notes
-│   └── DATASET_FEASIBILITY.md        feasibility, licensing, limitations, leakage
-├── scripts/
-│   ├── step1_fetch_records.py       discovery + registry record download
-│   ├── step2_download_protocols.py  protocol PDF download
-│   ├── step3_build_pairs.py         PyMuPDF extraction + field mapping
-│   ├── step4_verify_labels.py       label verification vs protocol text
-│   └── run_all.py                   run steps 1-4 in order
-└── src/clinical_arm/
-    ├── __init__.py
-    ├── config.py                    paths, API settings, constants
-    ├── schema.py                    assignment JSON schema + validation
-    ├── api.py                        minimal API v2 client (requests)
-    ├── pdf_extract.py                PyMuPDF wrapper
-    ├── mapping.py                    registry record -> assignment JSON
-    └── verify.py                    lexical label verification
-```
-
-`scripts/` bootstrap `src/` onto `sys.path` themselves, so **no package
-installation is required**; `pip install -e .` also works if you prefer.
-
-## Windows setup (PowerShell)
-
-Requirements: Python 3.12 installed from python.org (the `py` launcher ships
-with it) and internet access for steps 1-2.
+Use Docker Desktop with Linux containers on an x86-64 CPU and a current browser.
+The evaluator bundle contains the original Colab export in
+`models/clinical-arm-v3.zip`. For a Git checkout, copy that ZIP from the evaluator
+bundle into models first. Keep it zipped. Without the adapter you get preview
+and manual review only. The app checks its SHA-256 against
+`7c57de8b3e4b22036bf09264d0d5d78982cebb441b9983d4d12e8b29d2bb402b`.
 
 ```powershell
-# 0. Open PowerShell in the extracted repository folder
-cd C:\path\to\clinical-arm
-
-# 1. Create and activate a virtual environment
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-# If activation is blocked by execution policy, allow it for this window only:
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-
-# 2. Install dependencies
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-
-# 3. Run the whole Task 001 pipeline (steps 1-4)
-python .\scripts\run_all.py
+docker compose up --build
 ```
 
-Individual steps:
+Open [Studio](http://localhost:3000). The first build downloads dependencies
+and about 1 GB of model weights. Subsequent runs use the Docker cache.
+Check [health](http://localhost:3000/health) for ready=true.
+Inference runs locally, one request at a time. A full CPU run can take minutes.
+For the native Python and Node alternative see [Studio](docs/STUDIO.md).
+
+1. Choose a public, authorized PDF or UTF-8 TXT, or paste text. Scanned pages
+   need OCR before upload. The bundled sample is fictional.
+2. Choose Clinical ARM v3. Start with Study title under Extraction fields
+   or run all fields. Compare both runs the same Studio pipeline with and
+   without the adapter. The research benchmark separately isolates the adapter.
+3. Inspect Result, including unknowns. Click citations to visit their pages.
+   Use the braces for JSON and download the original machine output.
+4. Open Review. Check the proposed value, find a passage or attach copied text
+   from the normalized source page. Accept, correct, mark unknown or reopen.
+   A quote match proves text presence only. Check inequalities, units, exclusions,
+   amendment dates and list boundaries visually against the original.
+5. Export review before leaving. The file holds the latest reviewed strings,
+   outstanding fields, decisions, notes and a document fingerprint. Resume by
+   reopening the same document and loading the review in a fresh Review tab.
+   Model JSON and human decisions are separate. Changes to unsaved form inputs
+   are lost when switching fields. Exported history is editable, not signed.
+
+Use a trusted single-user machine. No authentication, persistent server database,
+OCR or regulated audit controls are provided. Browser memory holds open files.
+Protect exports like the source documents. Never upload identifiable patient data.
+The preview colors in the sample document are printed in the PDF.
+
+## Evidence and limitations
+
+The frozen 10-protocol comparison scored 130 fields per variant. Exact F1 was
+0.0% for base, 20.3% for v3 and 21.5% for Studio before the latest fallback.
+A deterministic replay using the new fallback reached 25.1% on that same set.
+These results are weak. The separate four-cover check covered only title and
+phase. See [results](docs/RESULTS.md) before interpreting either evaluation.
+
+## Reproduction
+
+Python 3.12, Node 22.12+ and a CUDA runtime for training. In a fresh virtual
+environment from the project root use the following CPU setup for local testing.
 
 ```powershell
-python .\scripts\step1_fetch_records.py        # registry records from manifest (internet)
-python .\scripts\step2_download_protocols.py   # protocol PDFs, skips existing (internet)
-python .\scripts\step3_build_pairs.py          # PyMuPDF extraction + mapping (offline)
-python .\scripts\step4_verify_labels.py        # label verification (offline)
+python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements.txt -r requirements-server.txt pytest
+npm ci --prefix web
+npm run build --prefix web
+python -m pytest -q
 ```
 
-Re-discovering a fresh sample (queries the live API; results drift over time):
+For a browser smoke test install playwright and its Chromium browser, stop
+Studio and run `python tests/review_smoke.py`. CHROMIUM can point to an existing
+compatible executable. This test uses a temporary text document and preview mode.
+
+### Training data and adapter
+
+ClinicalTrials.gov public protocols and registry records are selected by the
+[cohort manifest](data/cohort-v1.json). See [source and access conditions](docs/DATASET_FEASIBILITY.md)
+and [split plan](docs/VALIDATION.md). Do not redistribute protocol PDFs or
+sensitive excerpts. Use a clean workspace for rebuilding training files.
+Network access is needed for the source records. Stop on any checksum mismatch.
 
 ```powershell
-python .\scripts\step1_fetch_records.py --discover
-# or use an explicit trial list:
-python .\scripts\step1_fetch_records.py --nct-ids NCT04368728,NCT05070247
+python scripts/step7_expand.py
+python scripts/step8_passages.py --fold 0
+python scripts/step9_dataset.py --fold 0
+python scripts/step15_colab_v2.py
+python scripts/step18_sections.py
+python scripts/step19_chunks.py
+python scripts/step20_lists.py
+python scripts/step21_colab_v3.py
 ```
 
-All steps are idempotent: existing records/PDFs are skipped, so re-running is
-safe and re-verification (steps 3-4) works fully offline once data is present.
+Follow [Colab training](docs/V3.md). The original v3 training input SHA-256 was
+`47887deb42d226f92de4d269cefec8c0329733fdd1428299d7ffd739dd9928b7`.
+Step 21 accepts the original v2 export or one verified newer export, removing
+one additional pilot title only for that exact export and rechecking the old hash.
+The new trainer records time and CUDA memory for future runs. A newly trained
+adapter can have a different checksum. Version and evaluate it separately.
 
-## What was actually run and verified
-
-Environment used for execution: Linux sandbox, **Python 3.12.16**,
-requests 2.32.5, PyMuPDF 1.26.7, internet access available, run on
-**2026-12-23 (UTC)**. Executed and verified end-to-end:
-
-- API v2 research probes (endpoint paths, parameter names, field lists,
-  document URL pattern) - all verified against the live API.
-- `step1 --discover`: 10 diversity buckets, 10,000 study candidates scanned,
-  571 had protocol documents, 14 evaluated for usability, 4 rejected
-  (1 scanned/no-text-layer PDF, 3 protocol synopses too short).
-- `step2`: 10/10 protocol PDFs downloaded (0.7-12.4 MB, 31.1 MB total).
-- `step3`: 10/10 pairs built; all PDFs text-based (35-245 pages,
-  51,083-571,355 extracted characters).
-- `step4`: 10 trials verified; 140 field findings: 94 supported (historical verifier), 18 partial,
-  20 derived (by construction), 5 not_found, 3 label_unknown. Full detail in
-  `data/reports/verification_summary.md`.
-
-NOT executed here (no Windows machine in this environment): the PowerShell
-commands above. The code is Windows-compatible by construction (pure Python,
-`pathlib` paths, UTF-8 file/console handling, no shell-outs, no OS-specific
-calls), but treat Windows execution as untested until you run it locally.
-
-Generated artifacts (records, PDFs, pairs, reports) are included in this
-repository/ZIP as evidence, so everything above can be inspected offline.
-
-## Notes
-
-- Data source: ClinicalTrials.gov (registry records + sponsor-provided
-  protocol documents). See `docs/DATASET_FEASIBILITY.md` for licensing,
-  limitations and leakage analysis.
-- This is a research prototype, not a clinically validated system; no
-  clinical-care recommendations are made or implied.
-
-## Protocol review
-
-Run `python scripts/step5_review.py` after step 2. This offline pilot reads
-PDFs directly. In the initial ten PDFs, it proposed passages for 10/10
-objectives, 10/10 inclusion and 10/10 exclusion lists, 8/10 primary and
-8/10 secondary endpoints, and 7/10 enrollment counts. These include false
-positives. All 60 decisions start pending.
-
-1. Open the study's files in `data/review/`. Candidates regenerate every run.
-   Edit only the corresponding `.review.json`.
-2. Check the PDF using one-based page numbers. Copy relevant snippets into
-   evidence. Trim to the answer and add multiple quotes for lists or page
-   breaks. Supply your own quotes if candidates are missing.
-3. Approve only after checking completeness. For enrollment, supply an
-   integer and a single quote showing the planned total. Exclude subgroup,
-   arm, phase-specific, evaluable and actual counts. Fictional example below.
-
-```json
-"estimated_sample_size": {
-  "status": "approved",
-  "value": 120,
-  "evidence": [{"page": 3, "snippet": "Planned enrollment: 120 participants"}]
-}
-```
-
-4. Use `pending` for uncertainty, `rejected` for invalid suggestions and
-   `absent` only after checking the full protocol. None are exported.
-5. Rerun the command. It preserves decisions, checks PDF fingerprints,
-   page quotes and count presence, and rebuilds `approved.jsonl`.
-   Archive stale reviews before reviewing a changed PDF again.
-   Automated checks cannot establish meaning or completeness.
-
-Each line pairs selected full pages with one field (list of quotes or integer).
-Use the field as the extraction instruction. Group rows by study and related
-studies before splitting. These positive examples use reviewer-selected pages.
-Evaluate retrieval separately on unseen full PDFs. Unknown examples and
-the remaining fields still need separate work.
-
-## Prioritize pending reviews
-
-After step 3, run `python scripts/step6_rank.py`. This reruns step 5 and writes
-two ignored files in data/review. Start with queue.jsonl, sorted high priority
-first. Inspect the PDF before editing the corresponding review file.
-Coverage ranks passages by the fraction of distinct registry terms found.
-Below 20% or missing passages trigger priority review. Enrollment comparisons
-require planned estimates. Priority is heuristic and has no measured accuracy.
-
-silver.jsonl contains at most one matching phrase per pending field.
-It can omit qualifications, timing and other list items. Keep it separate
-from approved.jsonl. Do not score models against these suggestions.
-Reserve independent study groups before scaling. Review held-out PDFs
-without seeing ranked suggestions or registry labels. The original ten
-studies informed these rules and belong in development only.
+For measurement see [benchmark](docs/BENCHMARK.md), [evaluation](docs/EVALUATION.md)
+and [results](docs/RESULTS.md). Earlier pilot notes describe development stages.

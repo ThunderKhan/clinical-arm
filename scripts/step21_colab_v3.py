@@ -11,6 +11,12 @@ LISTS = "30af313fdd99483361211c5d9b93d1a68ccbda2785586c415bb0c2101b8ca1c5"
 
 def load_pinned(path, digest, newline):
     text = path.read_text(encoding="utf-8")
+    # The newer extraction adds one pilot title. Only recognize that exact export.
+    if digest == V2 and sha256(text.encode()).hexdigest() == (
+            "cbf6328057b6d30e2293680d741cd4e3deb7837f20899f7f014b666c05a395a0"):
+        text = "".join(line for line in text.splitlines(keepends=True)
+                       if (json.loads(line)["study_id"], json.loads(line)["field"])
+                       != ("NCT01736124", "study_title"))
     if sha256(text.replace("\n", newline).encode()).hexdigest() != digest:
         raise ValueError(f"Changed experiment input: {path}. Check the original export.")
     return [json.loads(line) for line in text.splitlines()]

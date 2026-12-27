@@ -56,17 +56,17 @@ def prepare(key, adapter):
     return docs, refs
 
 
-def predict(arm, pages, tokenizer, model):
+def predict(arm, pages, tokenizer, model, fields=FIELDS):
     if arm == "studio":
-        result = extract(pages, FIELDS, "v3", tokenizer, model)
+        result = extract(pages, fields, "v3", tokenizer, model)
         return dict(seconds=result["inference_seconds"],
-                    fields={f: result["details"][f] for f in FIELDS})
+                    fields={f: result["details"][f] for f in fields})
     normalized = [" ".join(p.split()) for p in pages]
     start = perf_counter()
     with model.disable_adapter() if arm == "base" else nullcontext():
-        items = infer(pages, FIELDS, tokenizer, model, 256, expanded=True)
+        items = infer(pages, fields, tokenizer, model, 256, expanded=True)
     return dict(seconds=round(perf_counter() - start, 3),
-                fields={f: detail(items[f], normalized) for f in FIELDS})
+                fields={f: detail(items[f], normalized) for f in fields})
 
 
 def run(docs, output, config, factory):

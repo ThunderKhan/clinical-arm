@@ -1,8 +1,8 @@
 import { download } from './download'
 import React, { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Download, Minus, Plus, PanelLeftOpen } from 'lucide-react'
-import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist'
-import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist/legacy/build/pdf.mjs'
+import worker from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'
 GlobalWorkerOptions.workerSrc = worker
 
 function Page({ pdf, num, width, root, quote }) {
