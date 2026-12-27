@@ -126,3 +126,21 @@ def test_reference_limits(monkeypatch, count, over):
     context = {"a": ("study_title", [{"page": 1, "text": "Other"}], [])}
     assert ev.reference_limits(refs, context, tokenizer) == {
         "a": dict(reference_tokens=count, over_budget=over, replay_status="unsupported")}
+
+
+def test_review_guidance_stays_within_pinned_studies():
+    from pathlib import Path
+    import json
+    from clinical_arm.passages import PATTERNS
+    data = Path(__file__).resolve().parents[1] / "data"
+    def load(name):
+        return json.loads((data / name).read_text(encoding="utf8"))
+    studies = {row["nct_id"] for row in load("evaluation-v1.json")}
+    keys = {s + "/" + f for s in studies for f in PATTERNS}
+    notes = load("evaluation-review-notes.json")
+    suggestions = set(load("evaluation-excerpts.json"))
+    suggestions.update(s + "/study_title" for s in load("evaluation-title-spans.json"))
+    assert suggestions | set(notes) == keys
+    for pages, text in notes.values():
+        assert pages and all(type(p) is int and p > 0 for p in pages)
+        assert text.strip()

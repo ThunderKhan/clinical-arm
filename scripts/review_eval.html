@@ -11,6 +11,8 @@ strong{color:#146355}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1
 <p id="progress"></p>
 <select id="slot" aria-label="Study and field"></select>
 <button id="pendingSuggestion">Next suggestion</button>
+<div id="guidance"></div>
+<div id="links"></div>
 <section id="proposal" hidden>
 <strong id="source"></strong><div id="quote" style="max-height:40vh;overflow:auto"></div>
 <button id="accept">Confirm full answer</button>
@@ -28,7 +30,7 @@ strong{color:#146355}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1
 <input id="loadKey" type="file" accept=".json">
 </aside><main id="paper"></main>
 <script>
-const [docs,areas,refs,suggestions]=PAYLOAD
+const [docs,areas,refs,suggestions,notes]=PAYLOAD
 const el=id=>document.getElementById(id)
 const keys=Object.keys(refs), slot=el('slot')
 for(const key of keys) slot.add(new Option(key,key))
@@ -50,6 +52,19 @@ function show(){
  }
  selection=null
  const tip=suggestions[slot.value]
+ const [pages,note]=notes[slot.value]||[[], '']
+ el('guidance').textContent=note
+ const links=el('links')
+ links.replaceChildren()
+ const targets=new Set([...pages,...(tip?.evidence||[]).map(e=>e.page)])
+ for(const page of targets){
+  const a=document.createElement('a')
+  a.href='pdf/'+id+'.pdf#page='+page
+  a.target='_blank'
+  a.rel='noopener'
+  a.textContent='PDF p. '+page
+  links.append(a,'  ')
+ }
  el('proposal').hidden=!tip||ref.value!==null
  if(!el('proposal').hidden){
   const source=tip.evidence[0]
@@ -72,6 +87,8 @@ function show(){
  el('area').hidden=field!=='therapeutic_area'
  el('size').value=Number.isInteger(ref.value)?ref.value:''
  el('area').selectedIndex=areas.indexOf(ref.value)+1
+ if(!tip && pages.length) el('paper').querySelector('[data-page="'+pages[0]+'"]').scrollIntoView()
+ document.querySelector('aside').scrollTop=0
  el('answer').textContent=JSON.stringify(ref,null,2)
  el('progress').textContent=keys.filter(k=>refs[k].value!==null).length+' / '+keys.length+' reviewed'
 }
@@ -88,7 +105,10 @@ el('pendingSuggestion').onclick=()=>{
    slot.selectedIndex=j;show();return
   }
  }
- alert('No more suggestions. Download your progress.')
+ if(keys.some(k=>refs[k].value===null)){
+  alert('No more excerpt suggestions. Review the remaining fields using Next pending. Save your progress before closing.')
+  el('next').click()
+ }else alert('Review complete. Download references.json.')
 }
 el('accept').onclick=()=>{
  const tip=suggestions[slot.value]

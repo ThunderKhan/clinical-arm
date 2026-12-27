@@ -131,7 +131,8 @@ def main():
         html = Path(__file__).with_name("review_eval.html").read_text(encoding="utf8")
         suggestions = review_suggestions(docs)
         print(sum(refs.get(k, {}).get("value") is None for k in suggestions), "suggestions available for review")
-        payload = json.dumps([docs, AREAS, refs or template, suggestions]).replace("<", r"\u003c")
+        notes = read(Path(__file__).resolve().parents[1] / "data/evaluation-review-notes.json")
+        payload = json.dumps([docs, AREAS, refs or template, suggestions, notes]).replace("<", r"\u003c")
         save(ROOT / "review.html", html.replace("PAYLOAD", payload))
         print(len(tasks), "reference slots in", keyfile)
         return

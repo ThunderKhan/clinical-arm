@@ -92,3 +92,15 @@ Alternative wording, segmentation and whitespace can affect length. Some
 answers also fail because the prompt lacks text or the count guard rejects
 them. Keep all examples in the benchmark. Never use these held-out results
 to tune retrieval, generation or scoring.
+
+The final batch proposes 21 fields and gives page-specific guidance for
+nine further decisions. Click Next suggestion for proposals and Next pending
+for manual decisions. PDF links require the local review.html to stay beside
+its pdf directory. Confirm only complete answers. Check fragmented text and
+numeric thresholds visually. A failed extraction does not establish that a
+field was missing in the protocol. Leave unresolved cases pending.
+Use Missing or ambiguous only after confirming the protocol cannot support
+one answer under the field definition. Examples include multiple incompatible
+enrollment targets and no applicable phase. Report limitations of the
+single-integer enrollment and fixed therapeutic area schema separately.
+Review notes and span metadata are never used to build prompts.
