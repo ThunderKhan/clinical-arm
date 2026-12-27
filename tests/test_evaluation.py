@@ -96,3 +96,19 @@ def test_review_scalar_and_excerpt(tmp_path, monkeypatch):
     assert result["demo/estimated_sample_size"]["value"] == 40
     assert result["demo/therapeutic_area"]["value"] == "Oncology"
     assert ev.review_suggestions({"demo": ["Trial 41"]}) == {}
+
+
+def test_multi_page_review_requires_every_span(tmp_path, monkeypatch):
+    import sys
+    from pathlib import Path
+    import json
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    import step17_evaluate as ev
+    monkeypatch.setattr(ev, "PIN", tmp_path / "pin.json")
+    (tmp_path / "evaluation-title-spans.json").write_text("{}")
+    key = "demo/inclusion_criteria"
+    spans = [[1, 0, 3, ev.digest(b"one")], [2, 0, 3, ev.digest(b"two")]]
+    (tmp_path / "evaluation-excerpts.json").write_text(json.dumps({key: spans}))
+    assert ev.review_suggestions({"demo": ["one", "two"]})[key]["value"] == ["one", "two"]
+    assert not ev.review_suggestions({"demo": ["one", "bad"]})
+    assert not ev.review_suggestions({"demo": ["one"]})

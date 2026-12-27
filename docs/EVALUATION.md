@@ -67,3 +67,11 @@ The third batch adds 20 suggestions. Numeric totals and therapeutic areas
 show the proposed value alongside the source excerpt. Categories are
 interpretations of titles. Verify them against the protocol and skip
 ambiguous classifications. Confirm enrollment against the whole study.
+
+Batch four adds 19 suggestions. Review each page in the scrollable
+proposal before accepting the entire field. Skip incomplete proposals.
+For lists crossing pages the reference uses consecutive verbatim blocks
+with separate PDF page numbers. Any span mismatch suppresses the whole
+proposal. Report truncation separately. Exact list scores are sensitive
+to segmentation and the 256-token output limit, so audit partial answers
+against the underlying items before interpreting the comparison.

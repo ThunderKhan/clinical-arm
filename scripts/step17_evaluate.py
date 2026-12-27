@@ -37,15 +37,23 @@ def review_suggestions(docs):
              read(PIN.with_name("evaluation-title-spans.json")).items()}
     spans.update(read(PIN.with_name("evaluation-excerpts.json")))
     suggestions = {}
-    for key, (page, start, end, expected, *scalar) in spans.items():
+    for key, spec in spans.items():
         pages = docs.get(key.split("/")[0], [])
-        if 1 <= page <= len(pages) and 0 <= start < end <= len(pages[page-1]):
+        chunks = spec if isinstance(spec[0], list) else [spec]
+        evidence = []
+        for page, start, end, expected, *scalar in chunks:
+            if not 1 <= page <= len(pages) or not 0 <= start < end <= len(pages[page-1]):
+                break
             text = pages[page-1][start:end]
-            if digest(text.encode()) == expected:
-                ref = dict(value=scalar[0] if scalar else [text],
-                           evidence=[dict(page=page, snippet=text)])
-                check_reference(key.split("/")[1], ref, pages)
-                suggestions[key] = ref
+            if digest(text.encode()) != expected:
+                break
+            evidence.append(dict(page=page, snippet=text))
+        if len(evidence) != len(chunks):
+            continue
+        value = spec[4] if len(chunks) == 1 and len(spec) == 5 else [e["snippet"] for e in evidence]
+        ref = dict(value=value, evidence=evidence)
+        check_reference(key.split("/")[1], ref, pages)
+        suggestions[key] = ref
     return suggestions
 
 

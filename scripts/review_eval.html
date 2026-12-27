@@ -12,8 +12,8 @@ strong{color:#146355}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1
 <select id="slot" aria-label="Study and field"></select>
 <button id="pendingSuggestion">Next suggestion</button>
 <section id="proposal" hidden>
-<strong id="source"></strong><p id="quote"></p>
-<button id="accept">Confirm answer</button>
+<strong id="source"></strong><div id="quote" style="max-height:40vh;overflow:auto"></div>
+<button id="accept">Confirm full answer</button>
 </section>
 <p>Search with Ctrl+F. Select exact text within one page. Add each required excerpt separately.</p>
 <input id="size" type="number" min="1" placeholder="Planned total">
@@ -53,8 +53,19 @@ function show(){
  el('proposal').hidden=!tip||ref.value!==null
  if(!el('proposal').hidden){
   const source=tip.evidence[0]
-  el('source').textContent=field.replaceAll('_',' ')+' · AI suggestion · page '+source.page
-  el('quote').textContent=(Array.isArray(tip.value)?'':tip.value+' — ')+source.snippet
+  el('source').textContent=field.replaceAll('_',' ')+' · AI suggestion'
+  const box=el('quote')
+  box.replaceChildren()
+  if(!Array.isArray(tip.value)) box.textContent=tip.value
+  for(const item of tip.evidence){
+   const button=document.createElement('button'),text=document.createElement('p')
+   button.textContent='View page '+item.page
+   button.onclick=()=>el('paper').querySelector('[data-page="'+item.page+'"]').scrollIntoView()
+   text.textContent=item.snippet
+   box.append(button,text)
+  }
+  box.scrollTop=0
+  document.querySelector('aside').scrollTop=0
   el('paper').querySelector('[data-page="'+source.page+'"]').scrollIntoView()
  }
  el('size').hidden=field!=='estimated_sample_size'

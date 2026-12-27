@@ -304,5 +304,223 @@
     467,
     551,
     "0ed41a1306d400a156d1e5f0aaceae43cc55f360b1b6c691f48c66f3c93a5e94"
+  ],
+  "NCT02165761/inclusion_criteria": [
+    17,
+    1588,
+    2115,
+    "67c975130bb8127870ad5572c9df0abedb98acacc2323295688a3e5b7efa3a1b"
+  ],
+  "NCT02165761/exclusion_criteria": [
+    [
+      17,
+      2182,
+      2425,
+      "9924fc862541f36472181d7c098221dadb733dd77738a17fc273d09fc8470b60"
+    ],
+    [
+      18,
+      171,
+      908,
+      "c57357054e6e1e51e2d12df1c9d61426f2c8dfdadd13c49b5b32de5f8a6aebaf"
+    ]
+  ],
+  "NCT02165761/indication": [
+    17,
+    910,
+    933,
+    "0752b03a0c2c5854ff309e1ec10623cbe209793a031852b6917708f368fa089e"
+  ],
+  "NCT02165761/study_duration": [
+    16,
+    1287,
+    1321,
+    "6465e7718909305323d2ce8ab4c3c4a90cba5336a37f62c86ba46fc3de290461"
+  ],
+  "NCT02165761/estimated_sample_size": [
+    3,
+    511,
+    537,
+    "a2ffff1b629ffcbea6b94d2fafddb09aa99fabd1549378f6359b6f9006f7fcf9",
+    200
+  ],
+  "NCT02605642/inclusion_criteria": [
+    17,
+    1292,
+    1825,
+    "64dd6153de7dec9a3dbea38013eabad6c2d3abbe4251c411aa67d87a964d26c4"
+  ],
+  "NCT02605642/exclusion_criteria": [
+    17,
+    1935,
+    2155,
+    "91eb0712cefb626ca6f21fbb2882afc7a0297b49b56b0a32f663a7e42ce7baba"
+  ],
+  "NCT02605642/objective": [
+    1,
+    634,
+    1382,
+    "649352a30cdba0a0a19c511de429a5454304f70819f0eb49ab276795bb995188"
+  ],
+  "NCT03482882/inclusion_criteria": [
+    [
+      7,
+      657,
+      2254,
+      "3446e4aa8cfa6adcba80c7f68206bdfbfb132e0322a06d107b5a24921a201055"
+    ],
+    [
+      8,
+      180,
+      1875,
+      "0e6cf69eff17f2a41b80b04965456d80e0c7ea9ab9292d08a8672966c5387bb2"
+    ]
+  ],
+  "NCT03482882/exclusion_criteria": [
+    [
+      8,
+      1896,
+      2112,
+      "5cf39d9daf9f300c0a24a5240c0920dcd0fdfc7a25e53fcce15f0e8d67001c0c"
+    ],
+    [
+      9,
+      180,
+      2069,
+      "e1327b436c9d05822b6a795bcf18176bedd6ebd11c8ccca2f3c0c70cb242d325"
+    ],
+    [
+      10,
+      180,
+      1640,
+      "33fe23b3b5072582af29d5a0c6928dcab52dcddebca1436c9e8d1d2d9932cbfb"
+    ]
+  ],
+  "NCT03482882/secondary_endpoints": [
+    5,
+    1034,
+    1460,
+    "c3f622b876424214bf1476335beaf869fdecf0c777e506b15dcc870d6a681739"
+  ],
+  "NCT02788513/inclusion_criteria": [
+    [
+      19,
+      1843,
+      2904,
+      "7e2ec692ddf3847a3c090d87172842f56a7e5307e6c48b2d17b1fda5e5e028f3"
+    ],
+    [
+      20,
+      276,
+      1524,
+      "65f69df31394e4f778626bd0642f71043b08e1851a969c95a8718e47a042e5b7"
+    ]
+  ],
+  "NCT02788513/exclusion_criteria": [
+    [
+      20,
+      1550,
+      2900,
+      "11589c215021dd87802a09ab0b4f3b0ef10a2c51bc29907aa9f4b8802d948162"
+    ],
+    [
+      21,
+      276,
+      2621,
+      "99eb2ddc1db5cc43fe97fb418f8799b9ab085e2f77115cc588da922ba3116504"
+    ],
+    [
+      22,
+      276,
+      460,
+      "754ed59c887840f5ba1f2e25b501e238bebe1702e9bafce9d83f16f92a36e33a"
+    ]
+  ],
+  "NCT02788513/secondary_endpoints": [
+    3,
+    1031,
+    1217,
+    "a562785ab00a5ac5a44c5f0af621da340c5e6bfd7fad58b1c7c7d693975dbb94"
+  ],
+  "NCT02788513/estimated_sample_size": [
+    17,
+    555,
+    700,
+    "046fbb10393dd28d070c17dd5a5f53c8c403187dd5c21b265e4464bd188ac6e4",
+    585
+  ],
+  "NCT04539938/inclusion_criteria": [
+    [
+      39,
+      2176,
+      2766,
+      "ee80d9c4a628f59d83ff7a151486f3eaa2a1a85c580d167e6d4f87eb52313d92"
+    ],
+    [
+      40,
+      116,
+      2515,
+      "cd65c0a5bc4f1df7010cd56269c1fd395fb8b928f49380a47d59c0a9e65820c6"
+    ],
+    [
+      41,
+      116,
+      2967,
+      "f39d654a8fe293ffec778717e1b57ac469f0fec1d31039db60448c4c35793904"
+    ],
+    [
+      42,
+      116,
+      235,
+      "a39337153f01ddf651b0ff46399420bc6b7f2dd67c78f014d18b7a4ba176784a"
+    ]
+  ],
+  "NCT04539938/exclusion_criteria": [
+    [
+      42,
+      339,
+      2238,
+      "8746659a61eb187b5666b07831a2ac559dca52bd12b8315409ee21e537331732"
+    ],
+    [
+      43,
+      116,
+      2237,
+      "befdb49b7bf7edb12158bac3f2b2721148ee7add921b0c3a3d1e142770471d32"
+    ],
+    [
+      44,
+      116,
+      1783,
+      "00712069484e3b098b280b6c80b3dd93cc901c34210a9c407324babb6afc426e"
+    ]
+  ],
+  "NCT04762680/inclusion_criteria": [
+    [
+      104,
+      1514,
+      2844,
+      "7683036eab9c35d78751e304e90fc4fe182c705bdde94604ab95e9a4c7637edd"
+    ],
+    [
+      105,
+      132,
+      1183,
+      "a9b0b269b2dd0899029b913b099686749dce416db964920e1ddc44b4f9fa2906"
+    ]
+  ],
+  "NCT04762680/exclusion_criteria": [
+    [
+      105,
+      1293,
+      3340,
+      "47b439a08a5cad697e78ef40be321cf09c4c003853fac36a20a813ec32a69512"
+    ],
+    [
+      106,
+      132,
+      3104,
+      "2c475fdbe131cb79d573b25ce3327bc5fedc5c0d6623199660a861a0b6fafae7"
+    ]
   ]
 }
