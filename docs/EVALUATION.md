@@ -107,12 +107,11 @@ Review notes and span metadata are never used to build prompts.
 
 ## PDF transcription and review provenance
 
-The final 126-field human review left four lists pending. The supplied
-completion is AI-assisted transcription of inclusion and exclusion criteria
-on NCT06370715 PDF pages 23–27 and NCT02315066 pages 127–135. Record these
-separately from human-reviewed answers. Compare against the rendered pages
-before final sign-off. Prioritize HbA1c, BMI, time cutoffs, laboratory limits,
-inequality direction and superscript units. The second protocol includes
+The reviewer completed 126 fields before AI-assisted transcription of four
+inclusion and exclusion lists on NCT06370715 PDF pages 23–27 and NCT02315066
+pages 127–135. The reviewer visually compared those four lists to the PDFs
+criterion by criterion and reported no discrepancies. The review did not
+include a character-by-character audit. The second protocol includes
 separate eligibility lists for parts A and B.
 
 The page hashes and ordered character edits in evaluation-transcriptions.json
@@ -122,3 +121,8 @@ continue to see the original extraction. This is an end-to-end benchmark.
 Corrupt text, incomplete retrieval, incompatible count checks and generation
 limits can prevent exact matches even for a capable model. Report diagnostics
 and model metrics separately. Do not omit affected fields.
+
+The frozen 130-field reference replay flagged 58 fields that failed input
+or validation checks. Of 26 compact answers exceeding 256 tokens, 25 were
+also among those 58. These counts describe reference replay only. No model
+predictions were involved in this check.
