@@ -26,8 +26,8 @@ class Model:
 
 @pytest.fixture
 def client(monkeypatch):
-    def predict(pages, fields, tokenizer, model, budget, *, expanded, on_field=None):
-        assert expanded and budget == 256
+    def predict(pages, fields, tokenizer, model, budget, *, expanded, studio, on_field=None):
+        assert studio and expanded and budget == 256
         pages = [" ".join(p.split()) for p in pages]
         choices = passages(pages)
         rows = {}

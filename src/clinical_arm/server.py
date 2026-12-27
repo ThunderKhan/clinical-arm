@@ -100,7 +100,9 @@ def detail(item, pages):
     return dict(status=item["status"], value=item["value"], evidence=quotes)
 
 
-def extract(pages, fields, variant, tokenizer, model, emit=None):
+def extract(raw_pages, fields, variant, tokenizer, model, emit=None):
+    pages = [" ".join(page.split()) for page in raw_pages]
+
     def progress(field, item):
         emit(dict(event="field", variant=variant, field=field, result=detail(item, pages)))
 
@@ -108,7 +110,7 @@ def extract(pages, fields, variant, tokenizer, model, emit=None):
     adapted = variant == "v3"
     start = perf_counter()
     with nullcontext() if adapted else model.disable_adapter():
-        predictions = infer(pages, fields, tokenizer, model, 256, expanded=True, **options)
+        predictions = infer(raw_pages, fields, tokenizer, model, 256, expanded=True, studio=True, **options)
     elapsed = round(perf_counter() - start, 3)
     results = {"nct_id": detail(identifier(pages), pages)}
     for field in fields:
@@ -123,7 +125,7 @@ def extract(pages, fields, variant, tokenizer, model, emit=None):
         display = " / ".join(value) if isinstance(value, list) else str(value)
         label = "NCT ID" if key == "nct_id" else key.replace("_", " ").capitalize()
         lines.append(f"{label} — {display}")
-    return dict(model=MODEL, revision=REVISION, adapted=adapted, variant=variant,
+    return dict(pipeline="studio-sections-v1", model=MODEL, revision=REVISION, adapted=adapted, variant=variant,
                 adapter_sha256=V3 if adapted else None, inference_seconds=elapsed,
                 extraction=values, details=results, unknown_fields=missing,
                 summary="\n".join(lines) or "No supported fields found.")
@@ -197,7 +199,7 @@ def create_app(tokenizer, model):
             raise HTTPException(409, "Model busy. Retry when the current request finishes.")
         transferred = False
         try:
-            pages = [" ".join(page.split()) for page in document(text, file)]
+            pages = document(text, file)
             fields = [field] if field else FIELDS
             variants = ("v3", "base") if variant == "both" else (variant,)
             if stream:

@@ -29,9 +29,27 @@ MAX_PAGES = 5
 MAX_SECTIONS = 2
 
 
-def sections(raw_pages):
+_STUDIO_NAMES = {
+    **_NAMES,
+    "study_design": r"(?:study|trial) design|design of the (?:study|trial)",
+    "study_duration": r"(?:study|trial) duration|duration of (?:the )?(?:study|trial)",
+    "phase": r"(?:(?:study|trial) )?phase",
+    "stop": _NAMES["stop"] + r"|study title|target (?:patient )?population|interventions?|"
+                            r"eligibility criteria|background|introduction|methods|study population",
+}
+# Prefer extractable headings over overlapping stop rules.
+_STUDIO_FIELDS = tuple(k for k in _STUDIO_NAMES if k != "stop")
+_STUDIO_HEADING = re.compile(
+    r"^(?:" + _NUMBER + ")?(?:" +
+    "|".join(f"(?P<{k}>{_STUDIO_NAMES[k]})" for k in (*_STUDIO_FIELDS, "stop")) +
+    r")\s*(?:[:–—-].*|\(.*\))?$", re.I)
+
+
+def sections(raw_pages, *, studio=False):
     """Offsets use the same whitespace-normalized per-page text as V2."""
-    result = {field: [] for field in FIELDS}
+    pattern = _STUDIO_HEADING if studio else _HEADING
+    result = {field: [] for field in (_STUDIO_FIELDS if studio else FIELDS)}
+    min_chars = 1 if studio else 50
     active = None
     for page, raw in enumerate(raw_pages, 1):
         lines = [" ".join(line.split()) for line in raw.splitlines() if line.strip()]
@@ -44,9 +62,13 @@ def sections(raw_pages):
         offset = 0
         for i, line in enumerate(lines):
             if _NUMBER_LINE.fullmatch(line) and i + 1 < len(lines):
-                lines[i + 1] = line + " " + lines[i + 1]
-                continue
-            heading = _HEADING.fullmatch(line)
+                # A wrapped sentence can end with "12." before "3.2 Secondary outcomes".
+                following = pattern.fullmatch(lines[i + 1])
+                if not studio or (following and not following["number"] and
+                                  (not active or not line.endswith("."))):
+                    lines[i + 1] = line + " " + lines[i + 1]
+                    continue
+            heading = pattern.fullmatch(line)
             staff = STAFF.search(line)
             if _TOC.search(line) or (staff and not line[staff.end():].startswith(("'s", "’s"))):
                 active = None
@@ -57,6 +79,11 @@ def sections(raw_pages):
                 elif not active or active["field"] != field:
                     active = dict(field=field, first=page, number=heading["number"], spans=[])
                     result[field].append(active)
+            elif studio and re.fullmatch(r"Page \d+(?: of \d+)?", line, re.I):
+                offset += len(line) + 1
+                if active and active["field"] not in FIELDS:
+                    active = None
+                continue
             elif _MAJOR.fullmatch(line):
                 active = None
             elif active and active["number"]:
@@ -72,7 +99,7 @@ def sections(raw_pages):
 
     selected = {}
     for field, groups in result.items():
-        usable = [g for g in groups if sum(s["end"] - s["start"] for s in g["spans"]) >= 50]
+        usable = [g for g in groups if sum(s["end"] - s["start"] for s in g["spans"]) >= min_chars]
         # Prefer a numbered body section to an unnumbered synopsis.
         usable.sort(key=lambda g: g["number"] is None)
         chosen = sorted(usable[:MAX_SECTIONS], key=lambda g: g["first"])

@@ -60,3 +60,28 @@ The workspace is single-user and in memory. Refreshing or closing clears
 session data. Removing a pipeline leaves its completed runs in Usage until
 refresh. Use authorized, de-identified documents only. Keep the service on
 localhost. Model outputs are research suggestions and require human review.
+
+## Studio section checks
+
+The API labels each run with `pipeline: studio-sections-v1`. Both model variants
+use the same checks. Existing offline evaluation and training defaults stay fixed.
+When comparing runs, record both the model revision and pipeline version.
+
+Studio preserves PDF line breaks to find headings before normalizing whitespace
+for citation offsets. It focuses on recognized design, duration, phase, eligibility
+and endpoint sections when the selected text fits 6,000 characters. Otherwise it
+uses the existing retrieval windows. For paired fields it rejects quotes traced
+to the opposing section during fallback. The parser can miss unrecognized headings,
+tables, continuations or long lists. Selection remains bounded to two sections
+of up to five pages each.
+
+After exact quote matching, conservative checks look for phase, design and
+duration wording, an unambiguous area keyword in the cited text, and omitted
+items in straightforward numbered lists. Rejected answers become `unknown` with
+a reason in `details` and are omitted from the summary. An incomplete list is
+withheld as a whole. This can reduce recall. A keyword match alone cannot prove
+clinical correctness and a list can still be incomplete.
+
+For a smoke test, rerun all fields on the same document and export JSON. Review
+new answers and abstentions separately. Replaying old answers tests filtering,
+not new generation or accuracy. Use separate annotated documents for evaluation.

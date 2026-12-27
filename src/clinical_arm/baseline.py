@@ -98,14 +98,26 @@ def load_model(offline, threads, buffered=False):
     return tokenizer, model.eval()
 
 
-def infer(pages, fields, tokenizer, model, budget, *, expanded=False, on_field=None):
+def infer(pages, fields, tokenizer, model, budget, *, expanded=False, on_field=None, studio=False):
     import torch
+    if studio:
+        from .guards import guard, select_inputs
+        from .sections import sections
+        spans = sections(pages, studio=True)
     pages = [" ".join(t.split()) for t in pages]
     choices = passages(pages)
     result = {}
     for field in fields:
         inputs = model_input(pages, choices, field, expanded=expanded)
+        if studio:
+            inputs, focused, opposite = select_inputs(field, pages, spans, inputs)
         prompt = request(field, inputs, expanded=expanded)
+        if studio and focused:
+            instruction = ("Include every numbered item, one exact excerpt per item."
+                           if field in ("primary_endpoints", "secondary_endpoints",
+                                        "inclusion_criteria", "exclusion_criteria")
+                           else "Quote the field value, excluding the section heading.")
+            prompt = instruction + " " + prompt
         tokens = tokenizer.apply_chat_template(
             [dict(role="user", content=prompt)], add_generation_prompt=True,
             return_tensors="pt")
@@ -121,6 +133,8 @@ def infer(pages, fields, tokenizer, model, budget, *, expanded=False, on_field=N
         answer = output[0, length:]
         raw = tokenizer.decode(answer, skip_special_tokens=True)
         status, value, evidence = validate(raw, field, inputs, choices[field], expanded=expanded)
+        if studio:
+            status, value, evidence = guard(field, inputs, focused, opposite, status, value, evidence)
         result[field] = dict(status=status, value=value, evidence=evidence, raw=raw,
                              input_tokens=length, output_tokens=len(answer),
                              seconds=round(elapsed, 3))
