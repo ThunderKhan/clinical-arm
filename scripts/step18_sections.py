@@ -20,11 +20,7 @@ def covers(inputs, row):
                    for p in inputs) for e in parts)
 
 
-def main(data=DATA_DIR):
-    lock = read(data / "cohort-v1.json")
-    ids = sorted(training_ids(lock, 0))
-    hashes = fingerprints(lock)
-    root = data / "expanded/fold-0"
+def audit_rows(root, ids):
     rows = {}
     with (root / "v2/audit.jsonl").open(encoding="utf-8") as stream:
         for row in map(json.loads, stream):
@@ -34,6 +30,15 @@ def main(data=DATA_DIR):
             rows[key] = row
     if any((s, f) not in rows for s in ids for f in FIELDS):
         raise ValueError("Incomplete audit. Run step14_coverage.py first")
+    return rows
+
+
+def main(data=DATA_DIR):
+    lock = read(data / "cohort-v1.json")
+    ids = sorted(training_ids(lock, 0))
+    hashes = fingerprints(lock)
+    root = data / "expanded/fold-0"
+    rows = audit_rows(root, ids)
     report = {f: dict(added_studies=0, multi_page=0, v2_chars=0, added_chars=0,
                       labeled=0, v2_hits=0, extended_hits=0) for f in FIELDS}
     records = []
