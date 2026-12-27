@@ -46,7 +46,8 @@ def test_blind_workflow(tmp_path, monkeypatch):
     monkeypatch.setattr(ev, "PIN", tmp_path / "pin.json")
     (tmp_path / "evaluation-excerpts.json").write_text("{}")
     (tmp_path / "evaluation-title-spans.json").write_text("{}")
-    monkeypatch.setattr(ev, "extract_pdf", lambda p: dict(error=None, page_texts=["Protocol Title: Example"]))
+    monkeypatch.setattr(ev, "extract_pdf", lambda p: dict(error=None, page_texts=["Protocol Title: Example Original"]))
+    monkeypatch.setattr(ev, "reference_pages", lambda study, pages: ["Protocol Title: Example Corrected"])
     (tmp_path / "pdf").mkdir()
     (tmp_path / "pdf" / "demo.pdf").write_bytes(b"example")
     cohort = json.dumps([dict(nct_id="demo", sha256=ev.digest(b"example"))])
@@ -65,6 +66,8 @@ def test_blind_workflow(tmp_path, monkeypatch):
     answers["demo/study_title"] = dict(value=["Example"], evidence=[dict(page=1, snippet="Example")])
     refs.write_text(json.dumps(answers))
     ev.main()
+    prompts = ev.read(tmp_path / "prompts.json")
+    assert "Original" in prompts["demo/study_title"] and "Corrected" not in prompts["demo/study_title"]
     compile("".join(ev.read(tmp_path / "Compare.ipynb")["cells"][1]["source"]), "eval", "exec")
     results = {k: dict(raw=json.dumps({k.split("/")[1]: v["value"]}), seconds=1)
                for k, v in answers.items()}
@@ -144,3 +147,22 @@ def test_review_guidance_stays_within_pinned_studies():
     for pages, text in notes.values():
         assert pages and all(type(p) is int and p > 0 for p in pages)
         assert text.strip()
+
+
+def test_reference_transcription_is_separate_and_fails_closed(monkeypatch):
+    import sys
+    from pathlib import Path
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    import step17_evaluate as ev
+    raw = ["A \uf0b3 10 and 109/L"]
+    edits = [[2, 3, "≥"], [11, 14, "10⁹"]]
+    patch = {"sha256": ev.digest(raw[0].encode()), "edits": edits}
+    monkeypatch.setattr(ev, "read", lambda path: {"trial": {"1": patch}})
+    assert ev.reference_pages("trial", raw) == ["A ≥ 10 and 10⁹/L"]
+    assert raw == ["A \uf0b3 10 and 109/L"]
+    assert ev.reference_pages("other", raw) == raw
+    with pytest.raises(ValueError, match="text changed"):
+        ev.reference_pages("trial", ["altered"])
+    edits[1][0] = 2
+    with pytest.raises(ValueError, match="offsets"):
+        ev.reference_pages("trial", raw)

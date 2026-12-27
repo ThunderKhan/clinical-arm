@@ -104,3 +104,21 @@ one answer under the field definition. Examples include multiple incompatible
 enrollment targets and no applicable phase. Report limitations of the
 single-integer enrollment and fixed therapeutic area schema separately.
 Review notes and span metadata are never used to build prompts.
+
+## PDF transcription and review provenance
+
+The final 126-field human review left four lists pending. The supplied
+completion is AI-assisted transcription of inclusion and exclusion criteria
+on NCT06370715 PDF pages 23–27 and NCT02315066 pages 127–135. Record these
+separately from human-reviewed answers. Compare against the rendered pages
+before final sign-off. Prioritize HbA1c, BMI, time cutoffs, laboratory limits,
+inequality direction and superscript units. The second protocol includes
+separate eligibility lists for parts A and B.
+
+The page hashes and ordered character edits in evaluation-transcriptions.json
+apply only to whitespace-normalized reference pages. Processing stops on
+changed source text. The model, passage selector and prediction validator
+continue to see the original extraction. This is an end-to-end benchmark.
+Corrupt text, incomplete retrieval, incompatible count checks and generation
+limits can prevent exact matches even for a capable model. Report diagnostics
+and model metrics separately. Do not omit affected fields.

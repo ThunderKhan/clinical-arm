@@ -1,20 +1,164 @@
 {
-  "NCT02165761/secondary_endpoints": [[2,16,17,33], "The protocol calls these additional assessments. Check whether it explicitly designates secondary endpoints before assigning that label."],
-  "NCT02165761/phase": [[2,3], "This is a vascular graft comparison. Check for an explicit study phase. Do not infer a drug phase from randomization."],
-  "NCT04539938/estimated_sample_size": [[14,89], "The plan gives approximately 60 to 70 enrolled and about 60 evaluable. The schema needs one planned enrollment integer. Do not substitute the evaluable count or a midpoint."],
-  "NCT04539938/study_duration": [[3,38,39], "The long-term extension ends at the last participant contact. Check for a defined total duration before using a follow-up interval."],
-  "NCT04762680/estimated_sample_size": [[30,31,86], "720 refers to the original cohort and approximately 3660 to supplemental cohorts. Look for a single stated whole-study target. Do not use a subgroup or silently add estimates."],
-  "NCT02787044/phase": [[10,12], "Page 10 identifies INVESTED as Phase IV. Page 12 describes a different trial by DiazGranados et al."],
-  "NCT03482882/phase": [[5,25,26], "Phase numbers in the background refer to other studies. Check the synopsis for this protocol’s own phase."],
-  "NCT03482882/therapeutic_area": [[1,5,29], "Depression is the treatment target in adults with Parkinson’s disease. Decide whether the title supports a single category. If so, select the title and choose the category."],
-  "NCT02605642/phase": [[1,14,16], "This is a non-interventional cohort. The phase I discussion concerns a separate program. Check whether the current study has an applicable phase."],
-  "NCT02605642/therapeutic_area": [[1,17], "The title describes rheumatic diseases. Rheumatology is outside the available category list. Avoid forcing a category without support."],
-  "NCT06370715/inclusion_criteria": [[23,24], "Some extracted text is corrupted. Compare both original pages. Leave pending if the selection loses criteria or numeric thresholds."],
-  "NCT06370715/exclusion_criteria": [[25,26,27], "Some extracted text is corrupted. Check the lab thresholds on page 26 in the original. Leave pending if the excerpt is unreadable."],
-  "NCT02605642/primary_endpoints": [[1,25], "These measures are inferred from the primary objectives and analysis sections. Check whether they adequately represent the primary outcomes."],
-  "NCT02605642/secondary_endpoints": [[2,26], "Check the proposed measures against the secondary objectives. Do not assume every statistical variable is an endpoint."],
-  "NCT05755906/study_duration": [[16,19], "The schedule includes screening and follow-up. The 12-week treatment period alone is not the entire schedule."],
-  "NCT02788513/study_duration": [[4,17], "Check the screening, double-blind treatment and follow-up periods in the schedule."],
-  "NCT04762680/secondary_endpoints": [[75,76,77,78,79,80,81,82], "Check all table rows across the original and supplemental cohorts. The extracted table interleaves columns."],
-  "NCT05755906/inclusion_criteria": [[39,40,41,42], "Verify the original pages, particularly the broken numbering on page 40. Do not accept if an eligibility rule is lost."]
+  "NCT02165761/secondary_endpoints": [
+    [
+      2,
+      16,
+      17,
+      33
+    ],
+    "The protocol calls these additional assessments. Check whether it explicitly designates secondary endpoints before assigning that label."
+  ],
+  "NCT02165761/phase": [
+    [
+      2,
+      3
+    ],
+    "This is a vascular graft comparison. Check for an explicit study phase. Do not infer a drug phase from randomization."
+  ],
+  "NCT04539938/estimated_sample_size": [
+    [
+      14,
+      89
+    ],
+    "The plan gives approximately 60 to 70 enrolled and about 60 evaluable. The schema needs one planned enrollment integer. Do not substitute the evaluable count or a midpoint."
+  ],
+  "NCT04539938/study_duration": [
+    [
+      3,
+      38,
+      39
+    ],
+    "The long-term extension ends at the last participant contact. Check for a defined total duration before using a follow-up interval."
+  ],
+  "NCT04762680/estimated_sample_size": [
+    [
+      30,
+      31,
+      86
+    ],
+    "720 refers to the original cohort and approximately 3660 to supplemental cohorts. Look for a single stated whole-study target. Do not use a subgroup or silently add estimates."
+  ],
+  "NCT02787044/phase": [
+    [
+      10,
+      12
+    ],
+    "Page 10 identifies INVESTED as Phase IV. Page 12 describes a different trial by DiazGranados et al."
+  ],
+  "NCT03482882/phase": [
+    [
+      5,
+      25,
+      26
+    ],
+    "Phase numbers in the background refer to other studies. Check the synopsis for this protocol’s own phase."
+  ],
+  "NCT03482882/therapeutic_area": [
+    [
+      1,
+      5,
+      29
+    ],
+    "Depression is the treatment target in adults with Parkinson’s disease. Decide whether the title supports a single category. If so, select the title and choose the category."
+  ],
+  "NCT02605642/phase": [
+    [
+      1,
+      14,
+      16
+    ],
+    "This is a non-interventional cohort. The phase I discussion concerns a separate program. Check whether the current study has an applicable phase."
+  ],
+  "NCT02605642/therapeutic_area": [
+    [
+      1,
+      17
+    ],
+    "The title describes rheumatic diseases. Rheumatology is outside the available category list. Avoid forcing a category without support."
+  ],
+  "NCT06370715/inclusion_criteria": [
+    [
+      23,
+      24
+    ],
+    "AI-assisted transcription from rendered PDF pages. Check comparison signs, digits and units in the linked originals. The model sees the original extraction."
+  ],
+  "NCT06370715/exclusion_criteria": [
+    [
+      25,
+      26,
+      27
+    ],
+    "AI-assisted transcription from rendered PDF pages. Check comparison signs, digits and units in the linked originals. The model sees the original extraction."
+  ],
+  "NCT02605642/primary_endpoints": [
+    [
+      1,
+      25
+    ],
+    "These measures are inferred from the primary objectives and analysis sections. Check whether they adequately represent the primary outcomes."
+  ],
+  "NCT02605642/secondary_endpoints": [
+    [
+      2,
+      26
+    ],
+    "Check the proposed measures against the secondary objectives. Do not assume every statistical variable is an endpoint."
+  ],
+  "NCT05755906/study_duration": [
+    [
+      16,
+      19
+    ],
+    "The schedule includes screening and follow-up. The 12-week treatment period alone is not the entire schedule."
+  ],
+  "NCT02788513/study_duration": [
+    [
+      4,
+      17
+    ],
+    "Check the screening, double-blind treatment and follow-up periods in the schedule."
+  ],
+  "NCT04762680/secondary_endpoints": [
+    [
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82
+    ],
+    "Check all table rows across the original and supplemental cohorts. The extracted table interleaves columns."
+  ],
+  "NCT05755906/inclusion_criteria": [
+    [
+      39,
+      40,
+      41,
+      42
+    ],
+    "Verify the original pages, particularly the broken numbering on page 40. Do not accept if an eligibility rule is lost."
+  ],
+  "NCT02315066/inclusion_criteria": [
+    [
+      127,
+      128,
+      129,
+      130,
+      131
+    ],
+    "AI-assisted transcription from rendered PDF pages. Check comparison signs, digits and units in the linked originals. The model sees the original extraction."
+  ],
+  "NCT02315066/exclusion_criteria": [
+    [
+      131,
+      132,
+      133,
+      134,
+      135
+    ],
+    "AI-assisted transcription from rendered PDF pages. Check comparison signs, digits and units in the linked originals. The model sees the original extraction."
+  ]
 }

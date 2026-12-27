@@ -23,6 +23,25 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
+def reference_pages(study, pages):
+    """Apply visually checked PDF transcriptions to the answer key only."""
+    changes = read(Path(__file__).resolve().parents[1] / "data/evaluation-transcriptions.json")
+    result = pages.copy()
+    for number, patch in changes.get(study, {}).items():
+        index = int(number) - 1
+        if not 0 <= index < len(pages) or digest(pages[index].encode()) != patch["sha256"]:
+            raise ValueError(f"Reference text changed for {study} page {number}")
+        text = pages[index]
+        limit = len(text)
+        for start, end, replacement in reversed(patch["edits"]):
+            if not 0 <= start < end <= limit:
+                raise ValueError("Invalid reference transcription offsets")
+            text = text[:start] + replacement + text[end:]
+            limit = start
+        result[index] = text
+    return result
+
+
 def notebook(expected):
     settings = f"expected = {expected!r}\nmodel_id = {MODEL!r}\nrevision = {REVISION!r}\n"
     code = Path(__file__).with_name("eval_gpu.py").read_text(encoding="utf8")
@@ -100,6 +119,7 @@ def main():
         if pdf["error"]:
             raise ValueError(study)
         pages = [" ".join(t.split()) for t in pdf["page_texts"]]
+        reviewed_pages = reference_pages(study, pages)
         choices = passages(pages)
         for field, candidates in choices.items():
             key = study + "/" + field
@@ -109,11 +129,11 @@ def main():
             template[key] = dict(value=None, evidence=[])
             if args.freeze or args.score or (args.resume and refs.get(key, {}).get("value") is not None):
                 try:
-                    check_reference(field, refs[key], pages)
+                    check_reference(field, refs[key], reviewed_pages)
                 except (ValueError, KeyError, TypeError) as exc:
                     raise ValueError("Check reference " + key) from exc
         if not args.score and not args.freeze:
-            docs[study] = pages
+            docs[study] = reviewed_pages
     if args.resume:
         if set(refs) != set(tasks):
             raise ValueError("Reference keys differ")
