@@ -11,14 +11,25 @@ from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 assert torch.cuda.is_available(), "Select a GPU runtime"
-print("Upload prompts.json and both adapter ZIPs together")
-uploads = {hashlib.sha256(v).hexdigest(): v for v in files.upload().values()}
-if set(uploads) != set(expected.values()):
-    raise ValueError("Inputs differ from the pinned evaluation files")
+development = "v3" in expected
+uploads = {}
+while set(uploads) != set(expected.values()):
+    missing = [key for key, digest in expected.items() if digest not in uploads]
+    print("Select files for", ", ".join(missing))
+    incoming = files.upload()
+    previous = len(uploads)
+    for content in incoming.values():
+        digest = hashlib.sha256(content).hexdigest()
+        if digest not in expected.values():
+            raise ValueError("File does not match the pinned inputs")
+        uploads[digest] = content
+    if len(uploads) == previous:
+        raise ValueError("No new input selected")
 tasks = json.loads(uploads[expected["prompts"]])
 tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision)
 report = dict(inputs=expected, revision=revision, gpu=torch.cuda.get_device_name(), runs={})
-for variant in ("base", "v1", "v2"):
+variants = ("v2", "v3") if development else ("base", "v1", "v2")
+for variant in variants:
     model = AutoModelForCausalLM.from_pretrained(
         model_id, revision=revision, torch_dtype=torch.float32, use_safetensors=True).cuda()
     if variant != "base":
@@ -50,5 +61,6 @@ for variant in ("base", "v1", "v2"):
     report["runs"][variant] = rows
     del model
     torch.cuda.empty_cache()
-Path("predictions.json").write_text(json.dumps(report))
-files.download("predictions.json")
+output = "dev-predictions.json" if development else "predictions.json"
+Path(output).write_text(json.dumps(report))
+files.download(output)
