@@ -59,3 +59,25 @@ def score(rows):
                 json_valid=valid/n, schema_valid=schema/n, filled=filled/n,
                 missing=missing, correct_abstentions=abstained, unsupported=unsupported,
                 median_seconds=median(times))
+
+
+def excerpt_score(rows):
+    """Micro-average exact excerpt matches within each study-field pair."""
+    from collections import Counter
+
+    tp = fp = fn = n = known = 0
+    for truth, pred in rows:
+        n += 1
+        expected = Counter() if truth == "unknown" else Counter(normalize(truth))
+        known += bool(expected)
+        returned = Counter()
+        if pred["status"] == "matched":
+            returned = Counter(normalize(pred["value"]))
+        hits = sum((expected & returned).values())
+        tp += hits
+        fp += returned.total() - hits
+        fn += expected.total() - hits
+    return dict(n=n, known=known, tp=tp, fp=fp, fn=fn,
+                precision=tp/(tp+fp) if tp+fp else None,
+                recall=tp/(tp+fn) if tp+fn else None,
+                f1=2*tp/(2*tp+fp+fn) if tp+fp+fn else None)

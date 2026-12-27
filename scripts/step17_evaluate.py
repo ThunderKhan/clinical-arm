@@ -9,7 +9,8 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from clinical_arm.baseline import MODEL, REVISION, unique_keys, validate
 from clinical_arm.batch import AREAS, model_input, request
-from clinical_arm.evaluation import check_reference, score
+from clinical_arm.evaluation import check_reference, score, excerpt_score
+from clinical_arm.sections import FIELDS as LIST_FIELDS
 from clinical_arm.passages import passages
 from clinical_arm.pdf_extract import extract_pdf
 from clinical_arm.review import save
@@ -176,7 +177,7 @@ def main():
     if (report["inputs"] != expected or report["revision"] != REVISION
             or set(report["runs"]) != {"base", "v1", "v2"}):
         raise ValueError("Wrong model run")
-    summary, audit = {}, {}
+    summary, audit, partial = {}, {}, {}
     for variant, results in report["runs"].items():
         if set(results) != set(tasks):
             raise ValueError("Incomplete results")
@@ -190,9 +191,14 @@ def main():
             for group in ("overall", field):
                 grouped[group].append((refs[key]["value"], pred))
         summary[variant] = {k: score(rows) for k, rows in grouped.items()}
+        lists = {f: grouped[f] for f in LIST_FIELDS}
+        partial[variant] = {f: excerpt_score(rows) for f, rows in lists.items()}
+        partial[variant]["micro"] = excerpt_score(row for rows in lists.values() for row in rows)
+        print(variant, "exact excerpt micro", partial[variant]["micro"])
         print(variant, summary[variant]["overall"])
     save(ROOT / "metrics.json", json.dumps(summary, indent=2))
     save(ROOT / "audit.json", json.dumps(audit, indent=2))
+    save(ROOT / "excerpt-metrics.json", json.dumps(partial, indent=2))
 
 
 if __name__ == "__main__":
