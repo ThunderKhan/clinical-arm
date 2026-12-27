@@ -1,0 +1,44 @@
+# Clinical ARM Studio
+
+Use Node 22.12+ and the Python environment from [the local API guide](SERVER.md).
+From the repository root, build once and launch the local server.
+
+```powershell
+npm ci --prefix web
+npm run build --prefix web
+python scripts/step23_server.py --preview
+```
+
+Open http://127.0.0.1:8000 and click **Try a sample**. The two-page protocol is
+fictional. Its colored sections are printed in the sample PDF. They do not
+represent model detections. Preview mode disables Run and returns HTTP 503
+for extraction. Stop with Ctrl+C and restart with the original Colab archive
+to use local inference.
+
+```powershell
+python scripts/step23_server.py --adapter "$env:USERPROFILE\Downloads\clinical-arm-v3.zip"
+```
+
+Refresh after switching modes. For frontend development, keep FastAPI running
+and use `npm run dev --prefix web` in another terminal. Vite proxies API
+requests to the local server. Rebuild and restart to serve changes on port 8000.
+
+## Review a protocol
+
+1. Drop a text-based PDF or UTF-8 TXT file on Home, or press N to paste text.
+   Add doc groups more documents into the open pipeline. Run processes the selected document.
+2. Expand Extraction fields and select Study title for a quick CPU check. Select
+   all fields for a complete pass. Compare models runs V3 and the base sequentially.
+3. Watch Result for progress. Stop disconnects the stream. The server can stay
+   busy until the current field finishes. Display toggles only affect the result view.
+4. Select a citation to jump to its page. Highlights cover matching PDF text
+   runs when the viewer locates a unique quote on an unrotated page. Layout or
+   text extraction differences can prevent highlighting. Verify wording, units
+   and operators against the original. Scanned pages require separate OCR.
+5. Export JSON before refreshing. The export includes full completed runs,
+   even for fields hidden in the view. Usage lists completed runs in this tab.
+
+The workspace is single-user and in memory. Refreshing or closing clears
+session data. Removing a pipeline leaves its completed runs in Usage until
+refresh. Use authorized, de-identified documents only. Keep the service on
+localhost. Model outputs are research suggestions and require human review.

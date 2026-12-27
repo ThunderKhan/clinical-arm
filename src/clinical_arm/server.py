@@ -9,7 +9,8 @@ from threading import Event, Lock, Thread
 from time import perf_counter
 from typing import Literal
 
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 
@@ -181,13 +182,15 @@ def create_app(tokenizer, model):
     @app.get("/health")
     def health():
         return dict(model=MODEL, revision=REVISION, adapter="v3", adapter_sha256=V3,
-                    fields=FIELDS, busy=busy.locked())
+                    fields=FIELDS, busy=busy.locked(), ready=model is not None)
 
     @app.post("/extract")
     def run(stream: bool = False, text: str = Form(""), file: UploadFile | None = File(None),
             variant: Literal["v3", "base", "both"] = Form("v3"),
             field: str | None = Form(None)):
         """Omit field for all fields. Use one field for a quick local check."""
+        if model is None:
+            raise HTTPException(503, "Preview only. Restart with --adapter to extract.")
         if field is not None and field not in FIELDS:
             raise HTTPException(422, "Unknown extraction field.")
         if not busy.acquire(blocking=False):
@@ -207,6 +210,14 @@ def create_app(tokenizer, model):
             if not transferred:
                 busy.release()
 
+    @app.get("/sample.pdf")
+    def sample():
+        from .sample import protocol
+        return Response(protocol(), media_type="application/pdf")
+
+    frontend = Path(__file__).resolve().parents[2] / "web" / "dist"
+    if (frontend / "index.html").is_file():
+        app.mount("/", StaticFiles(directory=frontend, html=True), name="studio")
     return app
 
 
