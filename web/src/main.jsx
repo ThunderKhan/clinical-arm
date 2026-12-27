@@ -261,6 +261,10 @@ function Result({ result, settings, go, save }) {
                   <article key={f}>
                     <strong>{title(f)}</strong>
                     <p className="copy">{Array.isArray(item.value) ? item.value.join('\n') : item.value}</p>
+                    {item.status === 'source_list' && <small>Recovered from numbered list</small>}
+                    {item.status === 'participant_duration' && <small>Per participant only</small>}
+                    {item.status === 'source_duration' && <small>From duration section</small>}
+                    {item.status === 'population_quote' && <small>Qualified by study population</small>}
                     {item.value === 'unknown' && <small>{item.status.replaceAll('_', ' ')}</small>}
                     {settings.evidence &&
                       item.evidence.map((ev, i) => (

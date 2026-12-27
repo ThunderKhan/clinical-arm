@@ -103,6 +103,8 @@ def infer(pages, fields, tokenizer, model, budget, *, expanded=False, on_field=N
     if studio:
         from .guards import guard, select_inputs
         from .sections import sections
+        from .recovery import refine
+        raw_pages = pages
         spans = sections(pages, studio=True)
     pages = [" ".join(t.split()) for t in pages]
     choices = passages(pages)
@@ -135,6 +137,7 @@ def infer(pages, fields, tokenizer, model, budget, *, expanded=False, on_field=N
         status, value, evidence = validate(raw, field, inputs, choices[field], expanded=expanded)
         if studio:
             status, value, evidence = guard(field, inputs, focused, opposite, status, value, evidence)
+            status, value, evidence = refine(field, raw_pages, spans, status, value, evidence)
         result[field] = dict(status=status, value=value, evidence=evidence, raw=raw,
                              input_tokens=length, output_tokens=len(answer),
                              seconds=round(elapsed, 3))

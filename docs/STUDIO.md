@@ -63,7 +63,7 @@ localhost. Model outputs are research suggestions and require human review.
 
 ## Studio section checks
 
-The API labels each run with `pipeline: studio-sections-v1`. Both model variants
+The API labels each run with `pipeline: studio-sections-v2`. Both model variants
 use the same checks. Existing offline evaluation and training defaults stay fixed.
 When comparing runs, record both the model revision and pipeline version.
 
@@ -78,10 +78,30 @@ of up to five pages each.
 After exact quote matching, conservative checks look for phase, design and
 duration wording, an unambiguous area keyword in the cited text, and omitted
 items in straightforward numbered lists. Rejected answers become `unknown` with
-a reason in `details` and are omitted from the summary. An incomplete list is
+a reason in `details` and are omitted from the summary. Unless the source recovery rules below apply, an incomplete list is
 withheld as a whole. This can reduce recall. A keyword match alone cannot prove
 clinical correctness and a list can still be incomplete.
 
 For a smoke test, rerun all fields on the same document and export JSON. Review
 new answers and abstentions separately. Replaying old answers tests filtering,
 not new generation or accuracy. Use separate annotated documents for evaluation.
+
+### Source recovery in v2
+
+These Studio-only rules run after model generation and validation, for both
+variants. The results are hybrid outputs. Report them separately from model-only
+metrics. No model weights or offline evaluation defaults change.
+
+- `source_list` replaces a rejected incomplete eligibility list only for a
+  single section with one item per line, consecutive numbering from 1, and
+  a recognized next heading on the same page. Verify completeness manually.
+- `participant_duration` preserves an explicit per-person qualifier in a
+  duration section. It gives participation time. Overall trial length can
+  remain unknown. `source_duration` recovers a bare duration under an explicit
+  heading. Multiple duration candidates trigger review.
+- `population_quote` extends an existing indication excerpt with an immediately
+  adjacent qualifying adjective from a population section. This describes the
+  participants, without establishing a clinical diagnosis.
+
+Check `details[field].status` and the cited excerpts before using a value.
+Rules are deliberately narrow and may miss wrapped text or unusual headings.

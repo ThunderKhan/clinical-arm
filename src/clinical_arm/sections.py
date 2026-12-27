@@ -34,6 +34,7 @@ _STUDIO_NAMES = {
     "study_design": r"(?:study|trial) design|design of the (?:study|trial)",
     "study_duration": r"(?:study|trial) duration|duration of (?:the )?(?:study|trial)",
     "phase": r"(?:(?:study|trial) )?phase",
+    "population_context": r"target (?:patient )?population|study population",
     "stop": _NAMES["stop"] + r"|study title|target (?:patient )?population|interventions?|"
                             r"eligibility criteria|background|introduction|methods|study population",
 }
