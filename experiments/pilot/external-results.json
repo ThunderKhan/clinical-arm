@@ -1,0 +1,45 @@
+{
+  "audit": {
+    "local_pdfs": 145,
+    "base": 317,
+    "validation": 96,
+    "chia": {
+      "trials": 1000,
+      "pdf_overlap": 0,
+      "held_overlap": 0,
+      "prior_overlap": 0,
+      "parsed_rows": 12409,
+      "unique_unambiguous": 11759
+    },
+    "leaf": {
+      "trials": 1006,
+      "pdf_overlap": 0,
+      "held_overlap": 0,
+      "prior_overlap": 0,
+      "parsed_rows": 7148,
+      "unique_unambiguous": 6815
+    }
+  },
+  "comparisons": {
+    "pilot": {
+      "train": 317,
+      "correct": 79,
+      "macro_f1": 0.822
+    },
+    "pilot+chia": {
+      "train": 12076,
+      "correct": 76,
+      "macro_f1": 0.7917
+    },
+    "pilot+leaf": {
+      "train": 7132,
+      "correct": 75,
+      "macro_f1": 0.7812
+    },
+    "pilot+chia+leaf": {
+      "train": 18694,
+      "correct": 78,
+      "macro_f1": 0.8124
+    }
+  }
+}
