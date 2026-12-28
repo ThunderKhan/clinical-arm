@@ -51,3 +51,10 @@ Use a fresh output path. Only matching labels for native text on the original ha
 | NCT06232408 | 8 | 6 | Exceptions follow the retrieved passage |
 
 These are assistant observations, not human approvals. Across all ranks 39 OCR candidates are excluded and 807 native candidates await review. No training or evaluation was performed.
+
+## Screening all ranks
+
+    python triage.py queue.jsonl ../../data/protocols screening.jsonl
+    python -m unittest test_triage test_approved
+
+Use a new output filename each time. The 846 passages include multiple alternatives per criterion. The 602 warnings can include harmless extra words or additional thresholds. The remaining 205 native passages still need semantic checks. All 39 OCR passages remain blocked. Four of those have proposed operator edits at five positions from visual inspection. Rebuild the viewer to compare them with the raw text. Edits require the locked PDF, matching study, inclusion ordinal, rank, page, source and original snippet digest. They never modify labels or the raw OCR. The review queue covers unmatched criteria only.

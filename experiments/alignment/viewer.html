@@ -12,7 +12,7 @@ small{color:#885112}button:disabled{opacity:.4}
 <aside><b>Clinical ARM · Eligibility review</b><p id="progress"></p>
 <button onclick="move(-1)">Back</button><button onclick="move(1)">Skip</button><button onclick="save()">Export decisions</button>
 <h3 id="identity"></h3><small id="flag"></small><h4>Registry criterion</h4><p id="registry"></p>
-<h4>Retrieved passage</h4><pre id="passage"></pre>
+<h4>Retrieved passage</h4><pre id="passage"></pre><div id="correction" hidden><b>Proposed operator correction · review only</b><pre id="edited"></pre></div>
 <p>Check the section, entire criterion, thresholds and exceptions in the PDF. Skip if uncertain.</p>
 <button data-label="positive">Equivalent</button><button data-label="hard_negative">Similar but wrong</button><button data-label="negative">Unrelated</button>
 <button onclick="decide(null)">Clear decision</button><p id="notice"></p></aside>
@@ -33,7 +33,11 @@ function move(step){
  identity.textContent=t.id.join(' / ');
  registry.textContent=t.text;
  passage.textContent=t.hit.snippet;
- flag.textContent=t.hit.review+' · '+t.hit.source+' · source page '+t.hit.page;
+ correction.hidden=!t.edit;
+ edited.textContent=t.edit||'';
+
+
+ flag.textContent=(t.hit.source==='ocr'?'OCR blocked from training · ':'')+t.hit.review+' · '+t.hit.source+' · source page '+t.hit.page;
  progress.textContent='Candidate '+(i+1)+' of '+tasks.length+' · '+Object.keys(answers).length+' reviewed';
  for(const b of document.querySelectorAll('[data-label]')){
   b.classList.toggle('active',answers[i]===b.dataset.label);

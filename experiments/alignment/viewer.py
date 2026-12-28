@@ -6,6 +6,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import fitz
+from triage import proposal
 
 ROOT = Path(__file__).resolve().parent
 
@@ -26,7 +27,8 @@ def build(queue, protocols, destination):
                     raise ValueError("Invalid page")
                 pages[study].add(page)
                 tasks.append(dict(id=[study, item["field"], item["ordinal"], rank],
-                                  text=item["text"], hit=hit))
+                                  text=item["text"], hit=hit,
+                                  edit=proposal(item, hit, rank)))
     if not tasks:
         raise ValueError("No candidates")
     destination.mkdir(exist_ok=True)
