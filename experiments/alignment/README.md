@@ -27,3 +27,27 @@ The first 128 entries on the original run are flagged top choices. Later entries
 Browser storage remembers decisions for this queue on the same device and path. Export before closing. Each export replaces the previous snapshot conceptually. Use the newest file alone with label.py. Keep the generated directory, browser profile and decisions private. Clear site data and delete private-review after exporting on shared machines. The viewer checks PDF hashes against the training lock. Use only a locally generated queue. It does not certify the source text or list completeness.
 
 Run python audit_hits.py queue.jsonl ../../data/protocols after viewer generation. In the initial run, 120 of 128 flagged first passages were located verbatim after whitespace normalization on their native PDF pages. Eight came from OCR and could not be reproduced in the native text. For 42 of the 128 there was also an unflagged alternative. Neither presence nor an alternative establishes correctness.
+
+## Pair approval
+
+Use two independent reviewers in separate browser profiles with the identical queue file. Each should export a separate snapshot. Do not copy one review to supply both inputs. The script checks file identity but cannot authenticate reviewers. Keep all files local.
+
+    python -m unittest test_approved
+    python approved.py queue.jsonl first.jsonl second.jsonl ../../data/protocols pairs.jsonl
+
+Use a fresh output path. Only matching labels for native text on the original hashed PDF page become retrieval pairs. No file is created if nothing qualifies. Disagreements require adjudication. Never treat a pair as a complete criterion list or an extraction target. Source presence alone cannot establish meaning.
+
+### Visual check of eight flagged first OCR candidates
+
+| Study | PDF page | Registry inclusion ordinal | Reason to withhold |
+|---|---|---|---|
+| NCT02782104 | 36 | 1 | Schedule footnote for a different prior-study pathway |
+| NCT03808948 | 38 | 4 | Age operator ≥ misread as a digit |
+| NCT06232408 | 7 | 1 | Consent criterion continues on page 8 |
+| NCT06232408 | 8 | 2 | Age thresholds lost equality and the younger group has geographic restrictions |
+| NCT06232408 | 8 | 3 | ≥ became > and the passage ends mid-sentence |
+| NCT06232408 | 8 | 4 | Performance scale threshold lost equality and age-specific context is incomplete |
+| NCT06232408 | 8 | 5 | Additional alternatives and conditions require context |
+| NCT06232408 | 8 | 6 | Exceptions follow the retrieved passage |
+
+These are assistant observations, not human approvals. Across all ranks 39 OCR candidates are excluded and 807 native candidates await review. No training or evaluation was performed.
