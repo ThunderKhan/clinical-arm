@@ -34,3 +34,17 @@ class SectionTests(TestCase):
     def test_reserved_alias(self):
         with self.assertRaises(ValueError):
             run([dict(requested="A", study="B")], {"A"}, None)
+
+    def test_heading_variants(self):
+        for title in ["D.1.a. Inclusion criteria:", "▪ Inclusion:",
+                      "Participant Inclusion Criteria", "The inclusion criteria are:",
+                      "Summary of Inclusion criteria:", "Criteria for Inclusion of Subjects:"]:
+            section, = passages([title + "\nAge over 18"])
+            self.assertEqual(section["field"], "inclusion")
+        section, = passages(["Exclusionary criteria:\nPrior surgery"])
+        self.assertEqual(section["field"], "exclusion")
+
+    def test_wrapped_word_and_numbered_peer(self):
+        section, = passages(["5.2 Exclusion Criteria\nBefore\nrandomisation\n"
+                             "5.2.1 Details\nPrior surgery\n5.3 Treatment Plan\nOther"])
+        self.assertEqual(section["parts"][0]["lines"][-1], "Prior surgery")

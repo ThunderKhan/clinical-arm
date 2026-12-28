@@ -8,16 +8,33 @@ import re
 
 import pymupdf
 
-PREFIX = r"^(?:\d+(?:\.\d+)*[.)]?\s+)?(?:key |main |patient |subject |study )?"
-HEADING = re.compile(PREFIX + r"(inclusion|exclusion)(?: criteria| requirements)?(?:\s*[:–-]|$)", re.I)
+PREFIX = (r"^(?:[▪•\uf0b7–-]\s*)?(?:(?:[A-Z][.)]|[A-Z](?:\.\d+)+(?:\.[a-z])?\.?|"
+          r"\d+(?:\.\d+)*[.)]?)\s+)?(?:key |main |patient |participant |subject |study )?")
+HEADING = re.compile(
+    PREFIX + r"(?:criteria for |the |summary of )?(inclusion|exclusion)(?:ary criteria| criteria| requirements)?"
+    r"(?: (?:for|of) (?:subjects|participants|patients|the trial)| (?:screening|treatment) phase)?"
+    r"(?: will (?:be|include)| are)?(?:\s*\([^)]{1,100}\))?(?:\s*[:–-]|$)", re.I)
 STOP = re.compile(PREFIX + r"(?:withdrawal criteria|study procedures|study design|study treatment|"
-                  r"statistical methods|randomization|study assessments|references|"
+                  r"study agent information|study product description|background and rationale|study procedures and assessments|schedule of events|introduction|screening and consent|treatments to be administered|statistical methods|(?-i:Randomi[sz]ation|RANDOMI[SZ]ATION)|study assessments|references|"
                   r"discontinuation criteria|study intervention|safety assessments)\s*[:.]?$", re.I)
+
+
+NUMBER = re.compile(r"^(\d+(?:\.\d+)+)\.?\s+[A-Z]")
+
+
+def next_section(current, line):
+    """Only advance on a later peer or ancestor, never a nested heading."""
+    match = NUMBER.match(line)
+    if not current or not match:
+        return False
+    number = tuple(map(int, match[1].split(".")))
+    return len(number) <= len(current) and number > current
 
 
 def passages(pages):
     """Emit page-local half-open offsets in whitespace-normalized text."""
     active = None
+    number = None
     for page, raw in enumerate(pages, 1):
         cursor = 0
         for line in raw.splitlines():
@@ -27,11 +44,13 @@ def passages(pages):
             start = cursor
             cursor += len(line) + 1
             match = HEADING.match(line)
-            if match or STOP.match(line):
+            if match or STOP.match(line) or (active and next_section(number, line)):
                 if active:
                     yield active
                 active = None
                 if match:
+                    label = NUMBER.match(line)
+                    number = tuple(map(int, label[1].split("."))) if label else None
                     active = dict(field=match[1].lower(), first=page, parts=[], size=0)
             if not active:
                 continue
