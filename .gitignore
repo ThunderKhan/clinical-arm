@@ -22,3 +22,8 @@ data/expanded/
 # Local adapters
 models/*
 !models/README.md
+
+# Private OCR and registry outputs
+private-pages/
+queue.csv
+experiments/pilot/*.jsonl

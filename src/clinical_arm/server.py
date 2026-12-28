@@ -134,7 +134,7 @@ def extract(raw_pages, fields, variant, tokenizer, model, emit=None):
         display = " / ".join(value) if isinstance(value, list) else str(value)
         label = "NCT ID" if key == "nct_id" else key.replace("_", " ").capitalize()
         lines.append(f"{label} — {display}")
-    return dict(pipeline="studio-sections-v3", model=MODEL, revision=REVISION, adapted=adapted, variant=variant,
+    return dict(pipeline="studio-sections-v4", model=MODEL, revision=REVISION, adapted=adapted, variant=variant,
                 adapter_sha256=V3 if adapted else None, inference_seconds=elapsed,
                 extraction=values, details=results, unknown_fields=missing,
                 summary="\n".join(lines) or "No supported fields found.")
@@ -199,7 +199,9 @@ def create_app(tokenizer, model):
     def source(file: UploadFile = File(...)):
         """Review against the same page normalization used for model citations."""
         pages = document("", file)
-        return {"pages": [" ".join(page.split()) for page in pages]}
+        from .source_checks import suggestions
+        hints = suggestions(pages)
+        return {"pages": [" ".join(page.split()) for page in pages], **({"suggestions": hints} if hints else {})}
 
     @app.post("/extract")
     def run(stream: bool = False, text: str = Form(""), file: UploadFile | None = File(None),

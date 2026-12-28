@@ -93,6 +93,19 @@ function Editor({ field, item, current, source, commit, title, go, variant, run 
           </button>
         </div>
       ))}
+      {source.suggestions?.[field]?.length > 0 && (
+        <details>
+          <summary>Review source fragments ({source.suggestions[field].length})</summary>
+          <p>Check numbering, thresholds and page breaks. Fragments can be incomplete. Adding a quote leaves the reviewed value unchanged.</p>
+          {source.suggestions[field].map((ev,i) => (
+            <div className="evidence-line" key={i}>
+              <button className="citation" onClick={() => go(ev)}>Page {ev.page} · {ev.snippet}</button>
+              <button disabled={quotes.some(q => q.page === ev.page && q.snippet === ev.snippet)}
+                onClick={() => setQuotes([...quotes,ev])}>Add quote</button>
+            </div>
+          ))}
+        </details>
+      )}
       <details open={!quotes.length}>
         <summary>Find supporting text</summary>
         <input

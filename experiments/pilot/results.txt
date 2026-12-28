@@ -1,0 +1,12 @@
+train studies 24 skipped 30 items 317 literal PDF hits 123 overlap 0
+validation studies 7 skipped 3 items 96 literal PDF hits 51 overlap 0
+              precision    recall  f1-score   support
+
+   exclusion      0.896     0.782     0.835        55
+   inclusion      0.750     0.878     0.809        41
+
+    accuracy                          0.823        96
+   macro avg      0.823     0.830     0.822        96
+weighted avg      0.834     0.823     0.824        96
+
+majority baseline 0.5729166666666666

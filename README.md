@@ -1,4 +1,6 @@
 # Clinical ARM Studio
+This build uses Studio source checks v4 and the original v3 weights. Review offers optional page fragments for numbered and bulleted criteria and endpoints. Check adjacent pages manually. The archived report describes the previous build. Replaying these new checks on the same 130 fields gave 26 exact, 50 wrong and 97 missed (26.1% F1). Use scripts/step28_replay.py with the original reference path and private Step 24 benchmark files to reproduce.
+
 
 A local research prototype for checking proposed trial metadata against the protocol.
 Qwen2.5-0.5B-Instruct with a trained LoRA adapter proposes values for 13 fields.
@@ -100,3 +102,12 @@ adapter can have a different checksum. Version and evaluate it separately.
 
 For measurement see [benchmark](docs/BENCHMARK.md), [evaluation](docs/EVALUATION.md)
 and [results](docs/RESULTS.md). Earlier pilot notes describe development stages.
+
+## Research experiments
+
+- [Evidence experiment](experiments/evidence/RESULTS.md) and [reproduction](experiments/evidence/METHODS.md) use scripts/step27_oracle.py on reviewed evidence for diagnosis only.
+- [Eligibility classification](experiments/pilot/README.md) uses registry text. Its accuracy is separate from PDF extraction performance.
+- [Selective OCR](experiments/ocr/README.md) audits the locked training PDFs and creates a local review queue. Of 290 flagged pages, 270 cleared text checks. No additional exact registry matches were found. OCR suggestions require visual review.
+- Run python scripts/step28_replay.py PATH_TO_REFERENCES from the project root with the original local benchmark and adapter to replay Studio checks.
+
+The Studio source-check version and the v3 model version are separate. No v4 language model is bundled.
