@@ -38,11 +38,51 @@ def risk(task):
     return None
 
 
+def boundary_risk(task):
+    """Check previously screened matches for missing surrounding clauses."""
+    hit = task["hit"]
+    start = min(100, hit["offset"])
+    text = " ".join(task["text"].split())
+    context = hit["context"]
+    before = context[:start].strip().lower()
+    after = context[start + len(text):].strip().lower()
+    if re.search(r"\bas follows\b", text, re.I) and re.match(r"[·•\uf0b7-]", after):
+        return "list heading"
+    if re.match(r"(or|and|unless|except|provided|including)\b", after):
+        return "continued clause"
+    if re.search(r":\s*(?:[a-z]|[ivx]+)[.)]$", before):
+        return "nested condition"
+    if re.search(r"following[^:]*:.*[•·\uf0b7]$", before):
+        return "parent list"
+    if re.search(r"\b(?:controls?|cohort|group|arm)\b[^•]*[-–—:]$", before):
+        return "subgroup"
+    return None
+
+
+def fresh(pool):
+    # Reconstruct the original batch and screened batches 1 and 2.
+    screened = [t for t in pool[20:] if not risk(t)]
+    from collections import Counter
+    print("Remaining screened rows by reason", dict(Counter(
+        boundary_risk(t) or "unflagged" for t in screened[40:])))
+    seen = {t["hit"]["study"] for t in pool[:20] + screened[:40]}
+    result = []
+    for task in screened[40:]:
+        study = task["hit"]["study"]
+        if study not in seen and not boundary_risk(task):
+            result.append(task)
+            seen.add(study)
+    return result
+
+
 def build(root, batch=1, queue="original"):
     raw = (root/"page-audit/matches.jsonl").read_bytes()
     pool = select(map(json.loads, raw.splitlines()))
     prefix = ""
-    if queue != "original":
+    if queue == "fresh":
+        pool = fresh(pool)
+        prefix = "fresh-"
+    elif queue != "original":
         # Keep the first 20 original decisions separate from both new queues.
         pool = [t for t in pool[20:] if bool(risk(t)) == (queue == "context")]
         for task in pool:
@@ -85,6 +125,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("root", type=Path)
     parser.add_argument("batch", type=int, nargs="?", default=1)
-    parser.add_argument("--queue", choices=["original", "screened", "context"], default="original")
+    parser.add_argument("--queue", choices=["original", "screened", "context", "fresh"], default="original")
     args = parser.parse_args()
     build(args.root, args.batch, args.queue)
