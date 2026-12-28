@@ -17,14 +17,14 @@ blockquote{background:#edf7f5;margin:10px 0;padding:16px}small{color:#76500a}
 <button data-choice="accept">Accept</button><button data-choice="reject">Reject</button><button data-choice="unsure">Unsure</button>
 <p id="note"></p></aside>
 <script>
-const {tasks,batch,digest}=__DATA__;
-const key='clinical-arm-review-'+digest+'-'+batch;
+const {tasks,batch,digest,prefix}=__DATA__;
+const key='clinical-arm-review-'+digest+'-'+prefix+batch;
 let answers={},i=0;
 try{answers=JSON.parse(localStorage.getItem(key)||'{}')}catch{note.textContent='Export before closing. Local storage unavailable.'}
 function show(j){
  i=Math.min(tasks.length-1,Math.max(0,j));
  const t=tasks[i],h=t.hit;
- progress.textContent='Batch '+batch+' · '+(i+1)+' of '+tasks.length+' · '+Object.keys(answers).length+' marked';
+ progress.textContent='Batch '+batch+' · '+(i+1)+' of '+tasks.length+' · '+Object.keys(answers).length+' marked'+(tasks[i].reason?' · '+tasks[i].reason:'');
  titleLine.textContent=h.study+' · '+t.field+' · page '+h.page;
  source.textContent=t.corpus+' · '+h.filename+' · '+t.occurrences+' native match(es)';
  criterion.textContent=t.text;context.textContent=h.context;
@@ -49,8 +49,8 @@ function save(){
   const t=tasks[j],h=t.hit;
   return {requested:t.requested,row:t.row,study:h.study,sha256:h.sha256,page:h.page,offset:h.offset,choice};
  });
- const a=document.createElement('a');a.download='review-'+batch+'.json';
- a.href=URL.createObjectURL(new Blob([JSON.stringify({digest,batch,decisions,review_only:true},null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.download='review-'+prefix+batch+'.json';
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({digest,batch,prefix,decisions,review_only:true},null,2)],{type:'application/json'}));
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 show(tasks.findIndex((_,j)=>!answers[j]));

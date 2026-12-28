@@ -3,7 +3,8 @@ from hashlib import sha256
 from pathlib import Path
 import json
 import random
-import sys
+import argparse
+import re
 import pymupdf
 
 
@@ -18,9 +19,35 @@ def select(rows):
     return pool
 
 
-def build(root, batch=1):
+def risk(task):
+    text = " ".join(task["text"].split())
+    hit = task["hit"]
+    if len(text.split()) < 2:
+        return "single word"
+    if re.match(r"notes?\s*:", text, re.I):
+        return "note"
+    start = min(100, hit["offset"])
+    context = hit.get("context", "")
+    if not context.startswith(text, start):
+        return "check context"
+    tail = context[start + len(text):].lstrip(". ")
+    if re.match(r"if\b", tail, re.I):
+        return "following condition"
+    if re.search(r"\b(?:is|are) defined as\b", tail, re.I):
+        return "following definition"
+    return None
+
+
+def build(root, batch=1, queue="original"):
     raw = (root/"page-audit/matches.jsonl").read_bytes()
     pool = select(map(json.loads, raw.splitlines()))
+    prefix = ""
+    if queue != "original":
+        # Keep the first 20 original decisions separate from both new queues.
+        pool = [t for t in pool[20:] if bool(risk(t)) == (queue == "context")]
+        for task in pool:
+            task["reason"] = risk(task)
+        prefix = queue + "-"
     if batch < 1 or (batch-1)*20 >= len(pool):
         raise ValueError("Batch outside available range")
     tasks = pool[(batch-1)*20:batch*20]
@@ -46,13 +73,18 @@ def build(root, batch=1):
                 scale = min(2, 2400/max(page.rect.width,page.rect.height))
                 page.get_pixmap(matrix=pymupdf.Matrix(scale,scale)).save(str(folder/name))
                 task["images"][j] = name
-    data = json.dumps(dict(tasks=tasks, batch=batch, digest=sha256(raw).hexdigest()))
+    data = json.dumps(dict(prefix=prefix, tasks=tasks, batch=batch, digest=sha256(raw).hexdigest()))
     template = Path(__file__).with_name("review_external.html").read_text(encoding="utf8")
-    dest = folder / f"batch-{batch}.html"
+    dest = folder / f"{prefix}batch-{batch}.html"
     dest.write_text(template.replace("__DATA__",data.replace("<",r"\u003c")),encoding="utf8")
     print(len(pool), "native candidates,", len(tasks), "in this batch")
     print(dest)
 
 
 if __name__ == "__main__":
-    build(Path(sys.argv[1]), int(sys.argv[2]) if len(sys.argv)>2 else 1)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("root", type=Path)
+    parser.add_argument("batch", type=int, nargs="?", default=1)
+    parser.add_argument("--queue", choices=["original", "screened", "context"], default="original")
+    args = parser.parse_args()
+    build(args.root, args.batch, args.queue)
