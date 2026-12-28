@@ -62,3 +62,41 @@ Adopt the simplest option that meets agreed quality and latency targets. Reject
 a weaker adapter if a simpler approach wins. Keep original predictions, document
 fingerprints and reviewer corrections separate. Track failure rates by field
 and PDF quality on each change. Do not train automatically on reviewer edits.
+
+## Studio v4 source-check replay
+
+The recorded Step 28 replay on the same 130 fields produced 26 exact matches,
+50 false positives and 97 false negatives (26.1% exact F1). This follows the
+25.1% sample-size replay. Both reused prior outputs. Neither trained a new
+adapter. See the README for the private input requirements.
+
+## Reserved eligibility retrieval
+
+The local run at commit 81f73ee9deec50591ed02b96d6cabcbd497186cd used 189 reserved
+studies with native text matches. It checked whether a retrieved passage of
+the right field contained the first clean literal PDF occurrence of each
+registry criterion at its exact offset. No reviewer judged these matches.
+The denominator excludes criteria without a clean native match.
+
+| Field | Same page as heading | With continuation pages | Total |
+|---|---:|---:|---:|
+| Inclusion | 251 | 313 | 426 |
+| Exclusion | 531 | 661 | 809 |
+| Combined | 782 | 974 | 1,235 |
+
+Continuation pages added 192 matches (63.3% to 78.9%). Giving each study equal
+weight yielded 69.35% coverage. Fifty studies had no covered matches. Of 400
+passages, 122 hit a length or page cap. The counts do not establish why a
+match was missed. The development result of 62/64 used manually accepted
+examples and informed rule design, so the two percentages are not comparable.
+
+Reproduce with the original local matches inventory, protocol PDFs and
+context-pilot.json under the external corpus root.
+
+```powershell
+python experiments/pilot/reserved_sections.py "D:\Projects\clinical-arm-external"
+```
+
+Keep this set out of training. The output measures passage coverage only.
+A matching substring can omit a qualifier or belong to a different cohort.
+Do not treat these matches as verified labels or report them as model F1.

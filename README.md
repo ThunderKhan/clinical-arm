@@ -1,5 +1,5 @@
 # Clinical ARM Studio
-This build uses Studio source checks v4 and the original v3 weights. Review offers optional page fragments for numbered and bulleted criteria and endpoints. Check adjacent pages manually. The archived report describes the previous build. Replaying these new checks on the same 130 fields gave 26 exact, 50 wrong and 97 missed (26.1% F1). Use scripts/step28_replay.py with the original reference path and private Step 24 benchmark files to reproduce.
+Studio runs the trained v3 adapter with v4 source checks. The archived report covers an earlier build. See [evaluation results](docs/RESULTS.md) for the separate model, replay and retrieval measurements.
 
 
 A local research prototype for checking proposed trial metadata against the protocol.
@@ -53,7 +53,9 @@ The preview colors in the sample document are printed in the PDF.
 
 The frozen 10-protocol comparison scored 130 fields per variant. Exact F1 was
 0.0% for base, 20.3% for v3 and 21.5% for Studio before the latest fallback.
-A deterministic replay using the new fallback reached 25.1% on that same set.
+The sample-size fallback replay reached 25.1% on that same set. A subsequent
+v4 source-check replay reached 26.1% with unchanged v3 weights. These replays
+reuse development feedback and are not fresh held-out evaluations.
 These results are weak. The separate four-cover check covered only title and
 phase. See [results](docs/RESULTS.md) before interpreting either evaluation.
 
@@ -104,6 +106,8 @@ For measurement see [benchmark](docs/BENCHMARK.md), [evaluation](docs/EVALUATION
 and [results](docs/RESULTS.md). Earlier pilot notes describe development stages.
 
 ## Research experiments
+
+- [Reserved eligibility retrieval](docs/RESULTS.md#reserved-eligibility-retrieval) covered 974 of 1,235 unreviewed text matches across 189 studies. This experimental retriever is separate from Studio inference.
 
 - [Evidence experiment](experiments/evidence/RESULTS.md) and [reproduction](experiments/evidence/METHODS.md) use scripts/step27_oracle.py on reviewed evidence for diagnosis only.
 - [Eligibility classification](experiments/pilot/README.md) uses registry text. Its accuracy is separate from PDF extraction performance.
