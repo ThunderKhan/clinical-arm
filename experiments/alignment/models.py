@@ -1,10 +1,11 @@
 """Download public model assets only. Run from this directory."""
 
 import hashlib
+import sys
 from pathlib import Path
 from urllib.request import urlretrieve
 
-for line in Path("models.sha256").read_text().splitlines():
+for line in Path(sys.argv[1] if len(sys.argv) > 1 else "models.sha256").read_text().splitlines():
     digest, name = line.split()
     path = Path(name)
     path.parent.mkdir(parents=True, exist_ok=True)

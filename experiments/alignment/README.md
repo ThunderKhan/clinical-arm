@@ -58,3 +58,20 @@ These are assistant observations, not human approvals. Across all ranks 39 OCR c
     python -m unittest test_triage test_approved
 
 Use a new output filename each time. The 846 passages include multiple alternatives per criterion. The 602 warnings can include harmless extra words or additional thresholds. The remaining 205 native passages still need semantic checks. All 39 OCR passages remain blocked. Four of those have proposed operator edits at five positions from visual inspection. Rebuild the viewer to compare them with the raw text. Edits require the locked PDF, matching study, inclusion ordinal, rank, page, source and original snippet digest. They never modify labels or the raw OCR. The review queue covers unmatched criteria only.
+
+## Bidirectional meaning checks
+
+From this directory after creating queue.jsonl, run
+
+    python models.py nli.sha256
+    python semantic.py queue.jsonl Xenova/nli-deberta-v3-small semantic.jsonl
+    python semantic_report.py queue.jsonl semantic.jsonl
+    python -m unittest test_semantic
+
+The first command downloads the pinned Xenova quantized NLI model and tokenizer. Inference is local. Keep semantic.jsonl private. The report rejects stale, duplicate and missing candidates. Use a fresh output path each run.
+
+Each score array contains PDF passage to registry criterion, then the reverse. Each direction reports contradiction, entailment and neutral softmax scores. The model sees isolated strings without section headings or surrounding paragraphs. Pairs over 512 tokens are skipped without truncation. OCR is blocked. Differences in selected numeric, unit or contextual tokens take precedence over model scores. Contradiction ≥0.8 in either direction flags possible conflict. Entailment ≥0.9 in both directions flags possible equivalence. These uncalibrated thresholds are for triage only.
+
+Spot checks found both error directions. An abbreviated assessment name with the same cutoff triggered conflict. A participation barrier and inability to benefit from therapy scored as equivalent despite different wording and scope. Check the full PDF and section before adjudicating. The 123 literal matches have page pointers only and are outside NLI scoring. A literal match does not establish section identity or completeness. No model score is a reviewer decision. This experiment does not train v4.
+
+For local spot checks run python shortlist.py queue.jsonl semantic.jsonl. It displays the 44 possible equivalents and 19 possible conflicts from the recorded run. Keep the independent reviewer workflow blind to these suggestions.
