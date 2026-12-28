@@ -14,3 +14,16 @@ Use fresh output names for reruns. A partial hits file will fail queue construct
 Counts describe first candidates only. Quarantine flags different ordered numbers, symbols, common units or selected words, including extra context. The checks are incomplete and can flag benign differences. Near text requires ratio >=80 and semantic candidate requires cosine >=0.75 after earlier checks. These are uncalibrated sorting rules.
 
 Check original PDF images, section, neighboring pages, numbering and operators. Label equivalent evidence positive, unrelated text negative and plausible but incorrect matches hard negative. Skip uncertainty. Restart label.py to revisit skipped pairs. All decisions remain review only. Independently check literal rows and missing PDF-only items before claiming complete lists. No training export or changes to Studio.
+
+## Side-by-side PDF review
+
+After generating queue.jsonl in this directory, run in PowerShell
+
+    python viewer.py queue.jsonl ..\..\data\protocols
+    Start-Process .\private-review\index.html
+
+The first 128 entries on the original run are flagged top choices. Later entries include alternative passages. The final number in the heading is candidate rank. Review the PDF, checking whether a negative condition appears under inclusion or exclusion. A registry exclusion can be phrased as an inclusion requirement in a protocol. Never infer equivalence from shared words alone.
+
+Browser storage remembers decisions for this queue on the same device and path. Export before closing. Each export replaces the previous snapshot conceptually. Use the newest file alone with label.py. Keep the generated directory, browser profile and decisions private. Clear site data and delete private-review after exporting on shared machines. The viewer checks PDF hashes against the training lock. Use only a locally generated queue. It does not certify the source text or list completeness.
+
+Run python audit_hits.py queue.jsonl ../../data/protocols after viewer generation. In the initial run, 120 of 128 flagged first passages were located verbatim after whitespace normalization on their native PDF pages. Eight came from OCR and could not be reproduced in the native text. For 42 of the 128 there was also an unflagged alternative. Neither presence nor an alternative establishes correctness.
