@@ -69,12 +69,12 @@ def predict(arm, pages, tokenizer, model, fields=FIELDS):
                 fields={f: detail(items[f], normalized) for f in fields})
 
 
-def run(docs, output, config, factory):
+def run(docs, output, config, factory, arms=ARMS):
     output.mkdir(parents=True, exist_ok=True)
-    runs = {arm: {} for arm in ARMS}
+    runs = {arm: {} for arm in arms}
     engine = None
     for study, pages in docs.items():
-        for arm in ARMS:
+        for arm in arms:
             path = output / f"{study}-{arm}.json"
             identity = dict(config=config, study=study, arm=arm)
             if path.exists():
@@ -188,3 +188,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

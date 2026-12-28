@@ -38,7 +38,7 @@ def answer_loss(model, pair, device):
     return loss
 
 
-def train_v2(source, destination, smoke=False):
+def train_v2(source, destination, smoke=False, field_weights=None):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer, set_seed
     from peft import get_peft_model, LoraConfig
@@ -60,6 +60,13 @@ def train_v2(source, destination, smoke=False):
         torch.cuda.reset_peak_memory_stats()
     started = perf_counter()
     train_set, dev = encoded["train"], encoded["validation"]
+    weights = field_weights or {}
+    if weights:
+        if smoke or set(weights) != {r["field"] for r in groups["train"]}:
+            raise ValueError("Weights must cover training fields in a full run")
+        train_set = [(pair, weights[r["field"]]) for pair, r in zip(train_set, groups["train"])]
+    else:
+        train_set = [(pair, 1.0) for pair in train_set]
     base = AutoModelForCausalLM.from_pretrained(MODEL, revision=REVISION,
                                                use_safetensors=True, torch_dtype=torch.float32)
     base.config.use_cache = False
@@ -75,6 +82,8 @@ def train_v2(source, destination, smoke=False):
                   examples=len(train_set), validation_examples=len(dev), epochs=[],
                   data_sha256=sha256(payload).hexdigest(), torch=str(torch.__version__),
                   expanded=True, learning_rate=1e-4, accumulation=4, patience=1)
+    if weights:
+        report["field_weights"] = weights
     best = float("inf")
     for epoch in range(1, 2 if smoke else 4):
         model.train()
@@ -83,8 +92,8 @@ def train_v2(source, destination, smoke=False):
         for start in range(0, len(train_set), 4):
             group = train_set[start:start+4]
             optimizer.zero_grad(set_to_none=True)
-            for pair in group:
-                loss = answer_loss(model, pair, device)
+            for pair, weight in group:
+                loss = answer_loss(model, pair, device) * weight
                 total += loss.item()
                 (loss / len(group)).backward()
             torch.nn.utils.clip_grad_norm_(params, 1.0, error_if_nonfinite=True)
@@ -111,3 +120,4 @@ def train_v2(source, destination, smoke=False):
         if report["best_epoch"] != epoch:
             break
     return report
+
