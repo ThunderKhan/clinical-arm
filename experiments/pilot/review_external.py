@@ -1,0 +1,58 @@
+"""Build local review batches from native evidence, one occurrence per criterion."""
+from hashlib import sha256
+from pathlib import Path
+import json
+import random
+import sys
+import pymupdf
+
+
+def select(rows):
+    pool = []
+    for row in rows:
+        hits = [h for h in row["hits"] if h["source"] == "native" and not h["issues"]]
+        if row["status"] == "native" and hits:
+            pool.append(dict(requested=row["requested"], row=row["row"], field=row["field"],
+                             corpus=row["corpus"], text=row["text"], hit=hits[0], occurrences=len(hits)))
+    random.Random(42).shuffle(pool)
+    return pool
+
+
+def build(root, batch=1):
+    raw = (root/"page-audit/matches.jsonl").read_bytes()
+    pool = select(map(json.loads, raw.splitlines()))
+    if batch < 1 or (batch-1)*20 >= len(pool):
+        raise ValueError("Batch outside available range")
+    tasks = pool[(batch-1)*20:batch*20]
+    folder = root / "evidence-review"
+    folder.mkdir(exist_ok=True)
+    for task in tasks:
+        hit = task["hit"]
+        path = (root/"protocols"/hit["study"]/hit["filename"]).resolve()
+        if not path.is_relative_to((root/"protocols").resolve()) or sha256(path.read_bytes()).hexdigest() != hit["sha256"]:
+            raise ValueError("PDF mismatch")
+        with pymupdf.open(path) as doc:
+            n = hit["page"]
+            if not 1 <= n <= len(doc):
+                raise ValueError("Invalid page")
+            text = " ".join(doc[n-1].get_text().split())
+            if not text.startswith(" ".join(task["text"].split()), hit["offset"]):
+                raise ValueError("Evidence mismatch")
+            task["pdf"] = path.as_uri() + "#page=" + str(n)
+            task["images"] = {}
+            for j in range(max(1,n-1), min(n+1,len(doc))+1):
+                name = f"{hit['sha256']}-{j}.jpg"
+                page = doc[j-1]
+                scale = min(2, 2400/max(page.rect.width,page.rect.height))
+                page.get_pixmap(matrix=pymupdf.Matrix(scale,scale)).save(str(folder/name))
+                task["images"][j] = name
+    data = json.dumps(dict(tasks=tasks, batch=batch, digest=sha256(raw).hexdigest()))
+    template = Path(__file__).with_name("review_external.html").read_text(encoding="utf8")
+    dest = folder / f"batch-{batch}.html"
+    dest.write_text(template.replace("__DATA__",data.replace("<",r"\u003c")),encoding="utf8")
+    print(len(pool), "native candidates,", len(tasks), "in this batch")
+    print(dest)
+
+
+if __name__ == "__main__":
+    build(Path(sys.argv[1]), int(sys.argv[2]) if len(sys.argv)>2 else 1)
