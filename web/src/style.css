@@ -7,6 +7,24 @@
 :root {
   --font-sans: 'Atkinson Hyperlegible Next Variable', Arial, sans-serif;
   --font-mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace;
+  --studio-header-height: 64px;
+  /* Supported AffectUI theming variables; vendored component source is unchanged. */
+  --aui-font: var(--font-sans);
+  --aui-font-mono: var(--font-mono);
+  --aui-ink: #1b2634;
+  --aui-muted: #586775;
+  --aui-placeholder: #758191;
+  --aui-subtle: #f1f4f8;
+  --aui-surface: #ffffff;
+  --aui-border: #dfe3e8;
+  --aui-blue: #26467c;
+  --aui-focus: #6488ca;
+  --aui-radius: 8px;
+  --aui-radius-sm: 6px;
+  --aui-radius-lg: 12px;
+  --aui-ease: cubic-bezier(0, 0, .5, 1);
+  --aui-shadow-card: 0 0 0 1px #e1e5e9;
+
   /* Product typography: title > section > record > control > metadata. */
   --type-page: 34px;
   --type-heading: 22px;

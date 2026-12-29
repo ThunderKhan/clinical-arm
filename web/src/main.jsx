@@ -6,10 +6,8 @@ import {
   ChevronDown,
   ChevronRight,
   ScanText,
-  FileUp,
   FileText,
   FolderOpen,
-  Braces,
   X,
   UserRound,
   CalendarPlus,
@@ -19,12 +17,7 @@ import {
   Ellipsis,
   Play,
   Upload,
-  Cpu,
-  Clipboard,
-  Check,
-  Download,
   Square,
-  History,
 } from 'lucide-react'
 import { download } from './download'
 const Viewer = React.lazy(() => import('./Viewer'))
@@ -32,7 +25,16 @@ import './style.css'
 import Sidebar from './Sidebar'
 import DropZone from './DropZone'
 import { validateFile, isFileDrag } from './dropFiles'
-import Review, { EncodingWarning } from './Review'
+import Review from './Review'
+import ConfigPanel from './ConfigPanel'
+import ResultPanel, { ApiCodePanel } from './ResultPanel'
+import StudioDialogs from './StudioDialogs'
+import { EmptyState } from './vendor/affectui/empty-state-clean'
+import { ThinkingLoader } from './vendor/affectui/thinking-loader-clean'
+import { SegmentedControl } from './vendor/affectui/segmented-control-clean'
+import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from './vendor/affectui/resizable-clean'
+import './workbench.css'
+import { WorkbenchDropdown, TooltipButton, WorkspaceTooltipProvider } from './WorkbenchControls'
 import './home.css'
 
 const labels = { v3: 'Clinical ARM v3', base: 'Qwen2.5-0.5B', both: 'Compare both' }
@@ -57,7 +59,7 @@ function Badge() {
     </span>
   )
 }
-function Drop({ label, items, onSelect, plain = false }) {
+function Drop({ label, items, onSelect, plain = false, ariaLabel }) {
   const [open, toggle] = useState(false)
   const ref = useRef()
   useEffect(() => {
@@ -73,7 +75,7 @@ function Drop({ label, items, onSelect, plain = false }) {
   }, [])
   return (
     <div ref={ref} className="drop">
-      <button className={plain ? '' : 'outline'} onClick={() => toggle(!open)}>
+      <button className={plain ? '' : 'outline'} aria-label={ariaLabel} aria-expanded={open} onClick={() => toggle(!open)}>
         {label}
         {!plain && <ChevronDown />}
       </button>
@@ -92,218 +94,6 @@ function Drop({ label, items, onSelect, plain = false }) {
           ))}
         </div>
       )}
-    </div>
-  )
-}
-function Section({ label, children, expanded = false }) {
-  return (
-    <details open={expanded}>
-      <summary>
-        <ChevronRight />
-        {label}
-      </summary>
-      <div className="section">{children}</div>
-    </details>
-  )
-}
-function Config({ mode, change, settings, setSettings, health, field, setField }) {
-  const options = [
-    [
-      'evidence',
-      'Show citations',
-      'Link extracted values to supporting text and page numbers in the protocol.',
-    ],
-    [
-      'unknown',
-      'Show missing fields',
-      'Identify information that is missing, ambiguous or unsupported by the document.',
-    ],
-    ['summary', 'Study summary', 'Include a readable summary alongside the structured results.'],
-  ]
-  return (
-    <>
-      <Section label="Model" expanded>
-        {['base', 'v3'].map((v) => (
-          <label className="model" key={v}>
-            <input type="radio" name="model" checked={mode === v} onChange={() => change(v)} />
-            <div>
-              {labels[v]} {v === 'v3' && <small>LoRA</small>}
-              <p>
-                {v === 'base'
-                  ? 'Original instruction model without fine-tuning.'
-                  : 'Fine-tuned for clinical protocols with source evidence.'}
-              </p>
-            </div>
-          </label>
-        ))}
-      </Section>
-      <Section label="Extraction features" expanded>
-        {options.map(([key, label, desc]) => (
-          <label key={key} className="feature">
-            <div>
-              {label}
-              <p>{desc}</p>
-            </div>
-            <input
-              type="checkbox"
-              role="switch"
-              checked={settings[key]}
-              onChange={() => setSettings({ ...settings, [key]: !settings[key] })}
-            />
-          </label>
-        ))}
-      </Section>
-      <Section label="Compare models">
-        <label className="feature">
-          <div>
-            Run both models<p>Compare the original and fine-tuned outputs on the same document.</p>
-          </div>
-          <input
-            type="checkbox"
-            role="switch"
-            checked={mode === 'both'}
-            onChange={() => change(mode === 'both' ? 'v3' : 'both')}
-          />
-        </label>
-      </Section>
-      <Section label="Extraction fields">
-        <select aria-label="Field" value={field} onChange={(e) => setField(e.target.value)}>
-          <option value="">All fields</option>
-          {health?.fields?.map((f) => (
-            <option value={f} key={f}>
-              {title(f)}
-            </option>
-          ))}
-        </select>
-        <p>Select one field for a faster run on CPU.</p>
-      </Section>
-      <Section label="Retrieval">
-        <p>Section retrieval with fallback to ranked passages. Check all suggestions against the source.</p>
-      </Section>
-      <Section label="Formatting">
-        <p>Export JSON with validated excerpts. Missing values use “unknown”.</p>
-      </Section>
-      <Section label="Settings">
-        <p>Local CPU inference · 256 new tokens per field</p>
-        <p>
-          {health?.model} {health?.revision}
-        </p>
-      </Section>
-    </>
-  )
-}
-function Result({ result, settings, go, save, review }) {
-  const [choice, select] = useState('v3'),
-    [json, view] = useState(false)
-  const variants = Object.keys(result.runs)
-  const v = variants.includes(choice) ? choice : variants[0],
-    run = result.runs[v]
-  return (
-    <div className="results">
-      <div className="row">
-        {variants.map((k) => (
-          <button className={v === k ? 'active' : ''} key={k} onClick={() => select(k)}>
-            {labels[k]}
-          </button>
-        ))}
-        <button title="Toggle JSON" onClick={() => view(!json)}>
-          <Braces />
-        </button>
-        {result.done && (
-          <button title="Export original results" onClick={save}>
-            <Download />
-          </button>
-        )}
-      </div>
-      <EncodingWarning pages={run?.encoding_warning_pages ?? result.encoding_warning_pages} />
-      {result.error && <p role="alert">{result.error}</p>}
-      {!result.done && !result.error && (
-        <>
-          <progress max={result.total || 1} value={result.count} />
-          <p>
-            {result.total ? result.count + ' of ' + result.total + ' fields processed' : 'Reading document…'}
-          </p>
-        </>
-      )}
-      {run && (
-        <>
-          {result.done && (
-            <p>
-              {run.inference_seconds}s · {run.model} · {run.revision.slice(0, 8)} ·{' '}
-              {run.adapted ? 'Fine-tuned' : 'Original'}
-            </p>
-          )}
-          {result.done && <div className="review-call">
-            <span>Unreviewed output · {run.unknown_fields.length} unknown</span>
-            <button className="outline" onClick={review}>Review fields</button>
-          </div>}
-          {json ? (
-            <pre>{JSON.stringify(run.extraction || run.details, null, 2)}</pre>
-          ) : (
-            <>
-              {settings.summary && run.summary && (
-                <details open>
-                  <summary>
-                    <ChevronRight />
-                    Study summary
-                  </summary>
-                  <p className="copy">{run.summary}</p>
-                </details>
-              )}
-              {Object.entries(run.details).map(([f, item]) =>
-                !settings.unknown && item.value === 'unknown' ? null : (
-                  <article key={f}>
-                    <strong>{title(f)}</strong>
-                    <p className={f === 'nct_id' ? 'copy identifier' : 'copy'}>{Array.isArray(item.value) ? item.value.join('\n') : item.value}</p>
-                    {['source_phase', 'source_estimated_sample_size'].includes(item.status) &&
-                      <small>Source rule · verify context</small>}
-                    {item.status === 'source_list' && <small>Recovered from numbered list</small>}
-                    {item.status === 'participant_duration' && <small>Per participant only</small>}
-                    {item.status === 'source_duration' && <small>From duration section</small>}
-                    {item.status === 'population_quote' && <small>Qualified by study population</small>}
-                    {item.value === 'unknown' && <small>{item.status.replaceAll('_', ' ')}</small>}
-                    {settings.evidence &&
-                      item.evidence.map((ev, i) => (
-                        <button className="citation" key={i} onClick={() => go({ ...ev })}>
-                          Page {ev.page} · {ev.snippet}
-                        </button>
-                      ))}
-                  </article>
-                ),
-              )}
-            </>
-          )}
-        </>
-      )}
-    </div>
-  )
-}
-function Code({ mode, field }) {
-  const [copied, set] = useState(false)
-  const code =
-    'curl -F "file=@protocol.pdf" -F "variant=' +
-    mode +
-    '" ' +
-    (field ? '-F "field=' + field + '" ' : '') +
-    window.location.origin + '/extract'
-  return (
-    <div className="results">
-      <strong>Local API</strong>
-      <pre>{code}</pre>
-      <button
-        className="outline"
-        onClick={async () => {
-          await navigator.clipboard.writeText(code)
-          set(true)
-        }}
-      >
-        {copied ? <Check /> : <Clipboard />} {copied ? 'Copied' : 'Copy command'}
-      </button>
-      <p>
-        <a href="/docs" target="_blank">
-          Open API documentation
-        </a>
-      </p>
     </div>
   )
 }
@@ -422,6 +212,7 @@ function App() {
       .then(setHealth)
       .catch(() => { setHealthUnavailable(true); fail('Local server unavailable.') })
     function key(e) {
+      if (e.defaultPrevented) return
       if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && (e.code === 'KeyS' || e.key.toLowerCase() === 's')) {
         e.preventDefault()
         if (!e.repeat) side(value => !value)
@@ -436,7 +227,8 @@ function App() {
         !e.ctrlKey &&
         !e.metaKey &&
         !e.altKey &&
-        !['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)
+        !['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) &&
+        !document.querySelector('[role=dialog]')
       )
         dialog('Add document')
     }
@@ -735,225 +527,92 @@ function App() {
           </>
         ) : (
           <>
-            <div className="top">
-              <button onClick={() => openProject(null)}>Home</button>
-              <ChevronRight />
-              <strong>{project.name}</strong>
-              <div className="steps">
-                <button className="active" onClick={() => tabTo('Configure')}>
-                  <ScanText />
-                  Parse
-                  <b className="dot" />
-                </button>
-                <ChevronRight />
-                <button className="outline" onClick={plus}>
-                  <Plus />
-                  Add
-                </button>
+            <div className="top workbench-top">
+              <nav className="workbench-breadcrumb" aria-label="Pipeline breadcrumb">
+                <button onClick={() => openProject(null)}><FolderOpen aria-hidden="true" /> Home</button>
+                <ChevronRight aria-hidden="true" />
+                <strong aria-current="page" title={project.name}>{project.name}</strong>
+              </nav>
+              <div className="workbench-header-actions">
+                <WorkbenchDropdown
+                  plain
+                  ariaLabel="Pipeline actions"
+                  label={<Ellipsis />}
+                  items={['Rename pipeline', 'Run history', 'Open settings']}
+                  onSelect={i => dialog(['Rename pipeline', 'Usage', 'Settings'][i])}
+                />
+                <TooltipButton label="Export original results" disabled={!doc?.result?.done} onClick={save}><Upload /></TooltipButton>
+              </div>
+            </div>
+            <div className="tools workbench-tools">
+              <div className="workbench-document-select">
+                <WorkbenchDropdown
+                  label={<><FileText /><span>{doc.file.name}</span></>}
+                  ariaLabel={doc.file.name} selectedIndex={index}
+                  items={project.docs.map(d => d.file.name)}
+                  onSelect={choose}
+                />
+                <button className="outline" onClick={plus}><Plus /> Add doc</button>
               </div>
               <div className="spacer" />
-              <Drop
-                plain
-                label={<Ellipsis />}
-                items={['Rename pipeline', 'Run history', 'Open settings']}
-                onSelect={(i) => dialog(['Rename pipeline', 'Usage', 'Settings'][i])}
-              />
-              <button title="Export original results" onClick={save}>
-                <Upload />
-              </button>
-            </div>
-            <div className="tools">
-              <Drop
-                label={
-                  <>
-                    <FileText />
-                    <span>{doc.file.name}</span>
-                  </>
-                }
-                items={project.docs.map((d) => d.file.name)}
-                onSelect={choose}
-              />
-              <button className="outline" onClick={plus}>
-                <Plus />
-                Add doc
-              </button>
-              <div className="spacer" />
-              <button className="mobile" onClick={() => flip(!mobile)}>
-                {mobile ? 'Settings' : 'Document'}
-              </button>
-              {health?.ready === false ? (
-                <button disabled>Preview only</button>
-              ) : (
-                <button className="black" onClick={run}>
-                  {running ? (
-                    <>
-                      <Square />
-                      Stop
-                    </>
-                  ) : (
-                    <>
-                      <Play />
-                      Run
-                    </>
-                  )}
+              <div className="workbench-run-actions">
+                <button className="mobile" onClick={() => flip(!mobile)} aria-pressed={mobile}>
+                  {mobile ? 'Analysis' : 'Document'}
                 </button>
-              )}
+                {running ? <button className="black" onClick={run}><Square /> Stop</button>
+                  : health?.ready === true ? <button className="black" onClick={run}><Play /> Run</button>
+                  : <button disabled title={modelStatus}>{health?.ready === false ? 'Preview only' : modelStatus}</button>}
+              </div>
             </div>
-            <div className={'work ' + (mobile ? 'showdoc' : '')}>
-              <React.Suspense fallback={<p>Opening document…</p>}>
-                <Viewer key={id + '-' + index} file={doc.file} citation={citation} />
-              </React.Suspense>
-              <div className="right">
-                <div className="tabs">
-                  {['Configure', 'Result', 'Review', 'Code'].map((t) => (
-                    <button key={t} className={tab === t ? 'active' : ''} onClick={() => tabTo(t)}>
-                      {t}
-                    </button>
-                  ))}
-                  <div className="spacer" />
-                  <button title="View API code" onClick={() => tabTo('Code')}>
-                    <Braces />
-                  </button>
+            <ResizablePanelGroup direction="horizontal" className={'work workbench-group' + (mobile ? ' showdoc' : '')}>
+              <ResizablePanel id="workbench-document" className="workbench-document-panel" defaultSize={55} minSize={30} maxSize={70}>
+                <React.Suspense fallback={<EmptyState title="Opening document" text={<ThinkingLoader phases={['Opening document…']} phase={0} variant="plain" />} bare tall />}>
+                  <Viewer key={id + '-' + index} file={doc.file} citation={citation} />
+                </React.Suspense>
+              </ResizablePanel>
+              <ResizableHandle className="workbench-handle" withHandle aria-label="Resize document and analysis panels" />
+              <ResizablePanel id="workbench-analysis" className="right workbench-analysis-panel" defaultSize={45} minSize={30} maxSize={70}>
+                <div className="workbench-tabbar">
+                  <SegmentedControl
+                    aria-label="Analysis view" kind="tabs" variant="tray" size="md" fullWidth
+                    value={tab} onChange={tabTo}
+                    options={['Configure', 'Result', 'Review', 'Code'].map(t => ({ value: t, label: t, controls: 'workbench-tab-panel' }))}
+                  />
                 </div>
-                <div key={tab} className="content">
+                <div id="workbench-tab-panel" className="content workbench-content" role="tabpanel" aria-label={tab} key={tab}>
                   {tab === 'Configure' ? (
-                    <Config
-                      mode={active}
-                      change={change}
-                      settings={settings}
-                      setSettings={setSettings}
-                      health={health}
-                      field={field}
-                      setField={setField}
-                    />
+                    <ConfigPanel mode={active} change={change} settings={settings} setSettings={setSettings}
+                      health={health} field={field} setField={setField} labels={labels} title={title} />
                   ) : tab === 'Review' ? (
                     <Review key={id + '-' + index} doc={doc} fields={health?.fields || []}
-                      title={title} go={(ev) => { go(ev); flip(true) }}
-                      setReview={(review) => update(id, (p) => ({ ...p,
+                      title={title} go={ev => { go(ev); flip(true) }}
+                      setReview={review => update(id, p => ({ ...p,
                         docs: p.docs.map((d, i) => i === index ? { ...d, review } : d)
                       }))} />
                   ) : tab === 'Code' ? (
-                    <Code mode={active} field={field} />
+                    <ApiCodePanel mode={active} field={field} />
                   ) : doc.result ? (
-                    <Result
-                      result={doc.result}
-                      settings={settings}
-                      go={(ev) => {
-                        go(ev)
-                        flip(true)
-                      }}
-                      save={save} review={() => tabTo('Review')}
-                    />
+                    <ResultPanel result={doc.result} settings={settings}
+                      go={ev => { go(ev); flip(true) }} save={save} review={() => tabTo('Review')}
+                      labels={labels} title={title} />
                   ) : (
-                    <p>Run extraction to review fields and source evidence.</p>
+                    <EmptyState title="No extraction results yet"
+                      text="Run extraction to review fields and source evidence."
+                      icon={<ScanText />}
+                      action={<button className="outline" onClick={() => tabTo('Configure')}>Configure extraction</button>} />
                   )}
                 </div>
-              </div>
-            </div>
+              </ResizablePanel>
+            </ResizablePanelGroup>
           </>
         )}
       </div>
-      {modal && (
-        <div
-          className="overlay"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) dialog('')
-          }}
-        >
-          <div className="modal" role="dialog" aria-label={modal}>
-            <div className="row">
-              <h2>{modal}</h2>
-              <button title="Close" onClick={() => dialog('')}>
-                <X />
-              </button>
-            </div>
-            {modal === 'Add document' && (
-              <>
-                <button className="outline" onClick={chooseFile}>
-                  <FileUp /> Upload PDF or TXT
-                </button>
-                <p>Or paste protocol text below. Use only authorized, non-identifiable documents.</p>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault()
-                    const t = e.target.protocol.value.trim()
-                    if (t) add(new File([t], 'Pasted protocol.txt', { type: 'text/plain' }))
-                  }}
-                >
-                  <textarea name="protocol" required placeholder="Paste protocol text…" />
-                  <button className="black">Add document</button>
-                </form>
-              </>
-            )}
-            {modal === 'Settings' || modal === 'Rename pipeline' ? (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  const value = e.target.label.value.trim()
-                  if (!value) return
-                  if (modal === 'Settings') rename(value)
-                  else update(id, (p) => ({ ...p, name: value }))
-                  dialog('')
-                }}
-              >
-                <p>{modal === 'Settings' ? 'Display name' : 'Pipeline name'}</p>
-                <input
-                  name="label"
-                  required
-                  maxLength="72"
-                  defaultValue={modal === 'Settings' ? name : project.name}
-                />
-                <p>
-                  Workspace files and results stay in this tab until you refresh or close it. Export results
-                  first.
-                </p>
-                <button className="black">Save</button>
-              </form>
-            ) : null}
-            {modal === 'Documents' &&
-              projects.map((p) => (
-                <button className="entry" key={p.id} onClick={() => enter(p)}>
-                  <FileText />
-                  {p.name}
-                </button>
-              ))}
-            {modal === 'Usage' && (
-              <>
-                <p>{history.length} completed runs this session. Select a run to download its JSON.</p>
-                {history.map((h, i) => (
-                  <button
-                    key={i}
-                    className="entry"
-                    onClick={() => download(new Blob([JSON.stringify(h.runs, null, 2)]), 'run.json')}
-                  >
-                    <History />
-                    {h.name} · {labels[h.mode]} · {date(h.time)}
-                  </button>
-                ))}
-              </>
-            )}
-            {modal === 'Models' && (
-              <>
-                <p>Local inference · {health?.model}</p>
-                {Object.entries(labels).map(([v, l]) => (
-                  <button
-                    key={v}
-                    className="entry"
-                    onClick={() => {
-                      change(v)
-                      dialog('')
-                    }}
-                  >
-                    {v === active ? <Check /> : <Cpu />}
-                    {l}
-                  </button>
-                ))}
-                <p>Research prototype. Check all results against the protocol before use.</p>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+      {modal && <StudioDialogs
+        modal={modal} dialog={dialog} chooseFile={chooseFile} add={add}
+        name={name} project={project} rename={rename} update={update} id={id}
+        projects={projects} enter={enter} history={history} labels={labels} date={date}
+        download={download} health={health} active={active} change={change}
+      />}
       {error && (
         <button className="notice" onClick={() => fail('')}>
           {error}
@@ -966,4 +625,4 @@ function App() {
     return projects.find((p) => p.id === 0)
   }
 }
-createRoot(document.querySelector('#root')).render(<App />)
+createRoot(document.querySelector('#root')).render(<WorkspaceTooltipProvider><App /></WorkspaceTooltipProvider>)

@@ -1,0 +1,426 @@
+/* Clinical ARM workbench: one measured header, two clear work surfaces.
+   The AffectUI components keep their original resize/tab implementations. */
+.workbench-top,
+.workbench-tools,
+.workbench-group {
+  --workbench-ink: #203047;
+  --workbench-muted: #64717e;
+  --workbench-line: #e2e6eb;
+  --workbench-surface: #fff;
+  --aui-font: var(--font-sans);
+  --aui-ink: var(--workbench-ink);
+  --aui-muted: var(--workbench-muted);
+  --aui-border: var(--workbench-line);
+  --aui-subtle: #f0f3f6;
+  --aui-surface: var(--workbench-surface);
+  --aui-focus: #527db7;
+}
+.top.workbench-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  height: var(--studio-header-height, 64px);
+  min-height: var(--studio-header-height, 64px);
+  padding: 0 24px;
+  gap: 16px;
+  border-bottom: 1px solid var(--workbench-line);
+  background: var(--workbench-surface);
+  color: var(--workbench-muted);
+}
+.workbench-breadcrumb {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+  font-size: var(--type-support);
+}
+.workbench-breadcrumb button {
+  flex: none;
+  width: auto;
+  height: 34px;
+  padding: 0 7px;
+  gap: 7px;
+  color: var(--workbench-muted);
+}
+.workbench-breadcrumb > svg { width: 14px; color: #8995a3; flex: none; }
+.top.workbench-top .workbench-breadcrumb strong,
+.workbench-breadcrumb [aria-current="page"] {
+  color: var(--workbench-ink);
+  font-weight: var(--weight-semibold);
+  min-width: 0;
+  max-width: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.workbench-header-actions,
+.workbench-document-select,
+.workbench-run-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.workbench-header-actions,
+.workbench-run-actions { flex: none; }
+.workbench-header-actions button { min-width: 36px; height: 36px; }
+.tools.workbench-tools {
+  height: auto;
+  min-height: 56px;
+  padding: 9px 24px;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--workbench-line);
+  background: var(--workbench-surface);
+  color: var(--workbench-muted);
+}
+.workbench-document-select { flex: 1 1 auto; min-width: 0; }
+.workbench-tools .workbench-document-select > .drop {
+  flex: 0 1 340px;
+  min-width: 0;
+  max-width: 100%;
+}
+.workbench-tools .workbench-document-select .drop > button {
+  width: 100%;
+  min-width: 0;
+  justify-content: flex-start;
+}
+.workbench-document-select > button { flex: none; }
+.workbench-tools :is(.outline, .black) { height: 36px; border-radius: 8px; box-shadow: none; }
+.workbench-tools .mobile { display: none; }
+.workbench-header-actions button:focus-visible,
+.workbench-tools button:focus-visible,
+.workbench-breadcrumb button:focus-visible { outline: 2px solid var(--aui-focus); outline-offset: 2px; }
+
+/* AffectUI owns sizing and keyboard resizing. Only the surrounding surface and
+   the existing mobile document/settings choice are styled here. */
+.work.workbench-group {
+  display: flex;
+  flex: 1 1 0;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--workbench-surface);
+}
+.workbench-group > .workbench-document-panel,
+.workbench-group > .workbench-analysis-panel {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  inset: auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.workbench-group > .workbench-document-panel { background: #eef1f4; }
+.workbench-group > .workbench-analysis-panel { background: var(--workbench-surface); }
+.workbench-tabbar {
+  display: flex;
+  align-items: center;
+  flex: none;
+  min-height: 56px;
+  height: auto;
+  padding: 8px 18px;
+  gap: 8px;
+  border-bottom: 1px solid var(--workbench-line);
+  background: var(--workbench-surface);
+}
+.workbench-tabbar > .ui-segc { flex: 1 1 auto; min-width: 0; }
+.workbench-tabbar > button { flex: none; }
+.content.workbench-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  padding: 18px 24px 32px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* A real document viewing area: file context above, paper in the scroll
+   surface, and an anchored utility dock that never obscures a citation. */
+.workbench-group .viewer.workbench-viewer {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  position: relative;
+  inset: auto;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  border: none;
+  overflow: hidden;
+  background: #eef1f4;
+}
+.workbench-viewer .viewer-heading {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 7px 14px;
+  min-height: 56px;
+  padding: 10px 16px;
+  background: var(--workbench-surface);
+  border-bottom: 1px solid var(--workbench-line);
+}
+.viewer-identity { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1 1 120px; }
+.viewer-file-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 1px solid #dce3ed;
+  border-radius: 8px;
+  background: #f3f6fb;
+  color: #4e6b94;
+}
+.viewer-file-icon svg { width: 17px; height: 17px; }
+.viewer-file-label { min-width: 0; }
+.viewer-file-label h2 {
+  margin: 0;
+  color: var(--workbench-ink);
+  font-size: var(--type-support);
+  font-weight: var(--weight-semibold);
+  line-height: 1.25;
+}
+.viewer-file-label p {
+  margin: 2px 0 0;
+  font-size: var(--type-caption);
+  color: var(--workbench-muted);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.viewer-preview-status {
+  color: var(--workbench-muted);
+  flex: none;
+  font-size: var(--type-caption);
+  font-variant-numeric: tabular-nums;
+}
+.viewer-preview-status.is-error { color: #963b42; }
+.workbench-viewer .scroll {
+  position: relative;
+  inset: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 20px 0 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 20px;
+  scrollbar-color: #aeb9c6 transparent;
+}
+.workbench-viewer .scroll:focus-visible { outline: 2px solid #527db7; outline-offset: -3px; }
+.workbench-viewer .sheet {
+  margin-bottom: 20px;
+  border-radius: 2px;
+  box-shadow: 2px 4px 12px 0 rgba(0, 0, 0, .08);
+}
+.workbench-viewer .viewer-message {
+  color: var(--workbench-muted);
+  font-size: var(--type-support);
+  margin: 30px auto;
+  width: min(360px, calc(100% - 32px));
+}
+.viewer-controls-dock {
+  position: relative;
+  flex: none;
+  background: var(--workbench-surface);
+  border-top: 1px solid var(--workbench-line);
+}
+.workbench-viewer .floating.viewer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  position: static;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  min-height: 48px;
+  height: auto;
+  width: 100%;
+  padding: 6px 10px;
+  gap: 4px 12px;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  color: var(--workbench-muted);
+}
+.viewer-page-controls,
+.viewer-zoom-controls,
+.viewer-file-controls { display: flex; align-items: center; flex: none; gap: 2px; }
+.workbench-viewer .viewer-toolbar button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 7px;
+  color: #435269;
+  background: transparent;
+  font-size: var(--type-support);
+}
+.workbench-viewer .viewer-toolbar button:enabled:hover,
+.workbench-viewer .viewer-toolbar button[aria-expanded="true"] {
+  background: #edf2f8;
+  color: var(--workbench-ink);
+}
+.workbench-viewer .viewer-toolbar button:focus-visible,
+.workbench-viewer .jump button:focus-visible { outline: 2px solid #527db7; outline-offset: 1px; }
+.workbench-viewer .viewer-toolbar button > svg { width: 17px; height: 17px; color: inherit; }
+.workbench-viewer .floating .viewer-page-counter {
+  min-width: 41px;
+  text-align: center;
+  margin: 0;
+  font-size: var(--type-support);
+  font-variant-numeric: tabular-nums;
+  color: var(--workbench-ink);
+}
+.workbench-viewer .viewer-toolbar .viewer-zoom-value {
+  width: 49px;
+  min-width: 49px;
+  font-variant-numeric: tabular-nums;
+}
+.workbench-viewer .jump {
+  top: auto;
+  bottom: calc(100% + 6px);
+  left: 12px;
+  width: min(190px, calc(100% - 24px));
+  max-width: none;
+  min-width: 0;
+  max-height: min(270px, 40dvh);
+  border: 1px solid var(--workbench-line);
+  border-radius: 10px;
+  box-shadow: 2px 4px 12px 0 rgba(0, 0, 0, .08);
+  overscroll-behavior: contain;
+}
+.workbench-viewer .jump button[aria-current="page"] { background: #edf2f8; color: var(--workbench-ink); font-weight: var(--weight-semibold); }
+
+/* Radix portals the find surface outside the resized panel. Bound its size to
+   the available viewport, with a separate readable results list and controls. */
+.viewer-find-popover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(332px, calc(100vw - 24px));
+  max-height: min(420px, var(--radix-popover-content-available-height, 420px));
+  overflow: auto;
+  padding: 13px;
+  background: #fff;
+  color: #203047;
+  border: 1px solid #e2e6eb;
+  border-radius: 12px;
+  box-shadow: 2px 4px 12px 0 rgba(0, 0, 0, .08);
+  font-family: var(--font-sans);
+  z-index: 11;
+}
+.viewer-find-heading,
+.viewer-find-summary-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.viewer-find-heading h3 { margin: 0; font-size: var(--type-body); font-weight: var(--weight-semibold); }
+.viewer-find-popover button { border-radius: 7px; color: #435269; }
+.viewer-find-heading button,
+.viewer-find-navigation button { width: 32px; height: 32px; min-width: 32px; padding: 0; }
+.viewer-find-heading button svg,
+.viewer-find-navigation button svg { width: 17px; height: 17px; color: inherit; }
+.viewer-find-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 10px;
+  flex: none;
+  border: 1px solid #dce3eb;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+.viewer-find-field > svg { width: 17px; height: 17px; color: #64717e; }
+.viewer-find-field input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 0;
+  border: none;
+  outline: none;
+  background: none;
+  color: #203047;
+  font-size: var(--type-support);
+}
+.viewer-find-field:focus-within,
+.viewer-find-popover button:focus-visible { outline: 2px solid #527db7; outline-offset: 1px; }
+.viewer-find-summary-row { flex: none; }
+.viewer-find-summary { min-width: 0; font-size: var(--type-support); line-height: 1.35; font-weight: var(--weight-medium); }
+.viewer-find-navigation { display: flex; flex: none; align-items: center; gap: 2px; }
+.viewer-find-results {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: min(194px, 30dvh);
+  overflow: auto;
+  padding: 2px 3px;
+  border: 1px solid #e7ebf0;
+  border-radius: 8px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.viewer-find-results button { display: flex; width: 100%; min-height: 36px; height: auto; flex: none; padding: 7px 9px; text-align: left; gap: 8px; }
+.viewer-find-results button strong { margin-right: auto; font-size: var(--type-support); font-weight: var(--weight-medium); color: #203047; }
+.viewer-find-results button span { color: #64717e; font-size: var(--type-caption); font-variant-numeric: tabular-nums; }
+.viewer-find-results button > svg { width: 14px; height: 14px; color: #64717e; }
+.viewer-find-popover button:enabled:hover,
+.viewer-find-results button[aria-current="page"] { background: #edf2f8; color: #203047; }
+.viewer-find-note { margin: 0; font-size: var(--type-caption); line-height: 1.45; color: #64717e; }
+.viewer-find-footer { border-top: 1px solid #e7ebf0; padding-top: 9px; }
+
+/* Keep paper square and resize/tab geometry native to the vendored components.
+   The small interactive tiles retain their visual corner inset in supportable browsers. */
+@supports (corner-shape: squircle) and (border-radius: calc(1px * 1.840896415)) {
+  .viewer-file-icon,
+  .workbench-tools :is(.outline, .black) { corner-shape: squircle; border-radius: calc(8px * 1.840896415); }
+  .workbench-viewer .viewer-toolbar button { corner-shape: squircle; border-radius: calc(7px * 1.840896415); }
+  .workbench-viewer .jump { corner-shape: squircle; border-radius: calc(10px * 1.840896415); }
+  .viewer-find-popover { corner-shape: squircle; border-radius: calc(12px * 1.840896415); }
+  .viewer-find-field, .viewer-find-results { corner-shape: squircle; border-radius: calc(8px * 1.840896415); }
+  .viewer-find-popover button { corner-shape: squircle; border-radius: calc(7px * 1.840896415); }
+}
+
+@media (max-width: 960px) {
+  .top.workbench-top, .tools.workbench-tools { padding-inline: 16px; }
+  .content.workbench-content { padding-inline: 18px; }
+}
+@media (max-width: 740px) {
+  .top.workbench-top { padding-inline: 10px; gap: 7px; }
+  .workbench-header-actions { gap: 2px; }
+  .workbench-breadcrumb { gap: 4px; }
+  .workbench-breadcrumb button { padding: 0 4px; }
+  .tools.workbench-tools { padding: 8px 10px; gap: 7px; }
+  .workbench-document-select { flex: 1 1 100%; }
+  .workbench-document-select > .drop { flex: 1 1 auto; }
+  .workbench-run-actions { flex: 1 1 auto; justify-content: flex-end; }
+  .workbench-tools .mobile { display: flex; }
+  .workbench-tools > .spacer { display: none; }
+  .workbench-group > .workbench-handle,
+  .workbench-group:not(.showdoc) > .workbench-document-panel,
+  .workbench-group.showdoc > .workbench-analysis-panel { display: none; }
+  .workbench-group > .workbench-document-panel,
+  .workbench-group > .workbench-analysis-panel { width: 100%; }
+  .workbench-tabbar { padding-inline: 10px; }
+  .content.workbench-content { padding: 14px 12px 26px; }
+  .workbench-viewer .viewer-heading { padding: 9px 12px; }
+  .workbench-viewer .scroll { padding-top: 14px; }
+  .workbench-viewer .floating.viewer-toolbar { padding-inline: 5px; gap: 2px 8px; }
+}
+@media (pointer: coarse) {
+  .workbench-viewer .viewer-toolbar button { width: 40px; min-width: 40px; height: 40px; }
+  .workbench-viewer .viewer-toolbar .viewer-zoom-value { width: 52px; min-width: 52px; }
+  .viewer-find-heading button, .viewer-find-navigation button { width: 40px; min-width: 40px; height: 40px; }
+  .viewer-find-results button { min-height: 40px; }
+}

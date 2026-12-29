@@ -443,7 +443,7 @@ def check_dropper(page):
     docs = page.locator('.tools')
     expect(docs.get_by_role('button', name='protocol-a.TXT', exact=True)).to_be_visible()
     docs.get_by_role('button', name='protocol-a.TXT', exact=True).click()
-    docs.get_by_role('button', name='protocol-b.txt', exact=True).click()
+    page.get_by_role('menuitemradio', name='protocol-b.txt', exact=True).click()
     expect(docs.get_by_role('button', name='protocol-b.txt', exact=True)).to_be_visible()
     expect(page.locator('.viewer')).to_contain_text('Synthetic second protocol.')
     expect(docs.get_by_role('button', name='Preview only')).to_be_disabled()
