@@ -33,3 +33,24 @@ to the Meridian palette. [Source style](https://www.dicebear.com/styles/notionis
 One bundled SVG is shared by the workspace and author rows; the app never sends
 user names or document information to an avatar service. This is a default
 illustration, not a real identity or profile photograph.
+
+## Typography
+
+The workbench uses Atkinson Hyperlegible Next for controls, protocol metadata,
+evidence text and data tables, and Atkinson Hyperlegible Mono for code, keyboard
+shortcuts and monospaced values. The Braille Institute's font family emphasizes
+distinct letterforms and numerals. Both are pinned to Fontsource 6.0.0 and bundled
+by Vite, including common Latin extensions and mathematical symbols, without a
+remote font service. The original PDF's own typography is not changed.
+[Font family](https://www.brailleinstitute.org/freefont/) •
+[Next source](https://github.com/googlefonts/atkinson-hyperlegible-next) •
+[Mono source](https://github.com/googlefonts/atkinson-hyperlegible-next-mono).
+The SIL Open Font License texts are included in `web/public/licenses/`.
+
+The shared type tokens distinguish page titles (34px/600; 27px on narrow
+screens), modal headings (22px/600), section headings (17px/600),
+record names and values (16px/550 or 400), controls (15px/500),
+secondary metadata (14px), captions (12px) and section eyebrows (11px).
+Source text and result values use generous line spacing; numbers in
+structured rows use tabular numerals. This hierarchy preserves the compact
+layout and reference dropper sizes rather than scaling all text indiscriminately.

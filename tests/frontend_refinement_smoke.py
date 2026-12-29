@@ -374,6 +374,17 @@ def main():
             page.on('pageerror', lambda error: errors.append(str(error)))
             assert page.request.get(url + '/health').json()['ready'] is False
             page.goto(url)
+            page.evaluate("document.fonts.ready")
+            assert page.evaluate("getComputedStyle(document.documentElement).fontFamily").startswith('"Atkinson Hyperlegible Next Variable"')
+            assert page.evaluate("getComputedStyle(document.querySelector('kbd')).fontFamily").startswith('"Atkinson Hyperlegible Mono Variable"')
+            assert page.evaluate("""() => [...document.fonts].some(f => f.family.includes('Atkinson Hyperlegible Next Variable') && f.status === 'loaded')
+                && [...document.fonts].some(f => f.family.includes('Atkinson Hyperlegible Mono Variable') && f.status === 'loaded')""")
+            expect(page.locator('kbd')).to_have_text('n')
+            assert page.locator('h1').evaluate('(e)=>getComputedStyle(e).fontSize') == '34px'
+            assert page.locator('h1').evaluate('(e)=>getComputedStyle(e).fontWeight') == '600'
+            assert page.locator('.tr.head').evaluate('(e)=>getComputedStyle(e).fontSize') == '14px'
+            assert page.locator('.record > button').first.evaluate('(e)=>getComputedStyle(e).fontSize') == '16px'
+            print('PASS typography: local Next/Mono fonts loaded, title/metadata/record hierarchy and lowercase shortcut')
             check_sidebar(page)
             check_apple_geometry_and_motion(page)
             check_dropper(page)

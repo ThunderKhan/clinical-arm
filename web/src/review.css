@@ -18,7 +18,7 @@
 .review-call,
 .review p,
 .review label {
-  font-size: 14px;
+  font-size: var(--type-support);
   line-height: 1.5;
   color: #445453;
   overflow-wrap: anywhere;
@@ -59,7 +59,7 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   line-height: 1.55;
-  font-size: 14px;
+  font-size: var(--type-support);
   padding: 10px;
   background: white;
   border: 1px solid var(--line);
@@ -75,14 +75,19 @@
 }
 .review summary {
   cursor: pointer;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--type-support);
+  font-weight: var(--weight-semibold);
 }
 .review progress {
   height: 7px;
   width: 100%;
 }
 .review-field small {
-  font-size: 12px;
+  font-size: var(--type-caption);
   color: var(--brand);
 }
+
+/* Field names and source values retain reading priority over status metadata. */
+.review-field > button { font-size: var(--type-control); font-weight: var(--weight-medium); }
+.review .source-text { font-weight: var(--weight-regular); line-height: 1.6; }
+.review label { font-weight: var(--weight-medium); }

@@ -252,7 +252,7 @@ function Result({ result, settings, go, save, review }) {
                 !settings.unknown && item.value === 'unknown' ? null : (
                   <article key={f}>
                     <strong>{title(f)}</strong>
-                    <p className="copy">{Array.isArray(item.value) ? item.value.join('\n') : item.value}</p>
+                    <p className={f === 'nct_id' ? 'copy identifier' : 'copy'}>{Array.isArray(item.value) ? item.value.join('\n') : item.value}</p>
                     {['source_phase', 'source_estimated_sample_size'].includes(item.status) &&
                       <small>Source rule · verify context</small>}
                     {item.status === 'source_list' && <small>Recovered from numbered list</small>}

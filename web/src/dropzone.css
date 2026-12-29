@@ -43,12 +43,12 @@
 .protocol-dropper .dz-target.is-over { background: #f1f6fc; border-color: #5b91d0; }
 .protocol-dropper button:focus-visible { outline: 2px solid #486eac; outline-offset: 2px; }
 .protocol-dropper .dz-stack { width: 76px; height: 46px; margin: 0 0 10px; overflow: visible; stroke-width: 1; }
-.dz-stack text { font: 700 7px Inter, sans-serif; letter-spacing: -.05px; }
+.dz-stack text { font: 700 7px var(--font-sans); letter-spacing: -.05px; }
 .dz-sheet { transition: transform 160ms ease; }
 .dz-target.is-over .dz-sheet-left { transform: translate(-3px, 1px) rotate(-19deg); transform-origin: 29px 37px; }
 .dz-target.is-over .dz-sheet-right { transform: translate(3px, 1px) rotate(19deg); transform-origin: 59px 37px; }
 .dz-target.is-over .dz-sheet-center { transform: translateY(-3px); }
-.dz-prompt { font-weight: 550; font-size: 16px; line-height: 1.35; letter-spacing: -.01em; }
+.dz-prompt { font-weight: var(--weight-emphasis); font-size: var(--type-body); line-height: 1.35; letter-spacing: -.01em; }
 .dz-prompt > span { color: var(--dz-blue); text-decoration: none; }
 .dz-guide { color: var(--dz-muted); font-size: 14px; line-height: 1.45; margin-top: 1px; letter-spacing: 0; }
 .dz-files { list-style: none; padding: 0 10px; margin: 0; max-height: 288px; overflow: hidden auto; }
@@ -56,14 +56,14 @@
 .dz-file + .dz-file { border-top: 1px solid #eff0f2; }
 .dz-file-glyph { flex: 0 0 19px; height: 23px; position: relative; color: #91999f; align-self: flex-start; margin-top: 5px; }
 .dz-file-glyph svg { width: 19px; height: 21px; stroke-width: 1.5; }
-.dz-file-glyph span { position: absolute; left: 0; bottom: 2px; border-radius: 2px; padding: 1px 2px; font: 700 5px/7px Inter,sans-serif; letter-spacing: .02em; background: #e4ebf5; color: #3e5d8a; }
+.dz-file-glyph span { position: absolute; left: 0; bottom: 2px; border-radius: 2px; padding: 1px 2px; font: 700 5px/7px var(--font-sans); letter-spacing: .02em; background: #e4ebf5; color: #3e5d8a; }
 .dz-format-pdf span { background: #f7e3e5; color: #a82e36; }
 .dz-file-info { flex: 1; min-width: 0; }
 .dz-file-heading { display: flex; align-items: center; gap: 7px; min-width: 0; }
-.dz-file-heading strong { font-size: 16px; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.dz-file-heading strong { font-size: var(--type-body); font-weight: var(--weight-emphasis); text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 .dz-check { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; flex: none; border-radius: 50%; background: #26725d; color: #fff; }
 .dz-check svg { width: 9px; height: 9px; stroke-width: 2.5; }
-.dz-file-detail { font-size: 14px; letter-spacing: 0; color: var(--dz-muted); line-height: 1.4; margin-top: 2px; overflow-wrap: anywhere; }
+.dz-file-detail { font-size: var(--type-support); letter-spacing: 0; color: var(--dz-muted); line-height: 1.4; margin-top: 2px; overflow-wrap: anywhere; }
 .dz-file-error .dz-file-detail { color: #b0343f; }
 .dz-file progress { display: block; width: 100%; height: 2px; margin-top: 7px; overflow: hidden; border: none; border-radius: 6px; appearance: none; background: #e9edf4; color: #577fbb; }
 .dz-file progress::-webkit-progress-bar { background: #e9edf4; }
@@ -75,7 +75,7 @@
 .dz-status-row { min-height: 54px; border-top: 1px solid #eff0f2; }
 .dz-status-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
 .dz-ready-note { font-size: 12px; line-height: 1.4; color: var(--dz-muted); }
-.dz-summary { font-size: 14px; letter-spacing: 0; color: var(--dz-muted); display: inline-flex; align-items: center; gap: 7px; }
+.dz-summary { font-size: var(--type-support); letter-spacing: 0; color: var(--dz-muted); display: inline-flex; align-items: center; gap: 7px; }
 .dz-summary.has-ready::before, .dz-summary.has-errors::before { content: ''; width: 6px; height: 6px; flex: none; border-radius: 50%; background: #26725d; }
 .dz-summary.has-errors::before { background: #ac6f21; }
 .protocol-dropper .dz-clear, .protocol-dropper .dz-sample {

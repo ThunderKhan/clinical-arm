@@ -69,13 +69,13 @@
 }
 .studio-sidebar .side-collapse-toggle > svg { width: 23px; height: 23px; }
 .studio-sidebar .side-collapse-toggle:hover { background: #263753; color: #fff; }
-.side-wordmark strong { font-size: 16px; font-weight: 670; white-space: nowrap; }
-.side-brand-caption { font-size: 12px; color: var(--side-muted); white-space: nowrap; }
+.side-wordmark strong { font-size: var(--type-body); font-weight: var(--weight-strong); white-space: nowrap; }
+.side-brand-caption { font-size: var(--type-caption); color: var(--side-muted); white-space: nowrap; }
 .side-divider { border: 0; border-top: 1px solid var(--side-line); margin: 19px 0 17px; width: 100%; flex-shrink: 0; }
 .side-actions, .side-nav { display: flex; flex-direction: column; gap: 5px; }
 .side-nav { margin-top: 17px; }
 .side-add-action { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--side-line); }
-.side-section-label { color: #9eacc4; font-size: 11px; font-weight: 600; padding: 0 11px 7px; letter-spacing: .025em; }
+.side-section-label { color: #9eacc4; font-size: var(--type-eyebrow); font-weight: var(--weight-semibold); padding: 0 11px 7px; letter-spacing: .025em; }
 .side-search {
   display: flex; align-items: center; gap: 10px; height: 44px;
   border: 1px solid #ffffff0b; border-radius: 11px; background: #202f49;
@@ -91,7 +91,7 @@
 .studio-sidebar .side-row, .studio-sidebar .side-account {
   display: flex; position: relative; align-items: center; justify-content: flex-start;
   gap: 11px; width: 100%; height: 44px; min-height: 44px; padding: 0 11px;
-  font-size: 14px; font-weight: 500; border: 1px solid transparent; border-radius: 11px;
+  font-size: var(--type-support); font-weight: var(--weight-medium); border: 1px solid transparent; border-radius: 11px;
   background: transparent; color: var(--side-muted); white-space: nowrap;
 }
 .studio-sidebar .side-row > svg { width: 21px; height: 21px; flex: 0 0 21px; }
@@ -114,7 +114,7 @@
 .side-model-tag { background: #324b77; color: #d7e6ff; font-size: 10px; font-weight: 700; border-radius: 5px; padding: 4px 7px; }
 .studio-sidebar .side-promo-top button { height: 24px; width: 24px; padding: 0; background: transparent; }
 .studio-sidebar .side-promo-top button svg { width: 17px; height: 17px; }
-.side-promo strong { font-size: 13px; color: var(--side-text); font-weight: 650; }
+.side-promo strong { font-size: var(--type-support); color: var(--side-text); font-weight: var(--weight-semibold); }
 .side-promo p { margin: 7px 0 12px; color: var(--side-muted); font-size: 12px; line-height: 1.5; }
 .studio-sidebar .side-sample { width: 100%; height: 34px; border: 1px solid #849dd85c; color: #e0eaff; background: #2b4268; border-radius: 8px; font-size: 12px; }
 .studio-sidebar .side-sample:hover { background: #405e94; }
