@@ -17,6 +17,32 @@ The aggregate figures come from the completed Step 30 terminal output. The run u
 [Training and comparison commands](V4.md) · Candidate ZIP SHA-256
 `0c50fb881df0ce988ee2843e10671bdcc68a5701ac7ae785329fae2c1d3c72c5`
 
+### Field-level error analysis
+
+Each field was scored on ten protocols. Known counts exclude missing references. The base returned no accepted answers for any field.
+
+| Field | Known | v3 exact | v4 exact | v3 F1 | v4 F1 |
+|---|---:|---:|---:|---:|---:|
+| Study title | 10 | 5 | 5 | 55.6% | 52.6% |
+| Objective | 10 | 1 | 1 | 10.5% | 11.1% |
+| Therapeutic area | 9 | 5 | 4 | 58.8% | 53.3% |
+| Indication | 10 | 4 | 4 | 40.0% | 40.0% |
+| Phase | 8 | 4 | 4 | 50.0% | 50.0% |
+| Study design | 10 | 0 | 0 | 0.0% | 0.0% |
+| Target patient population | 10 | 3 | 3 | 31.6% | 31.6% |
+| Inclusion criteria | 10 | 0 | 0 | 0.0% | 0.0% |
+| Exclusion criteria | 10 | 0 | 0 | 0.0% | 0.0% |
+| Primary endpoints | 10 | 0 | 0 | 0.0% | 0.0% |
+| Secondary endpoints | 9 | 0 | 0 | 0.0% | 0.0% |
+| Estimated sample size | 8 | 1 | 1 | 20.0% | 20.0% |
+| Study duration | 9 | 0 | 0 | 0.0% | 0.0% |
+
+Therapeutic area accounts for the net loss of one exact answer. Equal counts elsewhere do not establish identical predictions. Title F1 fell because false positives rose from three to four. Objective F1 rose because false positives fell from eight to seven, with only one correct objective in either run.
+
+Both adapters scored zero exact full-field matches for study design, duration and all four list fields. At the individual excerpt level, v3 matched 0 of 109 reviewed excerpts and v4 matched 1 of 109. Excerpt boundaries may differ, and the aggregate report does not measure semantic equivalence.
+
+Invalid JSON fell from 124 of 130 base responses to 3 for v3 and 4 for v4. A further 2, 1 and 2 respectively failed shape validation. Format compliance improved much more than extraction quality. Reviewers should verify the entire eligibility and endpoint sections even when a citation resolves.
+
 ## Earlier frozen benchmark
 
 The benchmark commit is f7e5f5b4f0b5dfd7a99ee7f8bdb53e69c5cb1638.
