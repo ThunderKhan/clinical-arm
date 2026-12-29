@@ -33,6 +33,15 @@ function validEvent(event, fields, pages) {
   )
 }
 
+export function EncodingWarning({ pages }) {
+  if (!pages?.length) return null
+  return (
+    <p role="alert">
+      Unreadable characters on pages {pages.join(', ')}. Check these pages in the original document before accepting values.
+    </p>
+  )
+}
+
 function Editor({ field, item, current, source, commit, title, go, variant, run }) {
   const [value, setValue] = useState(current?.value || display(item.value))
   const [quotes, setQuotes] = useState(current?.evidence || item.evidence)
@@ -282,6 +291,7 @@ export default function Review({ doc, fields, title, go, setReview }) {
         </button>
       </div>
       <progress max={keys.length} value={keys.length - pending.length} />
+      <EncodingWarning pages={source.encoding_warning_pages} />
       <p>Session only. Export before leaving. Review decisions stay separate from model output.</p>
       {!history.length && (
         <label>

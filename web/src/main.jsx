@@ -34,7 +34,7 @@ import {
 import { download } from './download'
 const Viewer = React.lazy(() => import('./Viewer'))
 import './style.css'
-import Review from './Review'
+import Review, { EncodingWarning } from './Review'
 
 const labels = { v3: 'Clinical ARM v3', base: 'Qwen2.5-0.5B', both: 'Compare both' }
 const title = (s) =>
@@ -227,6 +227,7 @@ function Result({ result, settings, go, save, review }) {
           </button>
         )}
       </div>
+      <EncodingWarning pages={run?.encoding_warning_pages ?? result.encoding_warning_pages} />
       {result.error && <p role="alert">{result.error}</p>}
       {!result.done && !result.error && (
         <>
@@ -497,7 +498,7 @@ function App() {
         for (const line of lines) {
           if (!line.trim()) continue
           const e = JSON.parse(line)
-          if (e.event === 'start') commit({ ...result, total: e.total })
+          if (e.event === 'start') commit({ ...result, total: e.total, encoding_warning_pages: e.encoding_warning_pages })
           if (e.event === 'error') throw Error(e.message)
           if (e.event === 'field') {
             const details = { ...result.runs[e.variant]?.details, [e.field]: e.result }

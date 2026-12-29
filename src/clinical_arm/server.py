@@ -48,7 +48,8 @@ def _read_pages(data):
                 size += len(text)
                 if size > MAX_CHARS:
                     raise HTTPException(413, "Too much extracted text.")
-                pages.append(text)
+                # Mark missing glyphs in place. Deleting them can join numbers or IDs.
+                pages.append(text.replace("\x00", "\ufffd"))
             return pages
     except HTTPException:
         raise
@@ -77,9 +78,16 @@ def document(text, file):
         pages = [text]
     if sum(map(len, pages)) > MAX_CHARS:
         raise HTTPException(413, "Too much text.")
-    if not any(p.strip() for p in pages) or any("\x00" in p for p in pages):
+    if any("\x00" in p for p in pages):
+        raise HTTPException(422, "Text contains null characters. Save as UTF-8 without nulls.")
+    if not any(p.replace("\ufffd", "").strip() for p in pages):
         raise HTTPException(422, "No usable text. Scanned documents need OCR first.")
     return pages
+
+
+def text_quality(pages):
+    affected = [i for i, page in enumerate(pages, 1) if "\ufffd" in page]
+    return {"encoding_warning_pages": affected} if affected else {}
 
 
 def identifier(pages):
@@ -137,7 +145,7 @@ def extract(raw_pages, fields, variant, tokenizer, model, emit=None):
     return dict(pipeline="studio-sections-v4", model=MODEL, revision=REVISION, adapted=adapted, variant=variant,
                 adapter_sha256=V3 if adapted else None, inference_seconds=elapsed,
                 extraction=values, details=results, unknown_fields=missing,
-                summary="\n".join(lines) or "No supported fields found.")
+                summary="\n".join(lines) or "No supported fields found.", **text_quality(pages))
 
 
 class Disconnected(Exception):
@@ -156,7 +164,7 @@ def stream_runs(pages, fields, variants, tokenizer, model, busy):
 
     def worker():
         try:
-            emit(dict(event="start", pages=len(pages), total=len(fields) * len(variants)))
+            emit(dict(event="start", pages=len(pages), **text_quality(pages), total=len(fields) * len(variants)))
             runs = {v: extract(pages, fields, v, tokenizer, model, emit) for v in variants}
             emit(dict(event="complete", pages=len(pages), runs=runs))
         except Disconnected:
@@ -201,7 +209,7 @@ def create_app(tokenizer, model):
         pages = document("", file)
         from .source_checks import suggestions
         hints = suggestions(pages)
-        return {"pages": [" ".join(page.split()) for page in pages], **({"suggestions": hints} if hints else {})}
+        return {"pages": [" ".join(page.split()) for page in pages], **text_quality(pages), **({"suggestions": hints} if hints else {})}
 
     @app.post("/extract")
     def run(stream: bool = False, text: str = Form(""), file: UploadFile | None = File(None),

@@ -105,3 +105,13 @@ metrics. No model weights or offline evaluation defaults change.
 
 Check `details[field].status` and the cited excerpts before using a value.
 Rules are deliberately narrow and may miss wrapped text or unusual headings.
+
+## Unreadable PDF characters
+
+Studio replaces each null character in extracted PDF text with a visible replacement
+character (�). This keeps page numbers intact and avoids silently joining digits.
+Review and Result list affected pages, including pages that already contained �.
+The source response and each completed run include optional one-based
+`encoding_warning_pages` when needed. Compare uncertain values with the original PDF.
+The marker cannot reconstruct missing text. Use external OCR for scans without a
+text layer. TXT uploads must be UTF-8 without null characters.

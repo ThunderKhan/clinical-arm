@@ -156,3 +156,51 @@ def test_repeated_and_missing_evidence():
     row = dict(status="matched", value=["item"], evidence=[dict(page=1, snippet="item")])
     assert server.detail(row, ["item item"])["evidence"][0]["start"] is None
     assert server.detail(row, ["other"])["value"] == "unknown"
+
+
+def test_pdf_null_glyphs_preserve_pages_and_warn(client, monkeypatch):
+    import json
+    from contextlib import nullcontext
+    from unittest.mock import Mock
+
+    def page(text):
+        item = Mock()
+        item.get_text.return_value = text
+        return item
+
+    pages = [page("Study Title: Example protocol")] + [page("Page text") for _ in range(103)]
+    pages[1] = page("NCT1234\x005678")
+    pages[35] = page("1\x0020 participants")
+    pages[103] = page("\x00")
+    class Document(list):
+        is_pdf = True
+        needs_pass = False
+
+    monkeypatch.setattr(server.pymupdf, "open", lambda **kw: nullcontext(Document(pages)))
+    files = {"file": ("test.pdf", b"mock")}
+    source = client.post("/source", files=files).json()
+    assert source["encoding_warning_pages"] == [2, 36, 104]
+    assert len(source["pages"]) == 104
+    assert source["pages"][35] == "1\ufffd20 participants"
+    assert source["pages"][1] == "NCT1234\ufffd5678"
+    for stream in (True, False):
+        response = client.post("/extract", files=files, data={"field": "study_title"},
+                               params={"stream": stream})
+        assert response.status_code == 200
+        if stream:
+            events = [json.loads(line) for line in response.text.splitlines()]
+            assert events[0]["encoding_warning_pages"] == [2, 36, 104]
+            result = events[-1]
+        else:
+            result = response.json()
+        assert result["pages"] == 104
+        assert result["runs"]["v3"]["encoding_warning_pages"] == [2, 36, 104]
+        assert result["runs"]["v3"]["extraction"]["nct_id"] == "unknown"
+    pages[:] = [page("\x00 \n\x00")]
+    assert client.post("/source", files=files).status_code == 422
+
+
+def test_binary_txt_still_rejected(client):
+    response = client.post("/source", files={"file": ("binary.txt", b"a\x00b")})
+    assert response.status_code == 422
+    assert "null characters" in response.json()["detail"]
