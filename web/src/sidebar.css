@@ -118,7 +118,7 @@
 .side-promo p { margin: 7px 0 12px; color: var(--side-muted); font-size: 12px; line-height: 1.5; }
 .studio-sidebar .side-sample { width: 100%; height: 34px; border: 1px solid #849dd85c; color: #e0eaff; background: #2b4268; border-radius: 8px; font-size: 12px; }
 .studio-sidebar .side-sample:hover { background: #405e94; }
-.side-avatar { display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 28px; border-radius: 9px; background: #405e94; color: #fff; font-size: 14px; font-weight: 650; }
+.side-avatar { display: block; object-fit: cover; width: 28px; height: 28px; flex: 0 0 28px; border-radius: 50%; background: #dce7fb; }
 .studio-sidebar .side-account { padding: 0 8px; }
 .studio-sidebar .side-account > svg { width: 15px; height: 15px; }
 /* Retain the established round radii in fallback browsers. The fixed k=2

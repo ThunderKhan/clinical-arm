@@ -164,12 +164,10 @@ nav button svg {
   text-align: left;
 }
 .avatar {
-  display: grid;
-  place-items: center;
-  font-size: 14px;
-  color: white;
-  background: var(--brand);
-  border-radius: 6px;
+  display: block;
+  object-fit: cover;
+  background: #dce7fb;
+  border-radius: 50%;
   width: 25px;
   height: 25px;
   flex: none;
@@ -425,7 +423,7 @@ kbd {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #def0eb;
+  background: #dce7fb;
   color: #135a50;
 }
 .grid {

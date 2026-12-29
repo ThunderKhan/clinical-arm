@@ -128,7 +128,7 @@ export default function Sidebar({
           <hr className="side-divider side-divider-bottom" />
           <button type="button" className="side-account" title={name + ' Workspace'}
             aria-label={name + ' Workspace'} onClick={onAccount} aria-haspopup="dialog">
-            <span className="side-avatar">{name[0]}</span>
+            <img className="side-avatar" src="/workspace-avatar.svg" alt="" width="28" height="28" />
             {expanded && <><span className="side-label">{name} Workspace</span><SolarIcon name="chevron" /></>}
           </button>
         </div>

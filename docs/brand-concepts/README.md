@@ -23,3 +23,13 @@ scale is reserved for enabled, pointer-interactive navigation actions:
 users do not receive decorative scaling. The passive dropper card and its
 component-local drop surface are not scaled; progress reflects real local file
 reads, not a simulated upload.
+
+## Workspace avatar
+
+The default illustration is a locally generated Notionists avatar by Zoish via
+DiceBear (@dicebear/core and @dicebear/notionists 9.4.3), licensed under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Its ink is adapted
+to the Meridian palette. [Source style](https://www.dicebear.com/styles/notionists/).
+One bundled SVG is shared by the workspace and author rows; the app never sends
+user names or document information to an avatar service. This is a default
+illustration, not a real identity or profile photograph.

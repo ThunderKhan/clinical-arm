@@ -535,7 +535,7 @@ function App() {
   )
   const author = (
     <>
-      <span className="avatar">{name[0]}</span>
+      <img className="avatar" src="/workspace-avatar.svg" alt="" width="28" height="28" />
       {name}
     </>
   )

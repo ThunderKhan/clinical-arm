@@ -62,6 +62,11 @@ def check_sidebar(page):
     expect(toggle).to_have_attribute('aria-expanded', 'false')
     expect(sidebar.get_by_role('button', name='Collapse sidebar', exact=True)).to_have_count(0)
     assert sidebar.bounding_box()['width'] < 100
+    # The default avatar is a decoded local SVG, not a remote service or initial.
+    for avatar in (sidebar.locator('img.side-avatar'), page.locator('.who img.avatar').first):
+        expect(avatar).to_have_attribute('src', '/workspace-avatar.svg')
+        expect(avatar).to_have_js_property('complete', True)
+        assert avatar.evaluate('(image) => image.naturalWidth > 0')
     capture(page, 'sidebar-compact.png')
     toggle.hover()
     expect(sidebar.locator('.side-toggle-icon')).to_have_css('opacity', '1')
