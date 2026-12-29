@@ -55,6 +55,106 @@ def capture(page, filename):
         page.screenshot(path=dest / filename)
 
 
+def check_shared_gutter(page, elements):
+    # Use rendered bounding boxes, not classes with parallel-looking CSS rules.
+    # Every primary part of the dashboard should start on the same visible axis.
+    bounds = {}
+    for name, element in elements.items():
+        expect(element).to_be_visible()
+        bounds[name] = element.bounding_box()
+    gutter = bounds['title']['x']
+    for name, box in bounds.items():
+        assert abs(box['x'] - gutter) <= 1, f'{name} does not share the title gutter: {bounds}'
+        assert box['x'] >= 0 and box['x'] + box['width'] <= page.viewport_size['width'] + 1, (
+            f'{name} extends outside the viewport: {box}'
+        )
+    # A hidden clip at the document level is not enough: the workbench's own
+    # scroller and dashboard container must also fit. Internal table overflow
+    # may be contained in its own scroller if needed, not in the whole page.
+    overflow = page.evaluate("""() => [document.documentElement, document.body,
+        document.querySelector('.main'), document.querySelector('.home')]
+        .filter(Boolean).map(e => ({element: e.className || e.tagName,
+            inner: e.clientWidth, scroll: e.scrollWidth})).filter(item => item.scroll > item.inner + 1)""")
+    assert not overflow, f'Dashboard has horizontal page overflow: {overflow}'
+
+
+def check_pipeline_count(page, visible, total):
+    count = page.locator('.research-count')
+    expect(count).to_have_attribute('aria-label', f'{visible} of {total} pipelines')
+    expect(count).to_have_text(str(total) if visible == total else f'{visible} of {total}')
+    expect(page.locator('.research-projects .record')).to_have_count(visible)
+
+
+def check_dashboard(page, exercise_controls=True):
+    breadcrumb = page.get_by_role('navigation', name='Breadcrumb', exact=True)
+    title = page.get_by_role('heading', level=1, name='Research overview', exact=True)
+    intake = page.get_by_role('heading', level=2, name='Start an analysis', exact=True)
+    card = page.get_by_role('region', name='Protocol files')
+    pipelines = page.locator('.research-pipelines')
+    pipeline_heading = pipelines.get_by_role('heading', level=2, name=re.compile(r'^Pipelines\b'))
+    table = pipelines.locator('.research-projects')
+    expect(breadcrumb.locator('[aria-current="page"]')).to_have_text('Overview')
+    expect(breadcrumb.locator('[aria-current="page"]')).to_be_visible()
+    if page.viewport_size['width'] > 480:
+        expect(breadcrumb.get_by_text('Research workspace', exact=True)).to_be_visible()
+    expect(title).to_be_visible()
+    expect(page.get_by_text('Extract, compare and review source-backed clinical protocol data.', exact=True)).to_be_visible()
+    expect(intake).to_be_visible()
+    expect(pipeline_heading).to_be_visible()
+    # Preview is supplied by the real local FastAPI server, not a fabricated
+    # "ready" dashboard badge. The sample has zero staged files until opened.
+    expect(page.locator('.research-model-status[role=status]')).to_have_text('Preview only')
+    expect(page.locator('.research-model-status')).not_to_have_class(re.compile(r'\bloaded\b'))
+    expect(card.get_by_role('status')).to_have_text('No files yet')
+    check_pipeline_count(page, 1, 1)
+    sample = table.locator('.record').filter(has=page.get_by_role('button', name='Healthcare Parse', exact=True))
+    expect(sample).to_have_count(1)
+    expect(sample.locator('.research-sample')).to_have_text('Sample')
+    expect(sample.locator('.research-record-files')).to_have_text(re.compile(r'^0\s*files$'))
+    expect(sample.locator('.research-record-files')).to_have_attribute('title', 'No files staged; sample available')
+    check_shared_gutter(page, {'breadcrumb': breadcrumb, 'title': title, 'intake': intake,
+                               'dropper': card, 'pipelines': pipeline_heading, 'table': table})
+    # Verify the newly established hierarchy, not just that title text exists.
+    font = lambda locator: float(locator.evaluate('el => getComputedStyle(el).fontSize').removesuffix('px'))
+    assert font(title) > font(pipeline_heading) > font(table.locator('.tr.head')), 'Dashboard title/section/metadata hierarchy flattened'
+    if page.viewport_size['width'] >= 960:
+        assert (font(title), font(pipeline_heading), font(intake)) == (34, 22, 17)
+    model_filter = pipelines.locator('.research-filter-group')
+    expect(model_filter.get_by_role('button', name='All models', exact=True)).to_be_visible()
+    if exercise_controls:
+        model_filter.get_by_role('button', name='All models', exact=True).click()
+        model_filter.get_by_role('button', name='Qwen2.5-0.5B', exact=True).click()
+        check_pipeline_count(page, 0, 1)
+        expect(table.get_by_text('No matching pipelines.', exact=True)).to_be_visible()
+        model_filter.get_by_role('button', name='Qwen2.5-0.5B', exact=True).click()
+        model_filter.get_by_role('button', name='All models', exact=True).click()
+        check_pipeline_count(page, 1, 1)
+        pipelines.get_by_role('button', name='Search', exact=True).click()
+        search = pipelines.get_by_role('searchbox', name='Search overview pipelines')
+        search.fill('not-an-existing-project')
+        check_pipeline_count(page, 0, 1)
+        search.fill('Healthcare')
+        check_pipeline_count(page, 1, 1)
+        pipelines.get_by_role('button', name='Close search', exact=True).click()
+        view = pipelines.get_by_role('group', name='Pipeline view')
+        view.get_by_role('button', name='Grid view').click()
+        expect(view.get_by_role('button', name='Grid view')).to_have_attribute('aria-pressed', 'true')
+        expect(table).to_have_class(re.compile(r'\bgrid\b'))
+        check_pipeline_count(page, 1, 1)
+        view.get_by_role('button', name='List view').click()
+        expect(view.get_by_role('button', name='List view')).to_have_attribute('aria-pressed', 'true')
+        expect(table).to_have_class(re.compile(r'\btable\b'))
+        if page.viewport_size['width'] >= 960:
+            expect(pipelines.locator('kbd')).to_have_text('n')
+        title.click()
+        page.keyboard.press('n')
+        expect(page.get_by_role('dialog', name='Add document')).to_be_visible()
+        page.keyboard.press('Escape')
+        check_shared_gutter(page, {'breadcrumb': breadcrumb, 'title': title, 'intake': intake,
+                                   'dropper': card, 'pipelines': pipeline_heading, 'table': table})
+    print(f'PASS overview {page.viewport_size["width"]}px: breadcrumb, hierarchy, truthful preview and counts, aligned gutter, no page overflow')
+
+
 def check_sidebar(page):
     sidebar = page.get_by_role('complementary', name='Clinical ARM sidebar')
     nav = sidebar.get_by_role('navigation', name='General')
@@ -98,12 +198,22 @@ def check_sidebar(page):
     expect(collapse.locator('svg')).to_have_css('opacity', '1')
     assert collapse.evaluate('(button) => !button.contains(button.closest(".side-brand").querySelector(".side-meridian"))')
     expect(nav.get_by_text('General', exact=True)).to_be_visible()
+    assert nav.get_by_role('group', name='General', exact=True).get_by_role('button').count() == 3
+    assert nav.get_by_role('group', name='Research tools', exact=True).get_by_role('button').count() == 3
+    expect(nav.get_by_text('Research tools', exact=True)).to_be_visible()
     capture(page, 'sidebar-expanded.png')
-    for label in ('Home', 'Usage', 'Documents', 'Models', 'API reference', 'Settings'):
-        expect(nav.get_by_role('button', name=label, exact=True)).to_be_visible()
+    for group, labels in [('General', ('Home', 'Usage', 'Documents')),
+                          ('Research tools', ('Models', 'API reference', 'Settings'))]:
+        for label in labels:
+            expect(nav.get_by_role('group', name=group, exact=True).get_by_role('button', name=label, exact=True)).to_be_visible()
+    models = nav.get_by_role('button', name='Models', exact=True)
+    expect(models.locator('.side-status.is-preview')).to_be_visible()
+    expect(models.locator('.side-status.is-loaded')).to_have_count(0)
     for label in ('Usage', 'Documents', 'Models', 'Settings'):
         nav.get_by_role('button', name=label, exact=True).click()
         expect(page.get_by_role('dialog', name=label)).to_be_visible()
+        if label == 'Usage':
+            expect(page.get_by_role('dialog', name=label)).to_contain_text('0 completed runs this session')
         page.keyboard.press('Escape')
     with page.expect_popup() as popup:
         nav.get_by_role('button', name='API reference').click()
@@ -338,20 +448,30 @@ def check_dropper(page):
     expect(page.locator('.viewer')).to_contain_text('Synthetic second protocol.')
     expect(docs.get_by_role('button', name='Preview only')).to_be_disabled()
     page.locator('.top').get_by_role('button', name='Home', exact=True).click()
+    check_pipeline_count(page, 2, 2)
+    created = page.locator('.research-projects .record').filter(has=page.get_by_role('button', name='protocol-a', exact=True))
+    expect(created.locator('.research-record-files')).to_have_text(re.compile(r'^2\s*files$'))
     card.get_by_role('button', name='Try a sample', exact=True).click()
     expect(docs.get_by_role('button', name='healthcare-parse.pdf', exact=True)).to_be_visible()
+    page.locator('.top').get_by_role('button', name='Home', exact=True).click()
+    check_pipeline_count(page, 2, 2)
+    sample = page.locator('.research-projects .record').filter(has=page.get_by_role('button', name='Healthcare Parse', exact=True))
+    expect(sample.locator('.research-record-files')).to_have_text(re.compile(r'^1\s*file$'))
     print('PASS dropper: scoped file drags, rejected files, browse, clear/remove, local staging, grouped pipeline and sample')
 
 
 def check_mobile(page):
     page.set_viewport_size({'width': 390, 'height': 844})
     page.reload()
+    page.evaluate("document.fonts.ready")
     side = page.get_by_role('complementary', name='Clinical ARM sidebar')
     toggle = side.get_by_role('button', name='Expand sidebar')
     expect(toggle).to_have_attribute('aria-expanded', 'false')
     target = page.get_by_role('button', name='Browse protocol files')
     expect(target).to_be_visible()
     assert target.bounding_box()['x'] + target.bounding_box()['width'] <= 391
+    check_dashboard(page)
+    capture(page, 'overview-mobile.png')
     toggle.click()
     expect(side.get_by_role('searchbox', name='Search pipelines')).to_be_visible()
     side.get_by_role('button', name='Collapse sidebar').click()
@@ -385,6 +505,7 @@ def main():
             assert page.locator('.tr.head').evaluate('(e)=>getComputedStyle(e).fontSize') == '14px'
             assert page.locator('.record > button').first.evaluate('(e)=>getComputedStyle(e).fontSize') == '16px'
             print('PASS typography: local Next/Mono fonts loaded, title/metadata/record hierarchy and lowercase shortcut')
+            check_dashboard(page)
             check_sidebar(page)
             check_apple_geometry_and_motion(page)
             check_dropper(page)

@@ -10,11 +10,15 @@ const destinations = [
   ['api', 'API reference'],
   ['settings', 'Settings'],
 ]
+const destinationGroups = [
+  { label: 'General', start: 0, end: 3 },
+  { label: 'Research tools', start: 3, end: destinations.length },
+]
 
 export default function Sidebar({
   expanded, onToggle, onCollapse, onHome, onSearch, onSearchFocus, onSearchChange,
   onSearchSubmit, searchValue, onAdd, onNavigate, onSample, onDismiss, onAccount,
-  hasProject, activeDialog, showPromo, name,
+  hasProject, activeDialog, showPromo, name, modelLoaded = null,
 }) {
   const toggleRef = useRef(null)
   const restoreToggleFocus = useRef(false)
@@ -32,14 +36,20 @@ export default function Sidebar({
     restoreToggleFocus.current = true
     onCollapse()
   }
+  const hasModelStatus = modelLoaded === true || modelLoaded === false
+  const modelStatusText = modelLoaded ? 'Model loaded' : 'Preview only (model not loaded)'
   const row = (icon, label, action, options = {}) => (
     <button type="button" className={'side-row' + (options.active ? ' is-active' : '')}
       title={label} aria-label={label} onClick={action}
       aria-current={options.current ? 'page' : undefined}
+      aria-describedby={options.model && hasModelStatus ? 'sidebar-model-status' : undefined}
       aria-haspopup={options.dialog ? 'dialog' : undefined}>
       <SolarIcon name={icon} />
       {expanded && <span className="side-label">{label}</span>}
-      {options.model && <span className="side-status" aria-hidden="true" />}
+      {options.model && hasModelStatus && <span id="sidebar-model-status" title={modelStatusText}
+        className={'side-status' + (modelLoaded ? ' is-loaded' : ' is-preview')}>
+        <span className="side-status-text">{modelStatusText}</span>
+      </span>}
     </button>
   )
   return (
@@ -98,15 +108,22 @@ export default function Sidebar({
           )}
         </div>
         <nav id="sidebar-destinations" className="side-nav" aria-label="General">
-          {expanded && <div className="side-section-label">General</div>}
-          {destinations.map(([icon, label], i) => <React.Fragment key={label}>
-            {row(icon, label, () => onNavigate(i), {
-              active: activeDialog === label || (i === 0 && !hasProject && !activeDialog),
-              current: i === 0 && !hasProject && !activeDialog,
-              dialog: i !== 0 && i !== 4,
-              model: i === 3,
-            })}
-          </React.Fragment>)}
+          {destinationGroups.map(group => (
+            <div className="side-nav-group" role="group" aria-label={group.label} key={group.label}>
+              {expanded && <div className="side-section-label" aria-hidden="true">{group.label}</div>}
+              {destinations.slice(group.start, group.end).map(([icon, label], offset) => {
+                const i = group.start + offset
+                return <React.Fragment key={label}>
+                  {row(icon, label, () => onNavigate(i), {
+                    active: activeDialog === label || (i === 0 && !hasProject && !activeDialog),
+                    current: i === 0 && !hasProject && !activeDialog,
+                    dialog: i !== 0 && i !== 4,
+                    model: i === 3,
+                  })}
+                </React.Fragment>
+              })}
+            </div>
+          ))}
         </nav>
         <div className="side-add-action">
           {row('add', 'Add document', onAdd, { dialog: true })}

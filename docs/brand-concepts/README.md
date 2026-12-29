@@ -54,3 +54,14 @@ secondary metadata (14px), captions (12px) and section eyebrows (11px).
 Source text and result values use generous line spacing; numbers in
 structured rows use tabular numerals. This hierarchy preserves the compact
 layout and reference dropper sizes rather than scaling all text indiscriminately.
+
+## Dashboard layout refinement
+
+The dashboard uses a shared content gutter across its local-workspace breadcrumb,
+page heading, protocol intake and pipeline list. Visual grouping and spacing
+follow the supplied before/after dashboard reference: clear section hierarchy,
+compact control rows, restrained separators, and meaningful icon usage. Model
+status reflects the local health response, and unopened sample documents are
+not counted as imported files. The file dropper retains its measured card and
+drop-surface dimensions and component-scoped behavior. The dashboard is a local
+research workbench, so it does not invent traffic, performance or trend data.

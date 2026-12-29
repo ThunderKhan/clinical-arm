@@ -8,6 +8,7 @@ import {
   ScanText,
   FileUp,
   FileText,
+  FolderOpen,
   Braces,
   X,
   UserRound,
@@ -32,6 +33,7 @@ import Sidebar from './Sidebar'
 import DropZone from './DropZone'
 import { validateFile, isFileDrag } from './dropFiles'
 import Review, { EncodingWarning } from './Review'
+import './home.css'
 
 const labels = { v3: 'Clinical ARM v3', base: 'Qwen2.5-0.5B', both: 'Compare both' }
 const title = (s) =>
@@ -322,6 +324,7 @@ function App() {
     [searching, find] = useState(false)
   const [settings, setSettings] = useState(initial),
     [health, setHealth] = useState(null),
+    [healthUnavailable, setHealthUnavailable] = useState(false),
     [running, start] = useState(false),
     [error, fail] = useState(''),
     [citation, go] = useState(null)
@@ -412,9 +415,12 @@ function App() {
     const resize = () => { if (narrow.matches) side(false) }
     narrow.addEventListener('change', resize)
     fetch('/health')
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw Error('Local server unavailable.')
+        return r.json()
+      })
       .then(setHealth)
-      .catch(() => fail('Local server unavailable.'))
+      .catch(() => { setHealthUnavailable(true); fail('Local server unavailable.') })
     function key(e) {
       if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && (e.code === 'KeyS' || e.key.toLowerCase() === 's')) {
         e.preventDefault()
@@ -542,7 +548,10 @@ function App() {
   const periods = ['Edited anytime', 'Last 24 hours', 'Last 7 days', 'Last 30 days']
   const chooseFile = () => picker.current.click()
   const plus = () => dialog('Add document')
-  const now = new Date().getHours()
+  const modelStatus = healthUnavailable ? 'Server unavailable' : health?.ready === true ? 'Model loaded'
+    : health?.ready === false ? 'Preview only' : health ? 'Model status unknown' : 'Checking model'
+  const modelState = healthUnavailable ? 'unavailable' : health?.ready === true ? 'loaded'
+    : health?.ready === false ? 'preview' : 'unknown'
   return (
     <main>
       <input
@@ -578,119 +587,150 @@ function App() {
         activeDialog={modal}
         showPromo={card}
         name={name}
+        modelLoaded={healthUnavailable ? null : health?.ready ?? null}
       />
       <div className="main">
         {!project ? (
           <>
-            <div className="homebar" aria-hidden="true" />
-            <div className="home">
-              <h1>
-                Good {now < 12 ? 'morning' : now < 18 ? 'afternoon' : 'evening'}, {name.split(' ')[0]}.
-              </h1>
-              <DropZone
-                modelSelector={<Drop
-                  label={<>{labels[mode]}<ChevronDown /></>}
-                  plain
-                  items={Object.values(labels)}
-                  onSelect={i => select(Object.keys(labels)[i])}
-                />}
-                onSample={() => enter(sampleRow())}
-                onOpenFiles={addFiles}
-              />
-              <div className="filters">
-                <Drop
-                  label={
-                    <>
-                      <UserRound />
-                      {name} (You)
-                    </>
-                  }
-                  items={['Edit profile']}
-                  onSelect={() => dialog('Settings')}
+            <div className="homebar research-bar">
+              <div className="research-bar-inner">
+                <nav className="research-breadcrumb" aria-label="Breadcrumb">
+                  <span><FolderOpen aria-hidden="true" /> Research workspace</span>
+                  <ChevronRight aria-hidden="true" />
+                  <span aria-current="page">Overview</span>
+                </nav>
+                <span className={'research-model-status ' + modelState} role="status">
+                  <span aria-hidden="true" />{modelStatus}
+                </span>
+              </div>
+            </div>
+            <div className="home research-home">
+              <header className="research-heading">
+                <h1>Research overview</h1>
+                <p>Extract, compare and review source-backed clinical protocol data.</p>
+              </header>
+
+              <section className="research-intake" aria-labelledby="protocol-heading">
+                <h2 id="protocol-heading">Start an analysis</h2>
+                <DropZone
+                  modelSelector={<Drop
+                    label={<>{labels[mode]}<ChevronDown /></>}
+                    plain
+                    items={Object.values(labels)}
+                    onSelect={i => select(Object.keys(labels)[i])}
+                  />}
+                  onSample={() => enter(sampleRow())}
+                  onOpenFiles={addFiles}
                 />
-                <Drop
-                  label={
-                    <>
-                      <CalendarPlus />
-                      {periods[period]}
-                    </>
-                  }
-                  items={periods}
-                  onSelect={limit}
-                />
-                <Drop
-                  label={
-                    <>
-                      <Workflow />
-                      {filter ? Object.values(labels)[filter - 1] : 'Steps'}
-                    </>
-                  }
-                  items={['All models', ...Object.values(labels)]}
-                  onSelect={filterBy}
-                />
-                {searching ? (
-                  <input
-                    autoFocus
-                    placeholder="Search"
-                    value={query}
-                    onChange={(e) => search(e.target.value)}
-                  />
-                ) : null}
-                <button
-                  title="Search"
-                  onClick={() => {
-                    find(!searching)
-                    search('')
-                  }}
-                >
-                  {searching ? <X /> : <Search />}
-                </button>
-                <div className="spacer" />
-                <div className="layout">
-                  <button title="List view" className={!grid ? 'chosen' : ''} onClick={() => layout(false)}>
-                    <List />
-                  </button>
-                  <button title="Grid view" className={grid ? 'chosen' : ''} onClick={() => layout(true)}>
-                    <LayoutGrid />
+              </section>
+
+              <section className="research-pipelines" aria-labelledby="pipelines-heading">
+                <div className="research-section-heading">
+                  <h2 id="pipelines-heading">
+                    Pipelines
+                    <span className="research-count" aria-label={filtered.length + ' of ' + projects.length + ' pipelines'}>
+                      {filtered.length === projects.length ? projects.length : filtered.length + ' of ' + projects.length}
+                    </span>
+                  </h2>
+                  <button className="black home-create" onClick={plus}>
+                    <Plus /> Create pipeline <kbd>n</kbd>
                   </button>
                 </div>
-                <button className="black" onClick={plus}>
-                  <Plus /> Create pipeline <kbd>n</kbd>
-                </button>
-              </div>
-              <div className={grid ? 'grid' : 'table'}>
-                {!grid && (
-                  <div className="tr head">
-                    <span>Pipeline</span>
-                    <span>Steps</span>
-                    <span>Author</span>
-                    <span>Files</span>
-                    <span>Edited</span>
+                <div className="filters research-filters">
+                  <div className="research-filter-group">
+                    <Drop
+                      label={<><UserRound />{name} (You)</>}
+                      items={['Edit profile']}
+                      onSelect={() => dialog('Settings')}
+                    />
+                    <Drop
+                      label={<><CalendarPlus />{periods[period]}</>}
+                      items={periods}
+                      onSelect={limit}
+                    />
+                    <Drop
+                      label={<><Workflow />{filter ? Object.values(labels)[filter - 1] : 'All models'}</>}
+                      items={['All models', ...Object.values(labels)]}
+                      onSelect={filterBy}
+                    />
                   </div>
-                )}
-                {filtered.map((p) => (
-                  <div className="tr record" key={p.id} onClick={() => enter(p)}>
-                    <button>{p.name}</button>
-                    <span>
-                      <Badge />
-                    </span>
-                    <span className="who">{author}</span>
-                    <span>{p.docs.length || 1}</span>
-                    <span>{date(p.edited)}</span>
-                    <div onClick={(e) => e.stopPropagation()}>
-                      <Drop
-                        label={<Ellipsis />}
-                        plain
-                        items={p.id === 0 ? ['Open sample'] : ['Open', 'Remove from session']}
-                        onSelect={(i) =>
-                          i ? setProjects((items) => items.filter((x) => x !== p)) : enter(p)
-                        }
-                      />
+                  <div className="research-view-controls">
+                    <div className="research-search">
+                      {searching && (
+                        <input
+                          autoFocus type="search" aria-label="Search overview pipelines"
+                          placeholder="Search pipelines"
+                          value={query}
+                          onChange={(e) => search(e.target.value)}
+                        />
+                      )}
+                      <button
+                        className="outline" title={searching ? 'Close search' : 'Search'}
+                        aria-label={searching ? 'Close search' : 'Search'}
+                        aria-expanded={searching}
+                        onClick={() => {
+                          find(!searching)
+                          search('')
+                        }}
+                      >
+                        {searching ? <X /> : <Search />}
+                        {!searching && <span>Search</span>}
+                      </button>
+                    </div>
+                    <div className="layout" role="group" aria-label="Pipeline view">
+                      <button title="List view" aria-label="List view" aria-pressed={!grid} className={!grid ? 'chosen' : ''} onClick={() => layout(false)}>
+                        <List />
+                      </button>
+                      <button title="Grid view" aria-label="Grid view" aria-pressed={grid} className={grid ? 'chosen' : ''} onClick={() => layout(true)}>
+                        <LayoutGrid />
+                      </button>
                     </div>
                   </div>
-                ))}
-              </div>
-              {!filtered.length && <p>No matching pipelines.</p>}
+                </div>
+                <div className={'research-projects ' + (grid ? 'grid' : 'table')}>
+                  {!grid && (
+                    <div className="tr head">
+                      <span>Pipeline</span>
+                      <span>Steps</span>
+                      <span>Author</span>
+                      <span>Files</span>
+                      <span>Edited</span>
+                      <span className="research-sr-only">Actions</span>
+                    </div>
+                  )}
+                  {filtered.map((p) => (
+                    <div className="tr record" key={p.id} onClick={() => enter(p)}>
+                      <button className="research-record-name" aria-label={p.name}
+                        aria-describedby={p.id === 0 ? "pipeline-sample-label" : undefined} title={p.name}>
+                        <FileText aria-hidden="true" />
+                        <span>{p.name}</span>
+                        {p.id === 0 && <small className="research-sample" id="pipeline-sample-label">Sample</small>}
+                      </button>
+                      <span className="research-record-step">
+                        <Badge />
+                      </span>
+                      <span className="who">{author}</span>
+                      <span className="research-record-files" title={p.id === 0 && !p.docs.length ? 'No files staged; sample available' : undefined}>
+                        {p.docs.length}<small className="research-grid-label"> {p.docs.length === 1 ? 'file' : 'files'}</small>
+                      </span>
+                      <span className="research-record-edited">
+                        <small className="research-grid-label">Edited </small>{date(p.edited)}
+                      </span>
+                      <div className="research-record-menu" onClick={(e) => e.stopPropagation()}>
+                        <Drop
+                          label={<><Ellipsis aria-hidden="true" /><span className="research-sr-only">Actions for {p.name}</span></>}
+                          plain
+                          items={p.id === 0 ? ['Open sample'] : ['Open', 'Remove from session']}
+                          onSelect={(i) =>
+                            i ? setProjects((items) => items.filter((x) => x !== p)) : enter(p)
+                          }
+                        />
+                      </div>
+                    </div>
+                  ))}
+                  {!filtered.length && <p className="research-empty">No matching pipelines.</p>}
+                </div>
+              </section>
             </div>
           </>
         ) : (
