@@ -1,0 +1,57 @@
+<!doctype html><meta charset="utf-8"><title>Clinical ARM · Evidence review</title>
+<style>
+body{margin:0;display:grid;grid-template-columns:58% 42%;font:16px/1.5 system-ui;color:#183732}
+main,aside{height:100vh;box-sizing:border-box;overflow:auto}main{background:#eef2f1;text-align:center}
+nav{position:sticky;top:0;background:white;padding:10px}aside{padding:30px}img{width:100%}
+button,a{padding:9px;border-radius:6px;background:white;color:#075f56;border:1px solid #bdd2cc;cursor:pointer;margin:3px;font:inherit}
+button:hover,.active{background:#096c60;color:white}button:disabled{opacity:.4}
+blockquote{background:#edf7f5;margin:10px 0;padding:16px}small{color:#76500a}
+</style>
+<main><nav id="pages"></nav><img id="scan" alt="Check original PDF if page is unavailable"></main>
+<aside><b>Clinical ARM · Evidence review</b><p id="progress"></p>
+<button onclick="show(i-1)">Back</button><button onclick="show(i+1)">Next</button>
+<button onclick="save()">Export decisions</button>
+<h3 id="titleLine"></h3><small id="source"></small><h4>Registry criterion</h4><p id="criterion"></p>
+<h4>PDF context</h4><blockquote id="context"></blockquote>
+<p>Check the section heading, entire item, exceptions, units and operators. Judge only the cited occurrence. Choose Unsure if the evidence is incomplete.</p>
+<button data-choice="accept">Accept</button><button data-choice="reject">Reject</button><button data-choice="unsure">Unsure</button>
+<p id="note"></p></aside>
+<script>
+const {tasks,batch,digest,prefix}=__DATA__;
+const key='clinical-arm-review-'+digest+'-'+prefix+batch;
+let answers={},i=0;
+try{answers=JSON.parse(localStorage.getItem(key)||'{}')}catch{note.textContent='Export before closing. Local storage unavailable.'}
+function show(j){
+ i=Math.min(tasks.length-1,Math.max(0,j));
+ const t=tasks[i],h=t.hit;
+ progress.textContent='Batch '+batch+' · '+(i+1)+' of '+tasks.length+' · '+Object.keys(answers).length+' marked'+(tasks[i].reason?' · '+tasks[i].reason:'');
+ titleLine.textContent=h.study+' · '+t.field+' · page '+h.page;
+ source.textContent=t.corpus+' · '+h.filename+' · '+t.occurrences+' native match(es)';
+ criterion.textContent=t.text;context.textContent=h.context;
+ pages.replaceChildren();
+ for(const [n,file] of Object.entries(t.images)){
+  const b=document.createElement('button');b.textContent=Number(n)===h.page?'Source '+n:'Page '+n;
+  b.onclick=()=>{scan.src=file;document.querySelector('main').scrollTop=0;
+   for(const x of pages.children)x.classList.toggle('active',x===b)};
+  pages.append(b);if(Number(n)===h.page)b.click();
+ }
+ const a=document.createElement('a');a.href=t.pdf;a.target='_blank';a.textContent='Open PDF';pages.append(a);
+ for(const b of document.querySelectorAll('[data-choice]')){
+  b.classList.toggle('active',answers[i]===b.dataset.choice);
+  b.onclick=()=>{answers[i]=b.dataset.choice;
+    try{localStorage.setItem(key,JSON.stringify(answers))}catch{note.textContent='Export before closing. Local saving failed.'}
+    show(i+1)};
+ }
+ document.querySelector('aside').scrollTop=0;
+}
+function save(){
+ const decisions=Object.entries(answers).map(([j,choice])=>{
+  const t=tasks[j],h=t.hit;
+  return {requested:t.requested,row:t.row,study:h.study,sha256:h.sha256,page:h.page,offset:h.offset,choice};
+ });
+ const a=document.createElement('a');a.download='review-'+prefix+batch+'.json';
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({digest,batch,prefix,decisions,review_only:true},null,2)],{type:'application/json'}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+show(tasks.findIndex((_,j)=>!answers[j]));
+</script>

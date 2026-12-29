@@ -1,0 +1,88 @@
+.review-call,
+.review-field > button,
+.review .actions,
+.evidence-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.review-call,
+.review .editor {
+  background: var(--soft);
+  border-radius: 9px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.review-call,
+.review p,
+.review label {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #445453;
+  overflow-wrap: anywhere;
+}
+.review .actions {
+  justify-content: flex-start;
+  margin: 12px 0;
+}
+.review .actions strong {
+  margin-right: auto;
+}
+.review-field {
+  border-top: 1px solid var(--line);
+}
+.review-field > button {
+  width: 100%;
+  padding: 12px 5px;
+  height: auto;
+  text-align: left;
+  white-space: normal;
+}
+.review input,
+.review textarea,
+.review select {
+  display: block;
+  width: 100%;
+  padding: 9px;
+  border-radius: 6px;
+  background: white;
+  border: 1px solid #cad4d2;
+  margin: 6px 0 14px;
+  resize: vertical;
+}
+.review .source-text {
+  position: relative;
+  max-height: 195px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  font-size: 14px;
+  padding: 10px;
+  background: white;
+  border: 1px solid var(--line);
+}
+.review .citation {
+  flex: 1;
+  min-width: 0;
+}
+.review details,
+.review label {
+  display: block;
+  margin: 12px 0;
+}
+.review summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.review progress {
+  height: 7px;
+  width: 100%;
+}
+.review-field small {
+  font-size: 12px;
+  color: var(--brand);
+}

@@ -1,0 +1,17 @@
+{
+  "train": 317,
+  "validation": 96,
+  "validation_studies": 7,
+  "words": {
+    "train_group_cv_macro_f1": 0.7585,
+    "validation_macro_f1": 0.822,
+    "validation_accuracy": 0.8229,
+    "correct": 79
+  },
+  "words_and_characters": {
+    "train_group_cv_macro_f1": 0.7585,
+    "validation_macro_f1": 0.8224,
+    "validation_accuracy": 0.8229,
+    "correct": 79
+  }
+}

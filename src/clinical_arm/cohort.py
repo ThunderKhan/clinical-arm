@@ -59,3 +59,34 @@ def partition(rows, pilots, folds=5, holdout=20):
     dev = ids - set(test)
     return dict(test=sorted(test), development=sorted(dev), pilot_train_only=sorted(pilots),
                 folds=[dict(train=sorted(dev-set(val)), validation=sorted(val)) for val in bins])
+
+
+def training_ids(cohort, fold):
+    """Fail closed before opening any study files."""
+    split = cohort["split"]
+    if type(fold) is not int or not 0 <= fold < len(split["folds"]):
+        raise ValueError("invalid fold")
+    selection = split["folds"][fold]
+    train = set(selection["train"])
+    blocked = set(selection["validation"]) | set(split["test"])
+    if (train & blocked or not train <= set(split["development"])
+            or len(train) != len(selection["train"])
+            or any(not re.fullmatch(r"NCT\d{8}", study) for study in train)):
+        raise ValueError("unsafe training selection")
+    return sorted(train)
+
+
+def training_pages(cohort, fold, study, directory):
+    """Shared PDF reader for training and development probes."""
+    from .pdf_extract import extract_pdf
+
+    if study not in training_ids(cohort, fold):
+        raise ValueError("study outside training fold")
+    expected = [r["sha256"] for r in cohort["studies"] if r["nct_id"] == study]
+    path = directory / f"{study}.pdf"
+    if len(expected) != 1 or sha256(path.read_bytes()).hexdigest() != expected[0]:
+        raise ValueError(f"missing or changed study fingerprint for {study}")
+    result = extract_pdf(path)
+    if result["error"]:
+        raise ValueError(f"unreadable PDF for {study}")
+    return result["page_texts"]

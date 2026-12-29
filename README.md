@@ -1,212 +1,102 @@
-# Clinical ARM
+<p align="center">
+  <img src="docs/assets/clinical-arm.svg" alt="Clinical ARM" width="320">
+</p>
 
-**Task 002** — [100-study cohort and five-fold validation plan](docs/VALIDATION.md).
-The commands below describe the original ten-study pilot.
+<p align="center"><strong>Extract study details from a clinical protocol and check each answer against the source page.</strong></p>
+<p align="center">Clinical Automated Research Mining</p>
 
+<p align="center">
+  <a href="pyproject.toml"><img alt="Python 3.12" src="docs/assets/badge-python.svg"></a>
+  <a href="requirements-server.txt"><img alt="FastAPI" src="docs/assets/badge-api.svg"></a>
+  <a href="web/package.json"><img alt="React 19" src="docs/assets/badge-ui.svg"></a>
+  <a href="docs/V3.md"><img alt="Qwen2.5 0.5B with LoRA" src="docs/assets/badge-model.svg"></a>
+  <a href="compose.yaml"><img alt="Docker" src="docs/assets/badge-run.svg"></a>
+</p>
 
-**Clinical ARM (Clinical Automated Research Mining)** - Task 001: project
-initialization and dataset feasibility for the Grae Z "Data-Efficient Clinical
-Research Intelligence Model" assessment.
+<p align="center">
+  <a href="#quick-start">Quick start</a> · <a href="#how-verification-works">Architecture</a> · <a href="#measured-evidence">Results</a> · <a href="docs/Clinical-ARM-Technical-Report.pdf">Technical report</a> · <a href="docs/README.md">Documentation</a>
+</p>
 
-Task 001 scope (per instructions): initialize the project, research the
-ClinicalTrials.gov API v2, download 10 diverse trial records with publicly
-available full protocol PDFs, extract protocol text with PyMuPDF, map registry
-fields to the assignment JSON schema, verify that registry labels are actually
-supported by the protocol text, and document dataset feasibility, licensing,
-limitations and potential data leakage. **No model training, no UI, no bulk
-dataset download** (that is later tasks).
+<p align="center"><img src="docs/assets/studio.png" width="100%" alt="Clinical ARM Studio with a fictional walking study beside the review editor and its attached title quotation"></p>
+<p align="center"><em>Manual review in preview mode. The reviewer entered the title and attached its source. The colored sections are printed in the fictional PDF.</em></p>
 
+## What is Clinical ARM?
 
-## Verification audit (Task 001.1)
+Clinical ARM Studio is a local workbench for reviewing trial protocols. It proposes 13 fields, including study design, eligibility criteria, endpoints and enrollment. It also identifies the trial registration ID separately. A reviewer can check a quote, correct the value or mark the field unknown.
 
-Treat step 3 JSON as registry candidates only. Step 4 screens page-local text
-and keeps registry values separate from evidence. Neither file is a training set.
-Install tests with `python -m pip install -e ".[test]"` and run `python -m pytest -q`.
-Run `python scripts/step4_verify_labels.py` after downloading the sample.
+**A real quote can answer the wrong question.** In the sample study, 60 participants per group and 120 participants in total are both on the same page. Only 120 answers the enrollment question. Studio keeps the PDF, the proposed answer and the review decision together so a researcher can check that distinction.
 
-| Screening status | d7b1d9d | Revised |
-|---|---:|---:|
-| supported | 94 | 16 |
-| partial | 18 | 63 |
-| unsupported | 0 | 29 |
-| not_found | 5 | 8 |
-| derived | 20 | 20 |
-| label_unknown | 3 | 0 |
-| not_applicable | 0 | 4 |
-| discrepancy | 0 | 0 |
+## Quick start
 
-Same ten PDFs and 140 checks. Definitions changed. These counts measure
-screening behavior, not accuracy. Nine actual enrollment counts were excluded
-from planned enrollment. The tenth had no recognized planned count.
-The 16 matches cover IDs (7), titles (5), indications (2) and phases (2).
-Review all fields against the PDF before creating gold labels. Partial
-passages are review aids. Missing matches do not establish absence.
-Page boundaries, short heading windows and literal matching can miss valid
-paraphrases and multi-page lists. Design terms alone cannot validate a full
-design. Phase mentions can still describe other studies.
+### 1. Choose a mode
 
-## Repository layout
-
-```
-clinical-arm/
-├── README.md                        this file
-├── pyproject.toml                   package metadata (Python >= 3.12)
-├── requirements.txt                 requests, PyMuPDF
-├── data/
-│   ├── manifest.json                the 10 selected trials + discovery statistics
-│   ├── records/                      10 full API v2 study records (JSON)
-│   ├── protocols/                    10 protocol PDFs from ClinicalTrials.gov
-│   ├── pairs/                        10 x {NCT}_input.txt + {NCT}_output.json
-│   └── reports/                     download log, extraction quality, verification
-├── docs/
-│   ├── API_RESEARCH.md              ClinicalTrials.gov API v2 research notes
-│   └── DATASET_FEASIBILITY.md        feasibility, licensing, limitations, leakage
-├── scripts/
-│   ├── step1_fetch_records.py       discovery + registry record download
-│   ├── step2_download_protocols.py  protocol PDF download
-│   ├── step3_build_pairs.py         PyMuPDF extraction + field mapping
-│   ├── step4_verify_labels.py       label verification vs protocol text
-│   └── run_all.py                   run steps 1-4 in order
-└── src/clinical_arm/
-    ├── __init__.py
-    ├── config.py                    paths, API settings, constants
-    ├── schema.py                    assignment JSON schema + validation
-    ├── api.py                        minimal API v2 client (requests)
-    ├── pdf_extract.py                PyMuPDF wrapper
-    ├── mapping.py                    registry record -> assignment JSON
-    └── verify.py                    lexical label verification
-```
-
-`scripts/` bootstrap `src/` onto `sys.path` themselves, so **no package
-installation is required**; `pip install -e .` also works if you prefer.
-
-## Windows setup (PowerShell)
-
-Requirements: Python 3.12 installed from python.org (the `py` launcher ships
-with it) and internet access for steps 1-2.
+Use Docker Desktop with Linux containers on an x86-64 machine. From a terminal with Git installed, run
 
 ```powershell
-# 0. Open PowerShell in the extracted repository folder
-cd C:\path\to\clinical-arm
-
-# 1. Create and activate a virtual environment
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-# If activation is blocked by execution policy, allow it for this window only:
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-
-# 2. Install dependencies
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-
-# 3. Run the whole Task 001 pipeline (steps 1-4)
-python .\scripts\run_all.py
+git clone https://github.com/ThunderKhan/clinical-arm.git
+Set-Location clinical-arm
 ```
 
-Individual steps:
+- **Preview** works without model weights. Open the sample, inspect pages and try manual review. Run is disabled.
+- **Inference** requires the original `models/clinical-arm-v3.zip` from the separately supplied evaluator bundle. Extract the outer bundle and copy the inner ZIP into this checkout's `models` directory. Keep the inner ZIP intact. To train your own adapter, see [reproduction](docs/REPRODUCTION.md).
+
+### 2. Start Studio
 
 ```powershell
-python .\scripts\step1_fetch_records.py        # registry records from manifest (internet)
-python .\scripts\step2_download_protocols.py   # protocol PDFs, skips existing (internet)
-python .\scripts\step3_build_pairs.py          # PyMuPDF extraction + mapping (offline)
-python .\scripts\step4_verify_labels.py        # label verification (offline)
+docker compose up --build
 ```
 
-Re-discovering a fresh sample (queries the live API; results drift over time):
+Open [Studio](http://localhost:3000) and check [health](http://localhost:3000/health). Expect `ready: true` for inference and `false` for preview. The first inference startup downloads about 1 GB of base weights. Docker caches them for later runs. Restart the service after adding the adapter.
 
-```powershell
-python .\scripts\step1_fetch_records.py --discover
-# or use an explicit trial list:
-python .\scripts\step1_fetch_records.py --nct-ids NCT04368728,NCT05070247
+### 3. Review and export
+
+1. Choose **Try a sample**, upload an authorized text-based PDF or UTF-8 file, or paste text.
+2. With v3 loaded, select **Study title** and **Run** for a quick check. A full document took about 10.6 minutes at the median in the CPU comparison.
+3. Open **Result** and select a citation to inspect its page. Use the braces to inspect JSON. Download the original model output separately.
+4. In **Review**, accept a supported value, attach a quote to a correction or mark it unknown. **Export review before leaving.** To resume, reopen the same document and import the review in a fresh Review tab.
+
+## How verification works
+
+```mermaid
+flowchart TD
+  A["PDF or text"] --> B["Page text and document fingerprint"]
+  B --> C["Retrieve passages for one field"]
+  C --> D["Qwen2.5 with v3 adapter"]
+  D --> E["Check JSON, values and page quotes"]
+  E --> F["Machine JSON with citations or unknowns"]
+  F --> G["Human review"]
+  B --> G
+  G --> H["Separate review export"]
 ```
 
-All steps are idempotent: existing records/PDFs are skipped, so re-running is
-safe and re-verification (steps 3-4) works fully offline once data is present.
+The [React viewer](web/src/Viewer.jsx) displays the original page. The [FastAPI service](src/clinical_arm/server.py) processes one request at a time. [Source checks](src/clinical_arm/source_checks.py) can reject a proposal or recover a value from explicit text. The [review editor](web/src/Review.jsx) records decisions independently of model output.
 
-## What was actually run and verified
+## Measured evidence
 
-Environment used for execution: Linux sandbox, **Python 3.12.16**,
-requests 2.32.5, PyMuPDF 1.26.7, internet access available, run on
-**2026-12-23 (UTC)**. Executed and verified end-to-end:
+The paired CPU run compared three model variants on the same ten previously inspected protocols. Of 130 reference fields, 123 had known answers. These results measure regression on that set. Generalization to new protocols remains unmeasured.
 
-- API v2 research probes (endpoint paths, parameter names, field lists,
-  document URL pattern) - all verified against the live API.
-- `step1 --discover`: 10 diversity buckets, 10,000 study candidates scanned,
-  571 had protocol documents, 14 evaluated for usability, 4 rejected
-  (1 scanned/no-text-layer PDF, 3 protocol synopses too short).
-- `step2`: 10/10 protocol PDFs downloaded (0.7-12.4 MB, 31.1 MB total).
-- `step3`: 10/10 pairs built; all PDFs text-based (35-245 pages,
-  51,083-571,355 extracted characters).
-- `step4`: 10 trials verified; 140 field findings: 94 supported (historical verifier), 18 partial,
-  20 derived (by construction), 5 not_found, 3 label_unknown. Full detail in
-  `data/reports/verification_summary.md`.
+| Model | Valid JSON | Filled | Exact answers | Precision | Recall | Exact F1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Qwen2.5 base | 6 | 0 | 0 | Undefined | 0% | 0% |
+| **v3 LoRA** | **127** | **96** | **23** | **23.96%** | **18.70%** | **21.00%** |
+| v4 weighted LoRA | 126 | 95 | 22 | 23.16% | 17.89% | 20.18% |
 
-NOT executed here (no Windows machine in this environment): the PowerShell
-commands above. The code is Windows-compatible by construction (pure Python,
-`pathlib` paths, UTF-8 file/console handling, no shell-outs, no OS-specific
-calls), but treat Windows execution as untested until you run it locally.
+**Studio retains v3.** Weighting yielded one fewer exact answer with the same 73 false positives. Both adapters scored zero exact full-field matches for eligibility and endpoint lists. Check those sections in full.
 
-Generated artifacts (records, PDFs, pairs, reports) are included in this
-repository/ZIP as evidence, so everything above can be inspected offline.
+All 100 v3 quotations occurred on the cited pages. Only 21 exactly matched the reference quotations. [Field-level results](docs/RESULTS.md) separate these measurements from earlier Studio rule replays and retrieval experiments.
 
-## Notes
+## Privacy and limits
 
-- Data source: ClinicalTrials.gov (registry records + sponsor-provided
-  protocol documents). See `docs/DATASET_FEASIBILITY.md` for licensing,
-  limitations and leakage analysis.
-- This is a research prototype, not a clinically validated system; no
-  clinical-care recommendations are made or implied.
+Use public or authorized research documents on a trusted single-user machine. Never upload identifiable patient information. The application has no authentication or persistent review database. Exported history is editable. Protect exports like their source documents. This research prototype is unsuitable for clinical decisions.
 
-## Protocol review
+## FAQ
 
-Run `python scripts/step5_review.py` after step 2. This offline pilot reads
-PDFs directly. In the initial ten PDFs, it proposed passages for 10/10
-objectives, 10/10 inclusion and 10/10 exclusion lists, 8/10 primary and
-8/10 secondary endpoints, and 7/10 enrollment counts. These include false
-positives. All 60 decisions start pending.
+**Does Studio read scanned PDFs?** Run OCR before uploading scans. The [offline OCR experiment](experiments/ocr/README.md) is separate from live inference.
 
-1. Open the study's files in `data/review/`. Candidates regenerate every run.
-   Edit only the corresponding `.review.json`.
-2. Check the PDF using one-based page numbers. Copy relevant snippets into
-   evidence. Trim to the answer and add multiple quotes for lists or page
-   breaks. Supply your own quotes if candidates are missing.
-3. Approve only after checking completeness. For enrollment, supply an
-   integer and a single quote showing the planned total. Exclude subgroup,
-   arm, phase-specific, evaluable and actual counts. Fictional example below.
+**Why does the interface mention v4 checks?** The checks are application rules. Studio still uses v3 weights. The weighted v4 model was evaluated separately.
 
-```json
-"estimated_sample_size": {
-  "status": "approved",
-  "value": 120,
-  "evidence": [{"page": 3, "snippet": "Planned enrollment: 120 participants"}]
-}
-```
+**Can I run without Docker?** Yes. Follow the [native setup](docs/STUDIO.md#native-setup). For tests, training and benchmarking, see [reproduction](docs/REPRODUCTION.md).
 
-4. Use `pending` for uncertainty, `rejected` for invalid suggestions and
-   `absent` only after checking the full protocol. None are exported.
-5. Rerun the command. It preserves decisions, checks PDF fingerprints,
-   page quotes and count presence, and rebuilds `approved.jsonl`.
-   Archive stale reviews before reviewing a changed PDF again.
-   Automated checks cannot establish meaning or completeness.
+## Documentation and attribution
 
-Each line pairs selected full pages with one field (list of quotes or integer).
-Use the field as the extraction instruction. Group rows by study and related
-studies before splitting. These positive examples use reviewer-selected pages.
-Evaluate retrieval separately on unseen full PDFs. Unknown examples and
-the remaining fields still need separate work.
-
-## Prioritize pending reviews
-
-After step 3, run `python scripts/step6_rank.py`. This reruns step 5 and writes
-two ignored files in data/review. Start with queue.jsonl, sorted high priority
-first. Inspect the PDF before editing the corresponding review file.
-Coverage ranks passages by the fraction of distinct registry terms found.
-Below 20% or missing passages trigger priority review. Enrollment comparisons
-require planned estimates. Priority is heuristic and has no measured accuracy.
-
-silver.jsonl contains at most one matching phrase per pending field.
-It can omit qualifications, timing and other list items. Keep it separate
-from approved.jsonl. Do not score models against these suggestions.
-Reserve independent study groups before scaling. Review held-out PDFs
-without seeing ranked suggestions or registry labels. The original ten
-studies informed these rules and belong in development only.
+Start with the [technical report](docs/Clinical-ARM-Technical-Report.pdf), [demo guide](docs/DEMO.md) or [documentation index](docs/README.md). The project uses [ClinicalTrials.gov](https://clinicaltrials.gov/) records and public protocols, [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) and LoRA. See [data access conditions](docs/DATASET_FEASIBILITY.md) before rebuilding the dataset.

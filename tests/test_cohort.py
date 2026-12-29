@@ -71,3 +71,13 @@ def test_reference_assignment():
     rows = reference["studies"]
     assert len(rows) == len({r["sha256"] for r in rows}) == 100
     assert reference["split"] == partition(rows, pilots)
+
+
+@pytest.mark.parametrize("fold,study", [(0, "NCT00000002"), (0, "NCT00000003"),
+                                        (-1, "NCT00000001"), (1, "NCT00000001")])
+def test_training_guard_before_io(tmp_path, fold, study):
+    from clinical_arm.cohort import training_pages
+    cohort = {"split": {"folds": [{"train": ["NCT00000001"], "validation": ["NCT00000002"]}],
+                        "development": ["NCT00000001", "NCT00000002"], "test": ["NCT00000003"]}}
+    with pytest.raises(ValueError):
+        training_pages(cohort, fold, study, tmp_path)

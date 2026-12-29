@@ -1,0 +1,12 @@
+{
+  "lists": 48,
+  "criteria": 317,
+  "counts": {
+    "literal_page": 123,
+    "normalized_substring": 5,
+    "quarantine": 128,
+    "near_text": 40,
+    "semantic_candidate": 18,
+    "weak": 3
+  }
+}

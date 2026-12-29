@@ -1,0 +1,52 @@
+[
+  {
+    "nct_id": "NCT02165761",
+    "bucket": "nephrology-ckd",
+    "sha256": "375a404b8dc4df5619eab1f22ed23b5c82f88bb5d0422450ac244defe9d7344f"
+  },
+  {
+    "nct_id": "NCT04539938",
+    "bucket": "oncology-phase2",
+    "sha256": "aea0fd43a546de3b36c36e97b35e511c03600672728a216f02865d794dfe2d53"
+  },
+  {
+    "nct_id": "NCT04762680",
+    "bucket": "vaccine-phase3",
+    "sha256": "42e40be41b40e7f2106b8239f41627679e6f8cda7268dfc84cbdc5069dd60212"
+  },
+  {
+    "nct_id": "NCT02787044",
+    "bucket": "cardiology",
+    "sha256": "986e8e3b3285d2ee43f9c5181885e12d38b9f044c5ffa0e7c2b1a8ccf605890a"
+  },
+  {
+    "nct_id": "NCT06370715",
+    "bucket": "diabetes-phase4",
+    "sha256": "fd7d249841b1992e9cc66989540506fa3da953a23add5e606b239d47f490e3ed"
+  },
+  {
+    "nct_id": "NCT02788513",
+    "bucket": "neurology-alzheimer",
+    "sha256": "2c0469906381eddda166ef5f0e530e085da96b3cca8a0fc595b614a499f23cb1"
+  },
+  {
+    "nct_id": "NCT03482882",
+    "bucket": "psychiatry-depression",
+    "sha256": "aaf6dce14877bcd7c2636a113cadf68bca19826589dca8aea720a1dc5f36cf67"
+  },
+  {
+    "nct_id": "NCT05755906",
+    "bucket": "respiratory-child-asthma",
+    "sha256": "a05636c915c16ebb06b49935aa0924c57cee2bfd6636f0b85820f8f0247ad9ad"
+  },
+  {
+    "nct_id": "NCT02315066",
+    "bucket": "oncology-phase1",
+    "sha256": "dcdc826d863cb2895e692d5be83a8392c1d56b32b6045a9b63644b36bd917555"
+  },
+  {
+    "nct_id": "NCT02605642",
+    "bucket": "observational-cohort",
+    "sha256": "6f8adcea930ba81d3f3d9691953e47a2524decfb4df6d6b260727d5c20355354"
+  }
+]

@@ -1,0 +1,107 @@
+# Clinical ARM Studio
+
+## Docker Compose
+
+Start Docker Desktop with Linux containers. From the repository root run
+`docker compose up --build`. Open http://localhost:3000 after startup.
+Press Ctrl+C to stop. Port 3000 is published only on the local loopback interface.
+No local Python or Node installation is required.
+
+For inference, place the original Colab ZIP at `models/clinical-arm-v3.zip`
+before starting. Leave it out to preview documents without extraction.
+An invalid adapter fails startup. The adapter directory is read-only and
+excluded from the build. The first inference startup downloads the pinned
+Qwen checkpoint (about 1 GB) into the Docker volume. Subsequent launches
+reuse that cache. Removing the volume with `docker compose down -v` clears it.
+If you add the adapter while preview is running, restart the service and refresh.
+The health endpoint reports `ready: false` during preview.
+
+## Native setup
+
+Use Node 22.12+ and the Python environment from [the local API guide](SERVER.md).
+From the repository root, build once and launch the local server.
+
+```powershell
+npm ci --prefix web
+npm run build --prefix web
+python scripts/step23_server.py --preview
+```
+
+Open http://localhost:3000 and click **Try a sample**. The two-page protocol is
+fictional. Its colored sections are printed in the sample PDF. They do not
+represent model detections. Preview mode disables Run and returns HTTP 503
+for extraction. Stop with Ctrl+C and restart with the original Colab archive
+to use local inference.
+
+```powershell
+python scripts/step23_server.py --adapter "$env:USERPROFILE\Downloads\clinical-arm-v3.zip"
+```
+
+Refresh after switching modes. For frontend development, keep FastAPI running
+and use `npm run dev --prefix web` in another terminal. Vite proxies API
+requests to the local server. Rebuild and restart to serve changes on port 3000.
+
+## Review a protocol
+
+1. Drop a text-based PDF or UTF-8 TXT file on Home, or press N to paste text.
+   Add doc groups more documents into the open pipeline. Run processes the selected document.
+2. Expand Extraction fields and select Study title for a quick CPU check. Select
+   all fields for a complete pass. Compare models runs V3 and the base sequentially.
+3. Watch Result for progress. Stop disconnects the stream. The server can stay
+   busy until the current field finishes. Display toggles only affect the result view.
+4. Select a citation to jump to its page. Highlights cover matching PDF text
+   runs when the viewer locates a unique quote on an unrotated page. Layout or
+   text extraction differences can prevent highlighting. Verify wording, units
+   and operators against the original. Scanned pages require separate OCR.
+5. Export JSON before refreshing. The export includes full completed runs,
+   even for fields hidden in the view. Usage lists completed runs in this tab.
+
+The workspace is single-user and in memory. Refreshing or closing clears
+session data. Removing a pipeline leaves its completed runs in Usage until
+refresh. Use authorized, de-identified documents only. Keep the service on
+localhost. Model outputs are research suggestions and require human review.
+
+## Studio section checks
+
+The API labels each run with `pipeline: studio-sections-v3`. Both model variants
+use the same checks. Existing offline evaluation and training defaults stay fixed.
+When comparing runs, record both the model revision and pipeline version.
+
+Studio preserves PDF line breaks to find headings before normalizing whitespace
+for citation offsets. It focuses on recognized design, duration, phase, eligibility
+and endpoint sections when the selected text fits 6,000 characters. Otherwise it
+uses the existing retrieval windows. For paired fields it rejects quotes traced
+to the opposing section during fallback. The parser can miss unrecognized headings,
+tables, continuations or long lists. Selection remains bounded to two sections
+of up to five pages each.
+
+After exact quote matching, conservative checks look for phase, design and
+duration wording, an unambiguous area keyword in the cited text, and omitted
+items in straightforward numbered lists. Rejected answers become `unknown` with
+a reason in `details` and are omitted from the summary. Unless the source recovery rules below apply, an incomplete list is
+withheld as a whole. This can reduce recall. A keyword match alone cannot prove
+clinical correctness and a list can still be incomplete.
+
+For a smoke test, rerun all fields on the same document and export JSON. Review
+new answers and abstentions separately. Replaying old answers tests filtering,
+not new generation or accuracy. Use separate annotated documents for evaluation.
+
+### Source recovery in v2
+
+These Studio-only rules run after model generation and validation, for both
+variants. The results are hybrid outputs. Report them separately from model-only
+metrics. No model weights or offline evaluation defaults change.
+
+- `source_list` replaces a rejected incomplete eligibility list only for a
+  single section with one item per line, consecutive numbering from 1, and
+  a recognized next heading on the same page. Verify completeness manually.
+- `participant_duration` preserves an explicit per-person qualifier in a
+  duration section. It gives participation time. Overall trial length can
+  remain unknown. `source_duration` recovers a bare duration under an explicit
+  heading. Multiple duration candidates trigger review.
+- `population_quote` extends an existing indication excerpt with an immediately
+  adjacent qualifying adjective from a population section. This describes the
+  participants, without establishing a clinical diagnosis.
+
+Check `details[field].status` and the cited excerpts before using a value.
+Rules are deliberately narrow and may miss wrapped text or unusual headings.

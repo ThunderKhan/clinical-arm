@@ -1,0 +1,62 @@
+<!doctype html><meta charset="utf-8"><title>Clinical ARM · Evidence review</title>
+<style>
+body{margin:0;font:16px/1.5 system-ui;color:#19352f;display:grid;grid-template-columns:55% 45%}
+main,aside{height:100vh;overflow:auto;box-sizing:border-box}main{background:#eef2f1;text-align:center}
+nav{position:sticky;top:0;background:#fff;padding:10px}img{width:98%}aside{padding:28px}
+button{background:white;color:inherit;border:1px solid #bbcaca;border-radius:7px;padding:9px;margin:3px;cursor:pointer}
+button:hover,button.active{background:#07695d;color:white}pre{white-space:pre-wrap;font:inherit;background:#eef7f5;padding:14px}
+small{color:#885112}button:disabled{opacity:.4}
+</style>
+<main><nav><button onclick="page(-1)">Previous page</button><button onclick="page(0)">Source</button><button onclick="page(1)">Next page</button><button onclick="scan.style.width=scan.style.width==='160%'?'98%':'160%'">Zoom</button></nav>
+<div id="caption"></div><img id="scan" alt="Page unavailable. Check the original PDF."></main>
+<aside><b>Clinical ARM · Eligibility review</b><p id="progress"></p>
+<button onclick="move(-1)">Back</button><button onclick="move(1)">Skip</button><button onclick="save()">Export decisions</button>
+<h3 id="identity"></h3><small id="flag"></small><h4>Registry criterion</h4><p id="registry"></p>
+<h4>Retrieved passage</h4><pre id="passage"></pre><div id="correction" hidden><b>Proposed operator correction · review only</b><pre id="edited"></pre></div>
+<p>Check the section, entire criterion, thresholds and exceptions in the PDF. Skip if uncertain.</p>
+<button data-label="positive">Equivalent</button><button data-label="hard_negative">Similar but wrong</button><button data-label="negative">Unrelated</button>
+<button onclick="decide(null)">Clear decision</button><p id="notice"></p></aside>
+<script>
+const {tasks,queue}=__DATA__;
+const key='arm-review-'+queue;
+let answers={},i=0;
+try {answers=JSON.parse(localStorage.getItem(key)||'{}')} catch {notice.textContent='Local saving unavailable. Export before closing.'}
+function page(delta){
+ const t=tasks[i], n=t.hit.page+delta;
+ scan.src=t.id[0]+'-'+n+'.jpg';
+ caption.textContent='PDF page '+n;
+ document.querySelector('main').scrollTo(0,0);
+}
+function move(step){
+ i=Math.max(0,Math.min(tasks.length-1,i+step));
+ const t=tasks[i];
+ identity.textContent=t.id.join(' / ');
+ registry.textContent=t.text;
+ passage.textContent=t.hit.snippet;
+ correction.hidden=!t.edit;
+ edited.textContent=t.edit||'';
+
+
+ flag.textContent=(t.hit.source==='ocr'?'OCR blocked from training · ':'')+t.hit.review+' · '+t.hit.source+' · source page '+t.hit.page;
+ progress.textContent='Candidate '+(i+1)+' of '+tasks.length+' · '+Object.keys(answers).length+' reviewed';
+ for(const b of document.querySelectorAll('[data-label]')){
+  b.classList.toggle('active',answers[i]===b.dataset.label);
+  b.onclick=()=>decide(b.dataset.label);
+ }
+ page(0);
+ document.querySelector('aside').scrollTop=0;
+}
+function decide(label){
+ if(label) answers[i]=label; else delete answers[i];
+ try{localStorage.setItem(key,JSON.stringify(answers))}catch{notice.textContent='Export before closing. Local saving failed.'}
+ move(label?1:0);
+}
+function save(){
+ const rows=Object.entries(answers).map(([j,label])=>JSON.stringify({queue,id:tasks[j].id,label,review_only:true})+'\n');
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob(rows));a.download='decisions.jsonl';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+i=Math.max(0,tasks.findIndex((_,j)=>!answers[j]));
+move(0);
+</script>

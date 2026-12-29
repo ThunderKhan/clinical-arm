@@ -1,0 +1,15 @@
+{
+  "candidates": {
+    "uncertain": 142,
+    "context_difference": 601,
+    "possible_conflict": 19,
+    "possible_equivalent": 44,
+    "ocr_blocked": 39,
+    "too_long": 1
+  },
+  "criteria": {
+    "literal_only_not_scored": 123,
+    "no_possible_equivalent": 164,
+    "has_possible_equivalent": 30
+  }
+}

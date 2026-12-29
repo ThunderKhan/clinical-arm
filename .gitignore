@@ -18,3 +18,27 @@ data/reports/
 Thumbs.db
 data/review/
 data/expanded/
+
+# Local adapters
+models/*
+!models/README.md
+
+# Private OCR and registry outputs
+private-pages/
+queue.csv
+experiments/pilot/*.jsonl
+
+# Local tests and report builds
+.pytest_cache/
+.coverage
+htmlcov/
+latex/*.aux
+latex/*.log
+latex/*.out
+latex/*.toc
+latex/main.pdf
+latex/*.synctex.gz
+.env
+.env.local
+Clinical-ARM-Evaluator.zip
+clinical-arm-v*.zip

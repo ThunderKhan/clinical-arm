@@ -1,0 +1,16 @@
+services:
+  studio:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./models:/models:ro
+      - model-cache:/cache
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:3000/health', timeout=4).close()"]
+      interval: 15s
+      timeout: 6s
+      start_period: 5m
+      retries: 3
+volumes:
+  model-cache:

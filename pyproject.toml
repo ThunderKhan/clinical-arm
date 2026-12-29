@@ -1,7 +1,7 @@
 [project]
 name = "clinical-arm"
 version = "0.1.0"
-description = "Clinical ARM (Clinical Automated Research Mining) - Task 001: ClinicalTrials.gov dataset feasibility"
+description = "Clinical ARM (Clinical Automated Research Mining) - local protocol extraction and evidence review"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
