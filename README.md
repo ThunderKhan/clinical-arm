@@ -51,6 +51,9 @@ The preview colors in the sample document are printed in the PDF.
 
 ## Evidence and limitations
 
+**Model selection.** The latest [paired comparison](docs/RESULTS.md#paired-adapter-comparison) on 10 protocols gave 21.00% exact F1 for v3 and 20.18% for the [weighted v4 candidate](docs/V4.md). Studio retains v3. Both adapters require human verification.
+
+
 The frozen 10-protocol comparison scored 130 fields per variant. Exact F1 was
 0.0% for base, 20.3% for v3 and 21.5% for Studio before the latest fallback.
 The sample-size fallback replay reached 25.1% on that same set. A subsequent

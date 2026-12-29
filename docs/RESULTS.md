@@ -1,5 +1,24 @@
 # Evaluation record
 
+## Paired adapter comparison
+
+**Decision: retain v3.** In the same CPU run, inverse square-root field weighting gave one fewer exact match and no reduction in false positives. The difference is too small to establish superiority across unseen protocols. The candidate did not demonstrate a reason to replace the working adapter.
+
+| Variant | Exact | FP | FN | Precision | Recall | Exact F1 | Median seconds per PDF |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Qwen base | 0 | 0 | 123 | undefined | 0% | 0% | 676.4 |
+| v3 | 23 | 73 | 100 | 23.96% | 18.70% | 21.00% | 636.0 |
+| v4 weighted | 22 | 73 | 101 | 23.16% | 17.89% | 20.18% | 667.0 |
+
+The benchmark scored 13 fields on each of 10 previously inspected PDFs. Of 130 references, 123 had known values. No variant received credit for explicit correct abstention on any of the seven missing references. The base produced no accepted values. V3 populated 96 fields and v4 populated 95. All returned quotes occurred on the cited pages (100/100 and 99/99), but only 21 per adapter exactly matched reference quotes. Text presence cannot establish the correctness of a field.
+
+The aggregate figures come from the completed Step 30 terminal output. The run used CPU BF16 and emitted a sliding-window SDPA compatibility warning. The original frozen v3 run below had 22 exact matches. The cause of the one-match variation is unresolved. Use the paired run for adapter selection. Studio rule replays are separate experiments.
+
+[Training and comparison commands](V4.md) · Candidate ZIP SHA-256
+`0c50fb881df0ce988ee2843e10671bdcc68a5701ac7ae785329fae2c1d3c72c5`
+
+## Earlier frozen benchmark
+
 The benchmark commit is f7e5f5b4f0b5dfd7a99ee7f8bdb53e69c5cb1638.
 The first two variants use identical expanded prompts. Studio adds targeted
 retrieval, prompts and source checks. All use greedy inference and a 256-token
