@@ -54,10 +54,7 @@ const initial = { evidence: true, unknown: true, summary: true }
 function Logo() {
   return (
     <span className="logo">
-      <svg viewBox="0 0 24 24" fill="none">
-        <path d="M3 4h17v11l-5 5H3Z" stroke="currentColor" strokeWidth="2" />
-        <path d="M5 12h4l2-5 3 9 1.5-4H22" stroke="currentColor" strokeWidth="1.9" />
-      </svg>
+      <img src="/clinical-arm-mark.svg" alt="" width="24" height="24" />
       Clinical ARM
     </span>
   )
