@@ -655,7 +655,7 @@ function App() {
                   </button>
                 </div>
                 <button className="black" onClick={plus}>
-                  <Plus /> Create pipeline <kbd>N</kbd>
+                  <Plus /> Create pipeline <kbd>n</kbd>
                 </button>
               </div>
               <div className={grid ? 'grid' : 'table'}>
