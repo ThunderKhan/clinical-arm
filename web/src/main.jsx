@@ -1,17 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  Home,
   Search,
   Plus,
-  PanelLeft,
   ChevronDown,
   ChevronRight,
   ScanText,
   FileUp,
   FileText,
-  ChartColumn,
-  Settings2,
   Braces,
   X,
   UserRound,
@@ -22,18 +18,19 @@ import {
   Ellipsis,
   Play,
   Upload,
-  Files,
   Cpu,
   Clipboard,
   Check,
   Download,
   Square,
   History,
-  BookOpen,
 } from 'lucide-react'
 import { download } from './download'
 const Viewer = React.lazy(() => import('./Viewer'))
 import './style.css'
+import Sidebar from './Sidebar'
+import DropZone from './DropZone'
+import { validateFile, isFileDrag } from './dropFiles'
 import Review, { EncodingWarning } from './Review'
 
 const labels = { v3: 'Clinical ARM v3', base: 'Qwen2.5-0.5B', both: 'Compare both' }
@@ -51,14 +48,6 @@ const date = (t) => {
         : new Date(t).toLocaleDateString()
 }
 const initial = { evidence: true, unknown: true, summary: true }
-function Logo() {
-  return (
-    <span className="logo">
-      <img src="/clinical-arm-mark.svg" alt="" width="24" height="24" />
-      Clinical ARM
-    </span>
-  )
-}
 function Badge() {
   return (
     <span className="badge">
@@ -322,7 +311,7 @@ function App() {
     [index, pick] = useState(0)
   const project = projects.find((p) => p.id === id),
     doc = project?.docs[index]
-  const [sidebar, side] = useState(innerWidth > 960),
+  const [sidebar, side] = useState(false),
     [card, showCard] = useState(true),
     [modal, dialog] = useState(''),
     [tab, tabTo] = useState('Configure')
@@ -340,8 +329,7 @@ function App() {
     [field, setField] = useState(''),
     [history, log] = useState([]),
     [name, rename] = useState('Research')
-  const [mobile, flip] = useState(false),
-    [drag, dragging] = useState(false)
+  const [mobile, flip] = useState(false)
   const picker = useRef(),
     controller = useRef()
   const active = project?.mode || mode
@@ -358,13 +346,13 @@ function App() {
     tabTo('Configure')
     flip(false)
   }
-  function openProject(p) {
+  function openProject(p, keepSidebar = false) {
     setId(p?.id ?? null)
     choose(0)
     setField('')
     dialog('')
     fail('')
-    if (innerWidth < 961) side(false)
+    if (innerWidth < 961 && !keepSidebar) side(false)
   }
   async function example() {
     const response = await fetch('/sample.pdf')
@@ -382,28 +370,32 @@ function App() {
       fail(e.message)
     }
   }
-  function add(file) {
-    if (!file) return
-    if (!/\.(txt|pdf)$/i.test(file.name) || file.size > 25 * 1024 ** 2 || !file.size) {
-      fail('Choose a nonempty PDF or TXT file up to 25 MiB.')
+  function addFiles(files) {
+    if (!files.length) return
+    if (files.some(file => validateFile(file))) {
+      fail('Choose nonempty PDF or TXT files up to 25 MiB each.')
       return
     }
     fail('')
     dialog('')
+    const docs = files.map(file => ({ file }))
     if (project) {
-      update(id, (p) => ({ ...p, docs: [...p.docs, { file }], edited: Date.now() }))
+      update(id, p => ({ ...p, docs: [...p.docs, ...docs], edited: Date.now() }))
       choose(project.docs.length)
     } else {
       const p = {
         id: crypto.randomUUID(),
-        name: file.name.replace(/\.[^.]+$/, ''),
-        docs: [{ file }],
+        name: files[0].name.replace(/\.[^.]+$/, ''),
+        docs,
         mode,
         edited: Date.now(),
       }
-      setProjects((list) => [p, ...list])
+      setProjects(list => [p, ...list])
       openProject(p)
     }
+  }
+  function add(file) {
+    if (file) addFiles([file])
   }
   function save() {
     if (!doc?.result?.done) {
@@ -417,13 +409,18 @@ function App() {
   }
   useEffect(() => {
     const narrow = matchMedia('(max-width:960px)')
-    const resize = () => side(!narrow.matches)
+    const resize = () => { if (narrow.matches) side(false) }
     narrow.addEventListener('change', resize)
     fetch('/health')
       .then((r) => r.json())
       .then(setHealth)
       .catch(() => fail('Local server unavailable.'))
     function key(e) {
+      if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && (e.code === 'KeyS' || e.key.toLowerCase() === 's')) {
+        e.preventDefault()
+        if (!e.repeat) side(value => !value)
+        return
+      }
       if (e.key === 'Escape') {
         dialog('')
         fail('')
@@ -437,9 +434,21 @@ function App() {
       )
         dialog('Add document')
     }
+    // Do not import or highlight files dropped outside the dedicated drop zone.
+    // Prevent a browser-level file navigation without interfering with text drags.
+    function preventOutsideFileNavigation(e) {
+      if (!e.defaultPrevented && isFileDrag(e.dataTransfer)) {
+        e.preventDefault()
+        if (e.type === 'dragover') e.dataTransfer.dropEffect = 'none'
+      }
+    }
     document.addEventListener('keydown', key)
+    document.addEventListener('dragover', preventOutsideFileNavigation)
+    document.addEventListener('drop', preventOutsideFileNavigation)
     return () => {
       document.removeEventListener('keydown', key)
+      document.removeEventListener('dragover', preventOutsideFileNavigation)
+      document.removeEventListener('drop', preventOutsideFileNavigation)
       narrow.removeEventListener('change', resize)
     }
   }, [])
@@ -524,11 +533,6 @@ function App() {
       (!filter || p.mode === Object.keys(labels)[filter - 1]) &&
       (!period || Date.now() - p.edited < 86400000 * [0, 1, 7, 30][period]),
   )
-  const panel = (
-    <button title="Toggle sidebar" onClick={() => side(!sidebar)}>
-      <PanelLeft />
-    </button>
-  )
   const author = (
     <>
       <span className="avatar">{name[0]}</span>
@@ -538,31 +542,9 @@ function App() {
   const periods = ['Edited anytime', 'Last 24 hours', 'Last 7 days', 'Last 30 days']
   const chooseFile = () => picker.current.click()
   const plus = () => dialog('Add document')
-  const nav = [
-    [Home, 'Home'],
-    [ChartColumn, 'Usage'],
-    [Files, 'Documents'],
-    [Cpu, 'Models'],
-    [BookOpen, 'API reference'],
-    [Settings2, 'Settings'],
-  ]
   const now = new Date().getHours()
   return (
-    <main
-      className={drag ? 'drag' : ''}
-      onDragOver={(e) => {
-        e.preventDefault()
-        dragging(true)
-      }}
-      onDragLeave={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) dragging(false)
-      }}
-      onDrop={(e) => {
-        e.preventDefault()
-        dragging(false)
-        add(e.dataTransfer.files[0])
-      }}
-    >
+    <main>
       <input
         hidden
         type="file"
@@ -573,115 +555,48 @@ function App() {
           e.target.value = ''
         }}
       />
-      {sidebar && (
-        <>
-          <div className="scrim" onClick={() => side(false)} />
-          <aside>
-            <header>
-              <button onClick={() => openProject(null)}>
-                <Logo />
-              </button>
-              <div className="spacer" />
-              <button
-                title="Search pipelines"
-                onClick={() => {
-                  openProject(null)
-                  find(true)
-                }}
-              >
-                <Search />
-              </button>
-              <button title="Add document" onClick={plus}>
-                <Plus />
-              </button>
-            </header>
-            <nav>
-              {nav.map(([Icon, label], i) => (
-                <button
-                  key={label}
-                  className={!i && !project ? 'active' : ''}
-                  onClick={() =>
-                    !i
-                      ? openProject(null)
-                      : i === 4
-                        ? window.open('/docs', '_blank', 'noopener')
-                        : dialog(label)
-                  }
-                >
-                  <Icon />
-                  {label}
-                  {i === 3 && <b className="dot" />}
-                </button>
-              ))}
-            </nav>
-            <div className="spacer" />
-            {card && (
-              <div className="promo">
-                <div className="art">
-                  <div className="paper">
-                    <FileText />
-                    <i />
-                    <i />
-                    <i />
-                  </div>
-                  <b>ARM v3</b>
-                  <div className="paper lines">
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                  </div>
-                </div>
-                <div className="row">
-                  Introducing ARM v3
-                  <button title="Dismiss" onClick={() => showCard(false)}>
-                    <X />
-                  </button>
-                </div>
-                <p>Extract study details from clinical protocols and review the evidence on each page.</p>
-                <button className="outline" onClick={() => enter(projects.find((p) => p.id === 0))}>
-                  Try a sample
-                </button>
-              </div>
-            )}
-            <button className="account" onClick={() => dialog('Settings')}>
-              <span className="avatar">{name[0]}</span>
-              <span>{name} Workspace</span>
-              <ChevronDown />
-            </button>
-          </aside>
-        </>
-      )}
+      <Sidebar
+        expanded={sidebar}
+        onToggle={() => side(value => !value)}
+        onCollapse={() => side(false)}
+        onHome={() => openProject(null)}
+        onSearch={() => { openProject(null); find(true) }}
+        onSearchFocus={() => { if (project) openProject(null, true); find(false) }}
+        onSearchChange={search}
+        onSearchSubmit={() => { if (innerWidth < 961) side(false) }}
+        searchValue={query}
+        onAdd={plus}
+        onNavigate={index => {
+          if (index === 0) openProject(null)
+          else if (index === 4) window.open('/docs', '_blank', 'noopener')
+          else dialog(['Home', 'Usage', 'Documents', 'Models', 'API reference', 'Settings'][index])
+        }}
+        onSample={() => enter(projects.find(p => p.id === 0))}
+        onDismiss={() => showCard(false)}
+        onAccount={() => dialog('Settings')}
+        hasProject={Boolean(project)}
+        activeDialog={modal}
+        showPromo={card}
+        name={name}
+      />
       <div className="main">
         {!project ? (
           <>
-            {<div className="homebar">{panel}</div>}
+            <div className="homebar" aria-hidden="true" />
             <div className="home">
               <h1>
                 Good {now < 12 ? 'morning' : now < 18 ? 'afternoon' : 'evening'}, {name.split(' ')[0]}.
               </h1>
-              <div className="upload">
-                <FileUp />
-                <span>Drop a document to parse with</span>
-                <Drop
-                  label={
-                    <>
-                      {labels[mode]}
-                      <ChevronDown />
-                    </>
-                  }
+              <DropZone
+                modelSelector={<Drop
+                  label={<>{labels[mode]}<ChevronDown /></>}
                   plain
                   items={Object.values(labels)}
-                  onSelect={(i) => select(Object.keys(labels)[i])}
-                />
-                <div className="spacer" />
-                <button className="outline" onClick={chooseFile}>
-                  Choose file
-                </button>
-                <button className="outline" onClick={() => enter(sampleRow())}>
-                  Try a sample
-                </button>
-              </div>
+                  onSelect={i => select(Object.keys(labels)[i])}
+                />}
+                onSample={() => enter(sampleRow())}
+                onOpenFiles={addFiles}
+              />
               <div className="filters">
                 <Drop
                   label={
@@ -781,7 +696,6 @@ function App() {
         ) : (
           <>
             <div className="top">
-              {panel}
               <button onClick={() => openProject(null)}>Home</button>
               <ChevronRight />
               <strong>{project.name}</strong>

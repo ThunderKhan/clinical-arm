@@ -93,19 +93,6 @@ main {
   display: flex;
   overflow: hidden;
 }
-main.drag:after {
-  content: 'Drop your protocol here';
-  position: fixed;
-  inset: 12px;
-  z-index: 20;
-  background: #eafaf7ed;
-  border: 2px dashed var(--brand);
-  color: var(--brand);
-  font-size: 26px;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
 .main,
 aside,
 .right {
