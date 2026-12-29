@@ -1,0 +1,160 @@
+\documentclass[11pt]{scrartcl}
+\usepackage{trace}
+\usepackage{tikz}
+\definecolor{ink}{HTML}{142E40}
+\definecolor{sea}{HTML}{086D64}
+\definecolor{mist}{HTML}{E6F4F1}
+\definecolor{slate}{HTML}{45657C}
+\hypersetup{pdftitle={Clinical ARM Studio | Protocol extraction and evaluation},pdfsubject={Grae Z technical report},pdfauthor={Ayan Khan}}
+\newcommand{\topline}[2]{{\sffamily\small\bfseries\color{sea}CLINICAL ARM\quad / \quad #1\hfill #2\quad / \quad 04}\par\vspace{4pt}{\color{sea}\hrule}\vspace{9pt}}
+\newcommand{\titleline}[1]{{\LARGE\bfseries #1\par}\smallskip}
+\newcommand{\capline}[2]{{\small\sffamily\color{slate}\textbf{Figure #1.} #2\par}}
+\newcommand{\panel}[2]{\begin{traceverify}\traceverifyhead{#1}#2\end{traceverify}}
+\newcommand{\footline}[1]{\vfill{\color{slate}\hrule\smallskip\footnotesize\sffamily #1\par}}
+\newcommand{\boxnode}[4]{\node[fill=#3,rounded corners=3pt,text width=36mm,minimum height=19mm,align=center] at (#1,0){\textbf{#2}\\[2pt]#4};}
+\begin{document}
+\color{ink}\fontsize{12}{16.5}\selectfont
+\topline{GRAE Z RESEARCH ENGINEERING}{01}
+\begin{center}
+\begin{tikzpicture}[baseline=-2mm]
+\draw[sea,very thick] (0,0) rectangle (1,.85) (.1,.42)--(.31,.42)--(.43,.73)--(.61,.13)--(.72,.42)--(1.12,.42);
+\node[right,font=\sffamily\bfseries\Huge] at (1.24,.44){Clinical ARM Studio};
+\end{tikzpicture}\par
+{\large\bfseries Extracting trial metadata from clinical study protocols}\par
+{\scshape Ayan Khan}\quad $\cdot$ \quad December 2026
+\end{center}
+\panel{Release decision}{Keep the v3 adapter for supervised review. On ten protocols, v3 returned 96 values across 130 fields. Only 23 agreed exactly with the references. The weighted v4 adapter returned 22 exact answers and took longer per document. Neither is suitable for unattended extraction.}
+\section{What a researcher needs to check}
+A protocol can mention the same number in a recruitment target, a power calculation and an individual treatment arm. A reviewer needs the proposed value, its location and enough context to decide which quantity the author meant. Clinical ARM pairs each proposal with page evidence and keeps the reviewer's corrections separate from the model output.
+
+The application targets 13 fields covering study identity and purpose, population, design, eligibility, endpoints, sample size and duration. It handles the trial registration ID separately. The comparison on page 3 scores only the 13 model fields.
+\section{From a document to a reviewed record}
+\begin{center}
+\begin{tikzpicture}[x=1cm,font=\sffamily\small]
+\boxnode{0}{Read}{mist}{PDF or text\\Page boundaries}
+\boxnode{4.58}{Retrieve}{slate!12}{Field query\\Ranked passages}
+\boxnode{9.16}{Propose}{mist}{Qwen + LoRA\\Field JSON}
+\boxnode{13.74}{Check}{slate!12}{Schema, quote\\and source page}
+\foreach \x in {0,4.58,9.16}{\draw[->,thick,sea] (\x+1.95,0)--(\x+2.6,0);}
+\draw[->,thick,sea] (13.74,-.96)--(13.74,-1.48)--(10.1,-1.48);
+\node[anchor=east,text=sea] at (10.1,-1.48){\textbf{Human review}\quad Accept, correct or mark unknown};
+\end{tikzpicture}
+\end{center}
+\capline{1}{Studio keeps the machine JSON available alongside the exported review. A reviewer can reopen a review against the same document using its fingerprint.}
+\section{Why use one field at a time?}
+A field-specific request limits how much text the small model must consider and lets the user inspect a title without waiting for every endpoint. The cost is repeated decoding. If retrieval drops a qualifier or the next page of a list, the generator may see a plausible fragment with no way to recover the missing context.
+
+The local web interface displays the source beside its results. The backend processes one request at a time to limit CPU memory pressure. Reviewers can follow a citation, compare it with the original page and export their decisions before leaving the session.
+Studio combines the v3 weights with later source checks. The v4 adapter is a separate experiment. Switching on a new check can change which answers reach the reviewer without changing a single model parameter.
+\footline{Scope \enspace Public or authorized research documents only. This prototype has no clinical or regulatory validation.}
+\newpage
+\topline{DATA AND ADAPTATION}{02}
+\titleline{Learning the output format with limited data}
+\section{The unit of separation is a study}
+The pipeline pairs public ClinicalTrials.gov records with protocol PDFs by study identifier. Registry text provides candidate answers. A protocol may describe a different amendment, distinguish several cohorts or omit the registered value. Source checks and review therefore precede training. Splitting by study keeps related fields from the same trial together.
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small]
+\foreach \x/\a/\b/\c/\d in {0/54/Training/354 examples/sea,5.9/10/Validation/67 examples/slate,11.8/10/Regression/130 references/ink}{
+\fill[\d!9,rounded corners=3pt] (\x,0) rectangle +(5.55,1.82);
+\node[text=\d,font=\sffamily\bfseries\LARGE] at (\x+1,0.93){\a};
+\node[anchor=west,align=left] at (\x+1.78,.92){\textbf{\b}\\\c};}
+\end{tikzpicture}
+\end{center}
+\capline{2}{Study counts and field records serve different purposes. The ten regression PDFs had already been inspected during development, so their scores cannot establish performance on new studies.}
+The v3 dataset retained 334 existing examples and added 20 examples covering the first two items of a list. This gave the model practice with list syntax while leaving complete long lists underrepresented. The training pipeline checked a 4,096-token limit.
+\section{What changes during training}
+The pretrained decoder is \href{https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct}{Qwen2.5-0.5B-Instruct}, revision \texttt{7ae55760}. A low-rank adapter learns updates to the query and value projections of attention. For an input vector $x$, each adapted projection computes
+\[
+             h = W_0x + (\alpha/r)B A x,\qquad r=8,\quad \alpha=16.
+\]
+The pretrained matrix $W_0$ stays fixed. Training only the two smaller matrices per projection keeps the adapter portable and makes it possible to compare the same base model with and without the update. The base weights still have to fit in memory at inference.
+\section{The v3 training record}
+\begin{minipage}[c]{.48\linewidth}
+\begin{tikzpicture}[x=2.4cm,y=18cm,font=\sffamily\footnotesize]
+\foreach \y in {0,.1,.2}{\draw[slate!24] (0,\y)--(2.35,\y);\node[left] at (0,\y){\y};}
+\foreach \x/\e in {.2/1,1.2/2,2.2/3}{\node[below] at (\x,0){Epoch \e};}
+\draw[sea,very thick] (.2,.20187)--(1.2,.08188)--(2.2,.04139);
+\draw[slate,very thick,dashed] (.2,.15378)--(1.2,.10949)--(2.2,.10689);
+\foreach \x/\y in {.2/.20187,1.2/.08188,2.2/.04139}{\fill[sea] (\x,\y) circle (2pt);}
+\node[right,sea] at (2.2,.04139){Train};
+\node[right,slate] at (2.2,.10689){Valid.};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.49\linewidth}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr@{}}\toprule
+Training device & CUDA GPU\\
+Learning rate & $10^{-4}$\\
+Gradient accumulation & 4 steps\\
+Adapter dropout & 5\%\\
+Seed & 42\\
+Selected epoch & 3 of 3\\\bottomrule
+\end{tabular*}
+\end{minipage}\par\smallskip
+\capline{3}{Training and validation loss from the saved adapter log. Validation loss fell from 0.1538 to 0.1095 and then 0.1069. The last epoch reduced training loss much more than validation loss.}
+\section{The controlled change in v4}
+A field with many examples can dominate the loss. The alternative adapter weighted each field inversely to the square root of its frequency. This gives less frequent fields more influence while avoiding the larger shifts of full inverse-frequency weighting. The paired comparison tests whether the change yields more correct values.
+\footline{Sources \enspace ClinicalTrials.gov \quad / \quad v3 training.json and adapter\_config.json \quad / \quad Hu et al., \href{https://arxiv.org/abs/2106.09685}{LoRA} (2021).}
+\newpage
+\topline{PAIRED EVALUATION}{03}
+\titleline{What changed after fine-tuning?}
+The benchmark ran the base model and both adapters on the same ten PDFs and 130 reference fields. Of these, 123 had a known answer and seven were missing. A wrong value on a known field counts as both a false positive and a missed reference. Exact F1 combines precision and recall as $2TP/(2TP+FP+FN)$.
+\begin{center}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}\toprule
+\textbf{Model} & Valid JSON & Filled & Exact & Precision & Recall & F1 & Median/PDF\\\midrule
+Base & 6 & 0 & 0 & --- & 0.00\% & 0.00\% & 676.4 s\\
+\rowcolor{mist}\textbf{v3} & 127 & 96 & 23 & 23.96\% & 18.70\% & \textbf{21.00\%} & 636.0 s\\
+v4 weighted & 126 & 95 & 22 & 23.16\% & 17.89\% & 20.18\% & 667.0 s\\\bottomrule
+\end{tabular*}
+\end{center}
+\capline{4}{Each model attempted 130 fields. Base precision is undefined because it returned no accepted values. Valid JSON can still fail the expected schema or lack supporting evidence.}
+\section{Where the 23 exact answers came from}
+\begin{center}
+\begin{tikzpicture}[x=.92cm,y=.54cm,font=\sffamily\small]
+\foreach \y/\field/\total/\hits in {6/Study title/10/5,5/Therapeutic area/9/5,4/Phase/8/4,3/Indication/10/4,2/Target population/10/3,1/Objective/10/1,0/Estimated sample size/8/1}{
+\node[left] at (-.15,\y){\field};
+\foreach \i in {1,...,\total}{\fill[slate!15] (\i-1,\y-.28) rectangle +(.94,.56);}
+\foreach \i in {1,...,\hits}{\fill[sea] (\i-1,\y-.28) rectangle +(.94,.56);}
+\node[right] at (10.2,\y){\hits\ of \total};}
+\end{tikzpicture}
+\end{center}
+\capline{5}{Each block represents one known reference. Teal marks an exact v3 answer. Six more fields scored zero across 58 known references, including every complete eligibility and endpoint list.}
+\section{Three different ways to fail}
+\textbf{Formatting.} The base produced 124 invalid JSON responses. The adapter reduced that count to three. One more v3 response failed schema validation. Most of the remaining errors arose after the output became readable.
+
+\textbf{Evidence.} All 100 v3 quotes occurred on their cited pages. Only 21 matched the reference quotes exactly. The word \emph{matched} in a run log describes a source check. A sentence can be copied perfectly while answering the wrong question.
+
+\textbf{Completeness.} Neither adapter reproduced a complete inclusion, exclusion, primary endpoint or secondary endpoint field. Across 109 reviewed excerpts, v3 matched zero and v4 matched one exactly. Boundary differences can penalize useful fragments. The experiment did not measure semantic equivalence.
+\panel{What the comparison establishes}{Both adapters produced 73 false positives. V4 lost one exact therapeutic-area answer. No model earned a correct abstention on the seven missing references. The small difference supports retaining v3 for now, with no claim of statistical superiority.}
+\footline{Run record \enspace Step 30 paired comparison, CPU BF16, two threads. The runtime issued a sliding-window attention warning.}
+\newpage
+\topline{ERROR ANALYSIS AND NEXT STEPS}{04}
+\titleline{Checking a citation in context}
+\section{A worked example from the synthetic protocol}
+The walking study describes 120 participants split equally between two groups. Searching for a number followed by the word \emph{participants} can recover either 120 or 60. The evidence must establish which count belongs to the requested field.
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small]
+\fill[slate!8,rounded corners=3pt] (0,0) rectangle (17.3,1.6);
+\node[anchor=west,text=slate,font=\sffamily\bfseries\footnotesize] at (.35,1.17){PAGE 2\quad / \quad 10\quad SAMPLE SIZE};
+\node[anchor=west] at (.35,.55){The study will enroll \textbf{120 participants in total}, with \textbf{60 participants per group}.};
+\draw[->,sea,thick] (5.65,.24)--(5.65,-.42);
+\draw[->,slate,thick] (11.65,.24)--(11.65,-.42);
+\node[text=sea] at (5.65,-.75){\textbf{120}\quad Planned enrollment};
+\node[text=slate] at (11.65,-.75){\textbf{60}\quad One group};
+\end{tikzpicture}
+\end{center}
+\capline{6}{Reconstruction of the Studio sample. This illustrates scope checking and contributes no points to the benchmark. The same issue arises when a follow-up period is mistaken for total study duration.}
+\section{Can better retrieval recover more criteria?}
+A separate experiment linked 398 studies from CHIA and Leaf to 403 public protocol files. The audit screened 14,234 pages, sent 1,631 through OCR and flagged 61 for further inspection. This offline preparation does not provide OCR in the live application.
+
+On 189 reserved studies, the section search covered 974 of 1,235 candidate criteria (78.9\%). Of those, 782 were on the same page. Coverage averaged 69.35\% when each study counted equally. Fifty studies had no coverage and 122 of 400 sections were truncated. These are unreviewed retrieval candidates. They cannot be counted as correct model outputs.
+\section{What should change before another training run?}
+\textbf{Recover complete lists.} Preserve headings, nested bullets and continuations across page breaks. Review the 50 uncovered studies separately. Label complete items with their parent condition, negation, unit and source span. Score item recall and whole-list completeness side by side.
+
+\textbf{With only 50 examples,} prioritize diverse protocols and difficult negative cases. Compare constrained JSON generation and retrieval rules before fitting a small adapter. Group cross-validation folds by trial and reserve an untouched evaluation set before changing any thresholds.
+
+\textbf{Measure the complete application separately.} An earlier Studio replay reached 26.1\% exact F1 after source checks with unchanged v3 weights. It reused development feedback. A fresh test should compare the same frozen application with and without the adapter, including review time and corrections per document.
+\panel{Operational limit}{Use Studio on a trusted local machine. Review every field against the original protocol, especially a missing or partial list. Export corrections before closing the browser. Review history is editable and provides no signed audit trail.}
+\footline{Reproduction \enspace See README.md for Studio, docs/V4.md for comparison commands and docs/RESULTS.md for per-field results.}
+\end{document}

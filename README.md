@@ -1,5 +1,5 @@
 # Clinical ARM Studio
-Studio runs the trained v3 adapter with v4 source checks. The archived report covers an earlier build. See [evaluation results](docs/RESULTS.md) for the separate model, replay and retrieval measurements.
+Studio runs the trained v3 adapter with v4 source checks. Read the [four-page technical report](docs/Clinical-ARM-Technical-Report.pdf), [LaTeX source](latex/main.tex) and [demonstration guide](docs/DEMO.md). See [evaluation results](docs/RESULTS.md) for the separate model, replay and retrieval measurements.
 
 
 A local research prototype for checking proposed trial metadata against the protocol.
@@ -11,9 +11,9 @@ planned and actual counts. Do not use this prototype for clinical decisions.
 ## Run locally
 
 Use Docker Desktop with Linux containers on an x86-64 CPU and a current browser.
-The evaluator bundle contains the original Colab export in
+The separately supplied `Clinical-ARM-Evaluator.zip` contains the original Colab export in
 `models/clinical-arm-v3.zip`. For a Git checkout, copy that ZIP from the evaluator
-bundle into models first. Keep it zipped. Without the adapter you get preview
+bundle into the checkout’s `models/` directory first. Create the directory if needed. Keep it zipped. Without the adapter you get preview
 and manual review only. The app checks its SHA-256 against
 `7c57de8b3e4b22036bf09264d0d5d78982cebb441b9983d4d12e8b29d2bb402b`.
 
