@@ -60,6 +60,7 @@ def check_sidebar(page):
     nav = sidebar.get_by_role('navigation', name='General')
     toggle = sidebar.get_by_role('button', name='Expand sidebar', exact=True)
     expect(toggle).to_have_attribute('aria-expanded', 'false')
+    expect(sidebar.get_by_role('button', name='Collapse sidebar', exact=True)).to_have_count(0)
     assert sidebar.bounding_box()['width'] < 100
     capture(page, 'sidebar-compact.png')
     toggle.hover()
@@ -69,7 +70,28 @@ def check_sidebar(page):
     toggle.focus()
     expect(sidebar.locator('.side-toggle-icon')).to_have_css('opacity', '1')
     toggle.press('Enter')
-    expect(sidebar.get_by_role('button', name='Collapse sidebar')).to_have_attribute('aria-expanded', 'true')
+    collapse = sidebar.get_by_role('button', name='Collapse sidebar', exact=True)
+    expect(collapse).to_have_attribute('aria-expanded', 'true')
+    expect(collapse).to_be_focused()
+    expect(sidebar.get_by_role('button', name='Expand sidebar', exact=True)).to_have_count(0)
+    # In the open header, the brand must stay visible. The collapse affordance
+    # is a separate, permanently shown button to the right of the wordmark.
+    brand = sidebar.locator('.side-brand')
+    logo = brand.locator('.side-meridian')
+    wordmark = brand.locator('.side-wordmark')
+    expect(logo).to_be_visible()
+    expect(wordmark).to_contain_text('Clinical ARM')
+    expect(wordmark).to_be_visible()
+    expect(collapse.locator('svg')).to_be_visible()
+    expect(collapse.locator('svg')).to_have_css('opacity', '1')
+    logo_box, mark_box, collapse_box = (item.bounding_box() for item in (logo, wordmark, collapse))
+    assert logo_box['x'] + logo_box['width'] <= mark_box['x'] + 1, 'Logo is not to the left of the wordmark'
+    assert mark_box['x'] + mark_box['width'] <= collapse_box['x'] + 1, 'Collapse button is not independently right-aligned'
+    assert collapse_box['y'] < mark_box['y'] + mark_box['height'], 'Collapse button is not in the brand header'
+    logo.hover()
+    expect(logo).to_have_css('opacity', '1')
+    expect(collapse.locator('svg')).to_have_css('opacity', '1')
+    assert collapse.evaluate('(button) => !button.contains(button.closest(".side-brand").querySelector(".side-meridian"))')
     expect(nav.get_by_text('General', exact=True)).to_be_visible()
     capture(page, 'sidebar-expanded.png')
     for label in ('Home', 'Usage', 'Documents', 'Models', 'API reference', 'Settings'):
@@ -88,10 +110,112 @@ def check_sidebar(page):
     search.fill('Healthcare')
     expect(page.get_by_role('button', name='Healthcare Parse', exact=True)).to_be_visible()
     search.fill('')
-    for name, expected in [('Expand sidebar', 'false'), ('Collapse sidebar', 'true'), ('Expand sidebar', 'false')]:
+    collapse.click()
+    expect(toggle).to_have_attribute('aria-expanded', 'false')
+    expect(toggle).to_be_focused()
+    expect(collapse).to_have_count(0)
+    for name, expected in [('Collapse sidebar', 'true'), ('Expand sidebar', 'false'), ('Collapse sidebar', 'true'), ('Expand sidebar', 'false')]:
         page.keyboard.press('Control+Shift+S')
         expect(sidebar.get_by_role('button', name=name, exact=True)).to_have_attribute('aria-expanded', expected)
-    print('PASS sidebar: default rail, hover/focus, keyboard, destinations and real search')
+    print('PASS sidebar: default rail, hover/focus, separate header collapse, keyboard, destinations and real search')
+
+
+def check_apple_geometry_and_motion(page):
+    '''Read real browser-computed styles; inspect fallback rules without faking support.'''
+    support = page.evaluate("""() => CSS.supports('corner-shape', 'squircle') &&
+        CSS.supports('border-radius', 'calc(1px * 1.840896415)')""")
+    sidebar = page.get_by_role('complementary', name='Clinical ARM sidebar')
+    home = sidebar.get_by_role('button', name='Home', exact=True)
+    card = page.get_by_role('region', name='Protocol files')
+    target = card.get_by_role('button', name='Browse protocol files')
+    sample = card.get_by_role('button', name='Try a sample', exact=True)
+    open_pipeline = card.get_by_role('button', name='Open pipeline', exact=True)
+    specs = [(home, 11), (card, 14), (target, 9), (sample, 7)]
+    factor = 1.840896415 if support else 1
+    for element, base_radius in specs:
+        observed = element.evaluate("el => getComputedStyle(el).borderTopLeftRadius")
+        assert re.fullmatch(r'[0-9.]+px', observed), f'Unexpected corner radius: {observed}'
+        assert abs(float(observed.removesuffix('px')) - base_radius * factor) < .02, (
+            f'Expected {base_radius * factor}px for {element}; got {observed}'
+        )
+        shape = element.evaluate("el => getComputedStyle(el).getPropertyValue('corner-top-left-shape')")
+        if support:
+            assert shape in ('squircle', 'superellipse(2)'), f'Unsupported computed squircle shape {shape!r}'
+        else:
+            assert shape in ('', 'round', 'superellipse(1)'), f'Fallback corner is not round: {shape!r}'
+
+    if support:
+        # When Chrome can render the squircle, the separate plain-radius CSS is
+        # still checked in its real stylesheet CSSOM. Don't patch CSS.supports,
+        # mutate app styles, or claim this ran in a different browser.
+        fallback = page.evaluate("""() => {
+          const styles = [...document.styleSheets].flatMap(sheet => [...sheet.cssRules]);
+          const rules = styles.filter(rule => rule instanceof CSSStyleRule);
+          const find = (selector, property) => rules.find(rule => rule.selectorText === selector)?.style.getPropertyValue(property).trim();
+          return {
+            rowRadius: find('.studio-sidebar .side-row, .studio-sidebar .side-account', 'border-radius'),
+            cardRadius: find('.protocol-dropper', 'border-radius'),
+            cardBase: find('.protocol-dropper', '--dz-outer-radius'),
+            targetRadius: find('.protocol-dropper .dz-target', 'border-radius'),
+            targetBase: find('.protocol-dropper', '--dz-target-radius'),
+            sampleRadius: find('.protocol-dropper .dz-clear, .protocol-dropper .dz-sample', 'border-radius'),
+            sampleBase: find('.protocol-dropper', '--dz-control-radius'),
+          };
+        }""")
+        assert fallback == {
+            'rowRadius': '11px', 'cardRadius': 'var(--dz-outer-radius)', 'cardBase': '14px',
+            'targetRadius': 'var(--dz-target-radius)', 'targetBase': '9px',
+            'sampleRadius': 'var(--dz-control-radius)', 'sampleBase': '7px',
+        }, f'Plain round-corner fallback missing or changed: {fallback}'
+
+    # The default test context is reduced-motion. Test ordinary fine-pointer
+    # motion on that same real browser, then restore reduced-motion for other tests.
+    assert page.evaluate("matchMedia('(hover: hover) and (pointer: fine)').matches")
+    page.emulate_media(reduced_motion='no-preference')
+    assert page.evaluate("matchMedia('(prefers-reduced-motion: no-preference)').matches")
+    try:
+        for element in (home, sample):
+            element.hover()
+            expect(element).to_have_css('transform', 'matrix(1.01, 0, 0, 1.01, 0, 0)')
+            expect(element).to_have_css('transition-duration', '0.3s')
+            expect(element).to_have_css('transition-timing-function', 'cubic-bezier(0, 0, 0.5, 1)')
+        target.hover()
+        expect(target).to_have_css('transform', 'none')
+        expect(card).to_have_css('transform', 'none')
+        rejected = transfer(page, [{'name': 'style-probe.png', 'bytes': 10}])
+        try:
+            drag(target, rejected, 'drop')
+        finally:
+            rejected.dispose()
+        expect(open_pipeline).to_be_disabled()
+        open_pipeline.hover()
+        expect(open_pipeline).to_have_css('transform', 'none')
+        staged = transfer(page, [{'name': 'style-probe.txt', 'content': 'Synthetic UI style test.'}])
+        try:
+            drag(target, staged, 'dragenter', 'dragover')
+            expect(target).to_have_class(re.compile(r'\bis-over\b'))
+            expect(target).to_have_css('transform', 'none')
+            expect(card).to_have_css('transform', 'none')
+            drag(target, staged, 'drop')
+        finally:
+            staged.dispose()
+        expect(open_pipeline).to_be_enabled()
+        open_pipeline.hover()
+        expect(open_pipeline).to_have_css('transform', 'matrix(1.01, 0, 0, 1.01, 0, 0)')
+        expect(open_pipeline).to_have_css('transition-duration', '0.3s')
+        expect(open_pipeline).to_have_css('transition-timing-function', 'cubic-bezier(0, 0, 0.5, 1)')
+    finally:
+        page.emulate_media(reduced_motion='reduce')
+    assert page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")
+    for element in (home, sample, open_pipeline, target):
+        element.hover()
+        expect(element).to_have_css('transform', 'none')
+        expect(card).to_have_css('transform', 'none')
+    card.get_by_role('button', name='Clear', exact=True).click()
+    expect(card.get_by_role('status')).to_have_text('No files yet')
+    page.mouse.move(800, 15)
+    rendered = 'browser squircle radius + inspected round fallback' if support else 'browser round fallback radius'
+    print(f'PASS CSS: {rendered}, exact 1.01 desktop hover + timing, reduced-motion and static drop boundary')
 
 
 def transfer(page, specs):
@@ -246,6 +370,7 @@ def main():
             assert page.request.get(url + '/health').json()['ready'] is False
             page.goto(url)
             check_sidebar(page)
+            check_apple_geometry_and_motion(page)
             check_dropper(page)
             check_mobile(page)
             assert not errors, f'Uncaught UI errors: {errors}'

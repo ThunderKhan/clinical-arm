@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useLayoutEffect, useRef } from 'react'
 import SolarIcon from './SolarIcon'
 import './sidebar.css'
 
@@ -16,7 +16,22 @@ export default function Sidebar({
   onSearchSubmit, searchValue, onAdd, onNavigate, onSample, onDismiss, onAccount,
   hasProject, activeDialog, showPromo, name,
 }) {
-  const toggleLabel = expanded ? 'Collapse sidebar' : 'Expand sidebar'
+  const toggleRef = useRef(null)
+  const restoreToggleFocus = useRef(false)
+  useLayoutEffect(() => {
+    if (restoreToggleFocus.current) {
+      restoreToggleFocus.current = false
+      toggleRef.current?.focus({ preventScroll: true })
+    }
+  }, [expanded])
+  const changeSidebar = () => {
+    restoreToggleFocus.current = true
+    onToggle()
+  }
+  const closeSidebar = () => {
+    restoreToggleFocus.current = true
+    onCollapse()
+  }
   const row = (icon, label, action, options = {}) => (
     <button type="button" className={'side-row' + (options.active ? ' is-active' : '')}
       title={label} aria-label={label} onClick={action}
@@ -29,25 +44,42 @@ export default function Sidebar({
   )
   return (
     <div className={'sidebar-slot' + (expanded ? ' is-expanded' : '')}>
-      {expanded && <div className="scrim side-scrim" aria-hidden="true" onClick={onCollapse} />}
+      {expanded && <div className="scrim side-scrim" aria-hidden="true" onClick={closeSidebar} />}
       <aside id="clinical-arm-sidebar" className={'studio-sidebar' + (expanded ? ' is-expanded' : '')} aria-label="Clinical ARM sidebar"
         onKeyDown={e => {
+          // The app-level listener toggles the sidebar. Retain focus if the
+          // shortcut originated here; don't steal focus from the workbench.
+          if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && !e.repeat &&
+              (e.code === 'KeyS' || e.key.toLowerCase() === 's')) {
+            restoreToggleFocus.current = true
+          }
           if (e.key === 'Escape' && expanded && !activeDialog && window.matchMedia('(max-width: 960px)').matches) {
-            onCollapse()
-            e.currentTarget.querySelector('.side-brand-toggle')?.focus()
+            closeSidebar()
           }
         }}>
         <div className="side-brand">
-          <button type="button" className="side-brand-toggle"
-            title={toggleLabel + ' (Ctrl+Shift+S)'} aria-label={toggleLabel}
-            aria-expanded={expanded} aria-controls="clinical-arm-sidebar"
-            aria-keyshortcuts="Control+Shift+S" onClick={onToggle}>
+          {expanded ? <>
+            <button type="button" className="side-brand-home" onClick={onHome} title="Home">
+              <span className="side-brand-mark">
+                <img className="side-meridian" src="/favicon.svg" alt="" width="28" height="28" />
+              </span>
+              <span className="side-wordmark">
+                <strong>Clinical ARM</strong>
+                <span className="side-brand-caption">Research Studio</span>
+              </span>
+            </button>
+            <button ref={toggleRef} type="button" className="side-collapse-toggle"
+              title="Collapse sidebar (Ctrl+Shift+S)" aria-label="Collapse sidebar"
+              aria-expanded="true" aria-controls="clinical-arm-sidebar"
+              aria-keyshortcuts="Control+Shift+S" onClick={changeSidebar}>
+              <SolarIcon name="collapse" />
+            </button>
+          </> : <button ref={toggleRef} type="button" className="side-brand-mark side-brand-toggle"
+            title="Expand sidebar (Ctrl+Shift+S)" aria-label="Expand sidebar"
+            aria-expanded="false" aria-controls="clinical-arm-sidebar"
+            aria-keyshortcuts="Control+Shift+S" onClick={changeSidebar}>
             <img className="side-meridian" src="/favicon.svg" alt="" width="28" height="28" />
-            <SolarIcon className="side-toggle-icon" name={expanded ? 'collapse' : 'expand'} />
-          </button>
-          {expanded && <button type="button" className="side-wordmark" onClick={onHome} title="Home">
-            <strong>Clinical ARM</strong>
-            <span className="side-brand-caption">Research Studio</span>
+            <SolarIcon className="side-toggle-icon" name="expand" />
           </button>}
         </div>
         <hr className="side-divider" />

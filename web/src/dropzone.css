@@ -3,15 +3,19 @@
   --dz-blue: #306aab;
   --dz-muted: #60656b;
   --dz-line: #e5e7ea;
+  --dz-outer-radius: 14px;
+  --dz-target-radius: 9px;
+  --dz-control-radius: 7px;
   width: 100%;
   min-width: 0;
   max-width: 650px;
   margin-inline: auto;
   border: 1px solid var(--dz-line);
-  border-radius: 14px;
+  border-radius: var(--dz-outer-radius);
   background: #fff;
   color: var(--dz-ink);
-  box-shadow: 0 1px 2px #1f293705;
+  /* Passive clinical panel: use its light border, not hover elevation. */
+  box-shadow: none;
 }
 .protocol-dropper .dz-target {
   appearance: none;
@@ -31,7 +35,7 @@
   color: var(--dz-ink);
   background: #fff;
   border: 1px dashed #dfe3e8;
-  border-radius: 9px;
+  border-radius: var(--dz-target-radius);
   transition: border-color 150ms ease, background 150ms ease;
 }
 .protocol-dropper .dz-target > * { pointer-events: none; }
@@ -65,7 +69,7 @@
 .dz-file progress::-webkit-progress-bar { background: #e9edf4; }
 .dz-file progress::-webkit-progress-value { background: #577fbb; }
 .dz-file progress::-moz-progress-bar { background: #577fbb; }
-.protocol-dropper .dz-mini { flex: none; padding: 0; width: 32px; height: 32px; color: var(--dz-muted); border-radius: 7px; }
+.protocol-dropper .dz-mini { flex: none; padding: 0; width: 32px; height: 32px; color: var(--dz-muted); border-radius: var(--dz-control-radius); }
 .protocol-dropper .dz-mini svg { width: 14px; height: 14px; stroke-width: 1.5; color: inherit; }
 .dz-status-row, .dz-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 20px; }
 .dz-status-row { min-height: 54px; border-top: 1px solid #eff0f2; }
@@ -75,18 +79,55 @@
 .dz-summary.has-ready::before, .dz-summary.has-errors::before { content: ''; width: 6px; height: 6px; flex: none; border-radius: 50%; background: #26725d; }
 .dz-summary.has-errors::before { background: #ac6f21; }
 .protocol-dropper .dz-clear, .protocol-dropper .dz-sample {
-  color: #2f3236; border: 1px solid #e3e6e9; background: #fff; border-radius: 7px;
+  color: #2f3236; border: 1px solid #e3e6e9; background: #fff; border-radius: var(--dz-control-radius);
   height: 32px; padding: 0 12px; font-size: 14px; font-weight: 550;
 }
 .protocol-dropper .dz-clear:hover, .protocol-dropper .dz-sample:hover { background: #edf3fb; }
-.dz-controls { flex-wrap: wrap; border-top: 1px solid var(--dz-line); border-radius: 0 0 14px 14px; background: #fafbfc; padding: 8px 16px; }
+.dz-controls { flex-wrap: wrap; border-top: 1px solid var(--dz-line); border-radius: 0 0 calc(var(--dz-outer-radius) - 1px) calc(var(--dz-outer-radius) - 1px); background: #fafbfc; padding: 8px 16px; }
 .dz-model, .dz-buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; min-width: 0; }
 .dz-model > span { color: var(--dz-muted); font-size: 12px; }
 .dz-model .drop > button { color: var(--dz-ink); font-size: 13px; font-weight: 600; padding: 0 5px; height: 32px; }
 .dz-model .drop svg { width: 14px; height: 14px; }
-.protocol-dropper .dz-open { height: 32px; padding: 0 11px; color: #fff; background: #26467c; border: 1px solid #234274; border-radius: 7px; font-size: 12px; font-weight: 600; gap: 6px; }
+.protocol-dropper .dz-open { height: 32px; padding: 0 11px; color: #fff; background: #26467c; border: 1px solid #234274; border-radius: var(--dz-control-radius); font-size: 12px; font-weight: 600; gap: 6px; }
 .protocol-dropper .dz-open:hover:not(:disabled) { background: #1d3863; }
 .protocol-dropper .dz-open > svg { width: 14px; height: 14px; color: inherit; }
+/* Preserve the original 45-degree corner cut on browsers supporting
+   squircles. The compensated 7px control radius is ~12.89px, safely
+   within its 32px height, and the inset card retains its bounds. */
+@supports (corner-shape: squircle) and
+          (border-radius: calc(1px * 1.840896415)) {
+  .protocol-dropper {
+    corner-shape: squircle;
+    border-radius: calc(var(--dz-outer-radius) * 1.840896415);
+  }
+  .protocol-dropper .dz-target {
+    corner-shape: squircle;
+    border-radius: calc(var(--dz-target-radius) * 1.840896415);
+  }
+  .protocol-dropper .dz-controls {
+    corner-shape: squircle;
+    border-radius: 0 0 calc((var(--dz-outer-radius) - 1px) * 1.840896415) calc((var(--dz-outer-radius) - 1px) * 1.840896415);
+  }
+  .protocol-dropper .dz-mini,
+  .protocol-dropper .dz-clear,
+  .protocol-dropper .dz-sample,
+  .protocol-dropper .dz-open {
+    corner-shape: squircle;
+    border-radius: calc(var(--dz-control-radius) * 1.840896415);
+  }
+}
+/* Only the explicit navigation actions get the 1% desktop microinteraction;
+   the drop boundary and its drag-over artwork remain unchanged. */
+@media (hover: hover) and (pointer: fine) {
+  .protocol-dropper .dz-sample, .protocol-dropper .dz-open {
+    transform-origin: center;
+    transition: transform 300ms cubic-bezier(0, 0, .5, 1);
+  }
+  .protocol-dropper .dz-sample:not(:disabled):not([aria-disabled="true"]):hover,
+  .protocol-dropper .dz-open:not(:disabled):not([aria-disabled="true"]):hover {
+    transform: scale(1.01);
+  }
+}
 @media (max-width: 580px) {
   .protocol-dropper .dz-target { min-height: 153px; width: calc(100% - 16px); margin: 8px; padding: 14px 10px; }
   .dz-files { padding: 0 5px; }
@@ -97,7 +138,12 @@
   .dz-guide { max-width: 28ch; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .protocol-dropper .dz-target, .dz-sheet { transition: none; }
+  .protocol-dropper .dz-target, .dz-sheet,
+  .protocol-dropper .dz-sample, .protocol-dropper .dz-open { transition: none; }
+  .protocol-dropper .dz-sample:not(:disabled):not([aria-disabled="true"]):hover,
+  .protocol-dropper .dz-open:not(:disabled):not([aria-disabled="true"]):hover {
+    transform: none;
+  }
   .dz-target.is-over .dz-sheet-left { transform: rotate(-13deg); transform-origin: 29px 37px; }
   .dz-target.is-over .dz-sheet-right { transform: rotate(13deg); transform-origin: 59px 37px; }
   .dz-target.is-over .dz-sheet-center { transform: none; }
