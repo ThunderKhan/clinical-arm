@@ -1,18 +1,47 @@
-@font-face {
-  font-family: Inter;
-  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2');
-  font-weight: 100 900;
-}
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
+@import '@fontsource-variable/atkinson-hyperlegible-mono';
 * {
   box-sizing: border-box;
 }
 :root {
-  font:
-    16px Inter,
-    Arial,
-    sans-serif;
+  --font-sans: 'Atkinson Hyperlegible Next Variable', Arial, sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace;
+  --studio-header-height: 64px;
+  /* Supported AffectUI theming variables; vendored component source is unchanged. */
+  --aui-font: var(--font-sans);
+  --aui-font-mono: var(--font-mono);
+  --aui-ink: #1b2634;
+  --aui-muted: #586775;
+  --aui-placeholder: #758191;
+  --aui-subtle: #f1f4f8;
+  --aui-surface: #ffffff;
+  --aui-border: #dfe3e8;
+  --aui-blue: #26467c;
+  --aui-focus: #6488ca;
+  --aui-radius: 8px;
+  --aui-radius-sm: 6px;
+  --aui-radius-lg: 12px;
+  --aui-ease: cubic-bezier(0, 0, .5, 1);
+  --aui-shadow-card: 0 0 0 1px #e1e5e9;
+
+  /* Product typography: title > section > record > control > metadata. */
+  --type-page: 34px;
+  --type-heading: 22px;
+  --type-section: 17px;
+  --type-body: 16px;
+  --type-control: 15px;
+  --type-support: 14px;
+  --type-caption: 12px;
+  --type-eyebrow: 11px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-emphasis: 550;
+  --weight-semibold: 600;
+  --weight-strong: 650;
+  font: var(--weight-regular) var(--type-body)/1.4 var(--font-sans);
   color: #111314;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.01em;
   --line: #e5e6e6;
   --soft: #f6f7f7;
   --muted: #686c6b;
@@ -93,19 +122,6 @@ main {
   display: flex;
   overflow: hidden;
 }
-main.drag:after {
-  content: 'Drop your protocol here';
-  position: fixed;
-  inset: 12px;
-  z-index: 20;
-  background: #eafaf7ed;
-  border: 2px dashed var(--brand);
-  color: var(--brand);
-  font-size: 26px;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
 .main,
 aside,
 .right {
@@ -131,13 +147,14 @@ header {
 }
 .logo {
   font-weight: 630;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.025em;
   gap: 8px;
 }
-.logo svg {
-  width: 22px;
-  height: 22px;
-  color: var(--brand);
+.logo img {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: block;
 }
 header button {
   padding: 0 9px;
@@ -176,12 +193,10 @@ nav button svg {
   text-align: left;
 }
 .avatar {
-  display: grid;
-  place-items: center;
-  font-size: 14px;
-  color: white;
-  background: var(--brand);
-  border-radius: 6px;
+  display: block;
+  object-fit: cover;
+  background: #dce7fb;
+  border-radius: 50%;
   width: 25px;
   height: 25px;
   flex: none;
@@ -255,7 +270,7 @@ p {
   color: white;
   border-radius: 3px;
   padding: 6px 8px;
-  font: 9px monospace;
+  font: 9px var(--font-mono);
   box-shadow: 0 2px 5px #0002;
 }
 .paper {
@@ -306,9 +321,10 @@ p {
   margin: 33px auto 0;
 }
 h1 {
-  font-size: 34px;
-  letter-spacing: -0.047em;
-  font-weight: 425;
+  font-size: var(--type-page);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  font-weight: var(--weight-semibold);
   margin: 0 0 36px;
 }
 .upload {
@@ -341,7 +357,8 @@ h1 {
   background: white;
   color: #101211;
   box-shadow: 0 1px 2px #00000005;
-  font-size: 15px;
+  font-size: var(--type-control);
+  font-weight: var(--weight-medium);
   padding: 0 12px;
 }
 .outline:hover {
@@ -363,7 +380,7 @@ h1 {
   color: white;
 }
 kbd {
-  font: 12px Inter;
+  font: var(--weight-medium) var(--type-caption)/1.2 var(--font-mono);
   background: white;
   color: black;
   padding: 2px 5px;
@@ -405,7 +422,8 @@ kbd {
   color: #525655;
 }
 .tr.head {
-  font-size: 15px;
+  font-size: var(--type-support);
+  font-weight: var(--weight-medium);
   color: var(--muted);
   min-height: 47px;
   border-bottom: 1px solid #f0f1f1;
@@ -416,6 +434,8 @@ kbd {
 .record > button {
   padding: 0;
   color: #111;
+  font-size: var(--type-body);
+  font-weight: var(--weight-emphasis);
   margin-right: 12px;
 }
 .badge {
@@ -424,7 +444,8 @@ kbd {
   border-radius: 5px;
   gap: 5px;
   padding: 6px 9px;
-  font-size: 15px;
+  font-size: var(--type-support);
+  font-weight: var(--weight-medium);
   width: max-content;
 }
 .badge svg {
@@ -437,7 +458,7 @@ kbd {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #def0eb;
+  background: #dce7fb;
   color: #135a50;
 }
 .grid {
@@ -507,7 +528,7 @@ kbd {
   color: #535756;
 }
 .top strong {
-  font-weight: 535;
+  font-weight: var(--weight-semibold);
   color: #101211;
   max-width: 26%;
 }
@@ -668,8 +689,8 @@ summary {
   align-items: center;
   height: 65px;
   cursor: pointer;
-  font-size: 17px;
-  font-weight: 520;
+  font-size: var(--type-section);
+  font-weight: var(--weight-semibold);
 }
 summary::-webkit-details-marker {
   display: none;
@@ -690,14 +711,16 @@ details[open] > summary svg {
   display: flex;
   gap: 12px;
   cursor: pointer;
-  font-weight: 500;
+  font-weight: var(--weight-emphasis);
   min-height: 60px;
   padding: 6px 0;
 }
 .model p,
 .feature p,
 .section p {
-  font-weight: 400;
+  font-weight: var(--weight-regular);
+  font-size: var(--type-support);
+  line-height: 1.5;
   margin: 3px 0 5px;
   color: #686b6b;
 }
@@ -721,7 +744,8 @@ small {
   background: var(--pale);
   border-radius: 4px;
   padding: 2px 5px;
-  font-size: 12px;
+  font-size: var(--type-caption);
+  font-weight: var(--weight-medium);
   vertical-align: 2px;
 }
 .feature {
@@ -788,7 +812,7 @@ progress {
 }
 pre {
   background: var(--soft);
-  font: 14px/1.6 monospace;
+  font: var(--weight-regular) var(--type-support)/1.6 var(--font-mono);
   border-radius: 8px;
   padding: 16px;
 }
@@ -811,8 +835,9 @@ pre {
   overflow: auto;
 }
 h2 {
-  font-weight: 540;
-  font-size: 21px;
+  font-weight: var(--weight-semibold);
+  font-size: var(--type-heading);
+  line-height: 1.25;
 }
 .modal .row {
   margin: -12px 0 10px;
@@ -1094,3 +1119,19 @@ textarea {
 .upload .drop > button {
   padding-left: 3px;
 }
+
+/* Distinguishable, evenly spaced numerical values in workbench data rows. */
+code, samp { font-family: var(--font-mono); }
+.tr, .dz-file-detail { font-variant-numeric: tabular-nums; }
+
+/* Primary field labels are distinct from the actual evidence/value. */
+.results article > strong, .review .editor > strong {
+  font-size: var(--type-body);
+  font-weight: var(--weight-strong);
+}
+.results .copy, .review .copy {
+  font-size: var(--type-body);
+  font-weight: var(--weight-regular);
+  line-height: 1.5;
+}
+.copy.identifier { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }

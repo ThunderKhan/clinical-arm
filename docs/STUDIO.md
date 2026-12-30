@@ -43,8 +43,13 @@ requests to the local server. Rebuild and restart to serve changes on port 3000.
 
 ## Review a protocol
 
-1. Drop a text-based PDF or UTF-8 TXT file on Home, or press N to paste text.
-   Add doc groups more documents into the open pipeline. Run processes the selected document.
+1. On Home, drop text-based PDF or UTF-8 TXT files onto the file dropper itself,
+   or browse for files. Review the local-ready/error rows, then choose **Open pipeline**
+   to group the ready files. Staging does not upload files or run extraction.
+   Press N to paste text, or use Add document for the open pipeline. Run processes
+   the selected document. The sidebar starts contracted; hover over Meridian and
+   click to expand it, then use the explicit collapse button on the right of the
+   expanded header. Press Ctrl+Shift+S to toggle either state.
 2. Expand Extraction fields and select Study title for a quick CPU check. Select
    all fields for a complete pass. Compare models runs V3 and the base sequentially.
 3. Watch Result for progress. Stop disconnects the stream. The server can stay

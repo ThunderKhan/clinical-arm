@@ -1,0 +1,44 @@
+/* Style the installed Radix primitives without altering their accessibility/behavior. */
+.workbench-menu-content {
+  z-index: 80;
+  min-width: max(180px, var(--radix-dropdown-menu-trigger-width, 0px));
+  max-width: min(92vw, var(--radix-dropdown-menu-content-available-width, 420px), 420px);
+  max-height: min(320px, var(--radix-dropdown-menu-content-available-height, 320px));
+  overflow: auto;
+  padding: 5px;
+  border: 1px solid #dce3ed;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 2px 4px 12px 0 rgba(0, 0, 0, .08);
+  color: #172c4e;
+  font: var(--weight-medium) var(--type-support)/1.4 var(--font-sans);
+}
+.workbench-menu-item {
+  display: flex; align-items: center; gap: 12px; justify-content: space-between;
+  min-height: 36px; padding: 7px 10px; cursor: pointer; border-radius: 6px; outline: none;
+}
+.workbench-menu-item-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workbench-menu-item[data-highlighted] { background: #edf2fa; color: #26467c; }
+.workbench-menu-item[data-state="checked"] { color: #26467c; font-weight: var(--weight-semibold); }
+.workbench-menu-indicator { display: flex; flex: none; }
+.workbench-menu-indicator svg { width: 15px; height: 15px; }
+.workbench-tooltip {
+  z-index: 85; max-width: min(240px, 90vw); background: #172c4e;
+  color: #f4f7fd; padding: 6px 9px; border-radius: 6px;
+  font: var(--weight-medium) var(--type-caption)/1.4 var(--font-sans);
+}
+.workbench-tooltip-arrow { fill: #172c4e; }
+@supports (corner-shape: squircle) and (border-radius: calc(1px * 1.840896415)) {
+  .workbench-menu-content { corner-shape: squircle; border-radius: calc(10px * 1.840896415); }
+  .workbench-menu-item, .workbench-tooltip { corner-shape: squircle; border-radius: calc(6px * 1.840896415); }
+}
+
+/* Preview-only/unknown is meaningful availability text, not a faded action. */
+.workbench-run-actions > button:disabled {
+  color: #766023;
+  opacity: 1;
+  background: #fff9ef;
+  border: 1px solid #e9d9b7;
+  border-radius: 7px;
+  cursor: default;
+}
