@@ -4,6 +4,7 @@ COPY web/package*.json ./
 RUN npm ci
 COPY web/index.html web/vite.config.js ./
 COPY web/src ./src
+COPY web/public ./public
 RUN npm run build
 
 FROM python:3.12-slim-bookworm

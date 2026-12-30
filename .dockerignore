@@ -8,6 +8,8 @@ web/*
 !web/vite.config.js
 !web/src/
 !web/src/**
+!web/public/
+!web/public/**
 !src/
 src/*
 !src/clinical_arm/
