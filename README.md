@@ -81,6 +81,8 @@ The paired CPU run compared three model variants on the same ten previously insp
 | **v3 LoRA** | **127** | **96** | **23** | **23.96%** | **18.70%** | **21.00%** |
 | v4 weighted LoRA | 126 | 95 | 22 | 23.16% | 17.89% | 20.18% |
 
+**Studio field review.** On two reserved protocols, v6 populated 19 of 28 fields (67.9%). Review found a list introduction presented as exclusions and a title presented as an endpoint. These examples guided [v7 source checks](docs/STUDIO.md#protocol-sections). They cannot establish v7 accuracy.
+
 **Studio retains v3.** Weighting yielded one fewer exact answer with the same 73 false positives. Both adapters scored zero exact full-field matches for eligibility and endpoint lists. Check those sections in full.
 
 All 100 v3 quotations occurred on the cited pages. Only 21 exactly matched the reference quotations. [Field-level results](docs/RESULTS.md) separate these measurements from earlier Studio rule replays and retrieval experiments.
@@ -93,7 +95,7 @@ Use public or authorized research documents on a trusted single-user machine. Ne
 
 **Does Studio read scanned PDFs?** Run OCR before uploading scans. The [offline OCR experiment](experiments/ocr/README.md) is separate from live inference.
 
-**What does studio-sections-v6 mean?** It identifies the [source checks and section retrieval](docs/STUDIO.md#protocol-sections). Studio still uses v3 weights. The weighted v4 model was evaluated separately.
+**What does studio-sections-v7 mean?** It identifies the [source checks and section retrieval](docs/STUDIO.md#protocol-sections). Studio still uses v3 weights. The weighted v4 model was evaluated separately.
 
 **Can I run without Docker?** Yes. Follow the [native setup](docs/STUDIO.md#native-setup). For tests, training and benchmarking, see [reproduction](docs/REPRODUCTION.md).
 

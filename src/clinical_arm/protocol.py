@@ -21,6 +21,10 @@ _MARKER = re.compile(r"^(?:(\d{1,3})[.)]|[•\uf0b7])\s+(.+)")
 _NESTED = re.compile(r"^(?:[a-z][.)]|\([a-z0-9]+\)|\d+\.\d+\.?|[-–▪◦])\s+", re.I)
 _LABEL = re.compile(r"(?:(?:official |full )?(?:study |protocol |trial )?title|"
                     r"(?:clinical (?:study )?|study )?protocol)\s*:?", re.I)
+_META = re.compile(
+    r"\b(?:drug name|institution(?:\s*/\s*site)?|document(?:\s*\([^)]{1,50}\))? date|"
+    r"nct (?:number|id)|irb (?:number|no\.?)|coversheet created|sponsor|protocol number)\s*:",
+    re.I)
 _END = re.compile(r"^(?:compound|sponsor|protocol (?:no|number|id)|study (?:id|number)|"
                   r"phase|version|date|investigational product|short title)\b", re.I)
 
@@ -54,14 +58,14 @@ def cover_title(page):
             continue
         parts = [inline[1]] if inline else []
         for row in rows[i+1:i+10]:
-            if _END.match(row) or _PAGE.fullmatch(row) or _STUDIO_HEADING.fullmatch(row):
+            if _META.match(row) or _END.match(row) or _PAGE.fullmatch(row) or _STUDIO_HEADING.fullmatch(row):
                 break
             if _LABEL.fullmatch(row):
                 continue
             if not inline and "protocol" in line.lower() and not row.isupper():
                 break
             parts.append(row)
-        title = " ".join(parts)
+        title = _META.split(" ".join(parts), 1)[0].strip()
         if 12 <= len(title) <= 500 and safe(title) and not re.search(r"\.{3}|https?://", title):
             if "title" in line.lower() or re.search(r"\b(study|trial|evaluation)\b", title, re.I):
                 candidates.add(title)
@@ -72,10 +76,10 @@ def cover_title(page):
                 continue
             parts = []
             for row in rows[i:i+8]:
-                if _END.match(row) or not row.isupper() or _STUDIO_HEADING.fullmatch(row):
+                if _META.match(row) or _END.match(row) or not row.isupper() or _STUDIO_HEADING.fullmatch(row):
                     break
                 parts.append(row)
-            title = " ".join(parts)
+            title = _META.split(" ".join(parts), 1)[0].strip()
             if (30 <= len(title) <= 500 and safe(title) and re.search(r"\b(STUDY|TRIAL)\b", title)
                     and not re.search(r"\.{3}|CONFIDENTIAL|COPYRIGHT", title)):
                 candidates.add(title)
@@ -243,6 +247,23 @@ def design_answer(block, duration):
 def resolve(field, index, title, item):
     if any(not safe(e["snippet"]) for e in item["evidence"]):
         item = unknown("unreliable_evidence")
+    quotes = [e["snippet"] for e in item["evidence"]]
+    if field == "study_title" and any(_META.search(q) for q in quotes):
+        item = unknown("title_metadata")
+    if field in ("primary_endpoints", "secondary_endpoints", "indication") and any(
+            re.match(r"^(?:study |protocol |trial )?title\s*:", q, re.I)
+            or (title and q.casefold() == title.casefold())
+            or _META.search(q) for q in quotes):
+        item = unknown("cover_metadata")
+    if field == "indication" and title and any(
+            q.casefold() in title.casefold() and re.search(
+                r"\b(?:performance|response time|test scores?|reaction time)$", q.strip(), re.I)
+            for q in quotes):
+        item = unknown("unconfirmed_indication")
+    if field in ("inclusion_criteria", "exclusion_criteria") and any(
+            re.search(r"\b(?:criteria (?:listed |provided )?below|following (?:inclusion |exclusion )?criteria)\b", q, re.I)
+            and not re.search(r"(?:^|\s)(?:1[.)]|[•\uf0b7])\s", q) for q in quotes):
+        item = unknown("criteria_preamble")
     if field == "study_title" and title and (item["value"] == "unknown" or
             all(e["snippet"] in title for e in item["evidence"])):
         return answer("cover_title", [dict(page=1, snippet=title)])

@@ -183,3 +183,31 @@ def test_area_singleton_keeps_vocabulary_and_evidence_checks():
         raw = json.dumps({field: [area], "evidence": [quote]})
         repaired = protocol.repair(raw, field, "invalid_shape", check)
         assert guard(field, inputs, False, [], *repaired)[0] == status
+
+
+def test_cover_metadata_boundaries():
+    title = "A STUDY OF A NEW ACTIVITY PROGRAM"
+    for page in (title+"\nDRUG NAME:\nExample", "Study Title: "+title+"\nInstitution/Site: Campus",
+                 "Study Title: "+title+" Document (Approval/Update) Date: 2025"):
+        assert protocol.cover_title(page) == title
+
+
+def test_preamble_and_cover_are_not_answers():
+    for key, text in [("exclusion_criteria", "Any patient meeting the exclusion criteria listed below is excluded."),
+                      ("secondary_endpoints", "Study Title: Study of exercise")]:
+        item = protocol.answer("matched", [dict(page=1, snippet=text)])
+        assert protocol.resolve(key, {}, None, item)["value"] == "unknown"
+
+
+def test_total_enrollment_label_scope():
+    from clinical_arm.source_checks import enrollment
+    label = "Total planned sample size: 125 participants"
+    assert enrollment([label], EMPTY)["value"] == 125
+    for suffix in (" per arm", "\nper site", "\nTotal enrollment: 100", " to 150"):
+        assert enrollment([label + suffix], EMPTY)["value"] == "unknown"
+    assert enrollment(["Screening 72 people to complete 24 volunteers."], EMPTY)["value"] == "unknown"
+
+
+def test_title_performance_measure_is_not_a_diagnosis():
+    item = protocol.answer("matched", [dict(page=1, snippet="Memory Performance")])
+    assert protocol.resolve("indication", {}, "Sleep and Memory Performance", item)["value"] == "unknown"

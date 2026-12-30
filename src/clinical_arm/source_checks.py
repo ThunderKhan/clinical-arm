@@ -13,7 +13,19 @@ def enrollment(raw, item):
         if item['status'] == 'matched' and any(LOCAL.search(e['snippet']) for e in item['evidence']):
             return dict(value='unknown', status='ambiguous_count', evidence=[])
         hits[item['value']] = item
+    label = re.compile(
+        r"(?:total (?:planned )?(?:sample size|enrollment|enrolment)|planned total enrollment)"
+        r"\s*:\s*(?:approximately )?([1-9]\d{0,5})(?: (?:participants|patients|subjects))?\.?", re.I)
     for page, text in enumerate(raw, 1):
+        lines = [" ".join(line.split()) for line in text.splitlines() if line.strip()]
+        for i, line in enumerate(lines):
+            match = label.fullmatch(line)
+            if not match or (i + 1 < len(lines) and re.match(
+                    r"^(?:(?:per|in each|for|each|at|to)\b|[-–/]|\()", lines[i+1], re.I)):
+                continue
+            count = int(match[1])
+            hits.setdefault(count, dict(status="source_estimated_sample_size", value=count,
+                                         evidence=[dict(page=page, snippet=line)]))
         for sentence in re.split(r"(?<=[.!?;]) ", " ".join(text.split())):
             if len(sentence)>500 or LOCAL.search(sentence) or re.search(
                     r"\b(?:not|prior|pilot|previous|cohort|substudy|each|subgroup|part [a-z0-9])\b",sentence,re.I):

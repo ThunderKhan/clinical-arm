@@ -46,7 +46,7 @@ def test_resume_and_hash(tmp_path):
             run_pair(tmp_path, pair, client)
         run_pair(tmp_path, pair, client)
         assert calls == ["/extract"] * 3
-        summary = json.loads((tmp_path / "studio-v6-check/summary.json").read_text())
+        summary = json.loads((tmp_path / "studio-v7-check/summary.json").read_text())
         assert len(summary) == 2 and summary[row["study"]]["filled"] == 0
         path.write_bytes(b"changed")
         with pytest.raises(ValueError, match="hash mismatch"):

@@ -123,7 +123,7 @@ text layer. TXT uploads must be UTF-8 without null characters.
 
 ## Protocol sections
 
-Studio exports the pipeline identifier **studio-sections-v6**. It still runs the v3
+Studio exports the pipeline identifier **studio-sections-v7**. It still runs the v3
 adapter. The paired model scores in the report predate these application rules.
 
 - The reader keeps page numbers while skipping identified history and contents
@@ -150,3 +150,16 @@ adapter. The paired model scores in the report predate these application rules.
 
 Use the field status and page evidence to distinguish rule-derived results
 from direct model matches. The output is a set of suggestions for review.
+
+### Two-protocol check
+
+| v6 input | Pages | Populated | Time |
+| --- | ---: | ---: | ---: |
+| [NCT01994382](https://cdn.clinicaltrials.gov/large-docs/82/NCT01994382/Prot_000.pdf) | 145 | 11/14 | 547.6 s |
+| [NCT03297944](https://cdn.clinicaltrials.gov/large-docs/44/NCT03297944/Prot_SAP_001.pdf) | 7 | 8/14 | 317.9 s |
+
+Both titles ran into adjacent metadata. On the first PDF the exclusions quote on page 16 only introduces the list on page 17. On the second, a title was returned as a secondary endpoint. Screening and completion counts can differ, so neither alone establishes enrollment.
+
+Studio v7 checks cover boundaries, rejects title labels in outcome answers and flags list introductions. Explicit total enrollment labels can supply a count when unambiguous. These rules were developed after inspecting both outputs. Use a fresh sample for independent scoring.
+
+With the existing external audit and context pilot, run `python experiments/pilot/check_studio.py <external-root>` against a rebuilt, idle local Studio. The selection seed stays fixed. Outputs go in `studio-v7-check`. Keep the original v6 exports for comparison.

@@ -10,7 +10,7 @@ import httpx
 from reserved_sections import candidates
 
 HERE = Path(__file__).resolve().parent
-PIPELINE = "studio-sections-v6"
+PIPELINE = "studio-sections-v7"
 ADAPTER = "7c57de8b3e4b22036bf09264d0d5d78982cebb441b9983d4d12e8b29d2bb402b"
 FIELDS = set(("nct_id study_title objective therapeutic_area indication phase study_design "
               "target_patient_population inclusion_criteria exclusion_criteria primary_endpoints "
@@ -59,7 +59,7 @@ def summarize(run):
 
 
 def run_pair(root, pair, client):
-    out = root / "studio-v6-check"
+    out = root / "studio-v7-check"
     out.mkdir(exist_ok=True)
     plan = out / "selection.json"
     if plan.exists() and json.loads(plan.read_text()) != pair:

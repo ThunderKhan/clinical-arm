@@ -154,7 +154,7 @@ On 189 reserved studies, the section search covered 974 of 1,235 candidate crite
 
 \textbf{With only 50 examples,} prioritize diverse protocols and difficult negative cases. Compare constrained JSON generation and retrieval rules before fitting a small adapter. Group cross-validation folds by trial and reserve an untouched evaluation set before changing any thresholds.
 
-\textbf{Measure the complete application separately.} An earlier Studio replay reached 26.1\% exact F1 after source checks with unchanged v3 weights. It reused development feedback. A fresh test should compare the same frozen application with and without the adapter, including review time and corrections per document.
+\textbf{Check the field, not just the quote.} On two reserved protocols Studio v6 filled 11/14 fields for NCT01994382 and 8/14 for NCT03297944. The first included a list introduction as exclusions. The second returned the title as a secondary endpoint. These cases informed v7 rules. The 19/28 figure measures coverage only.
 \panel{Operational limit}{Use Studio on a trusted local machine. Review every field against the original protocol, especially a missing or partial list. Export corrections before closing the browser. Review history is editable and provides no signed audit trail.}
 \footline{Reproduction \enspace See README.md for Studio, docs/V4.md for comparison commands and docs/RESULTS.md for per-field results.}
 \end{document}
