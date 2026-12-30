@@ -37,8 +37,8 @@ import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from './vendor/a
 import './workbench.css'
 import { WorkbenchDropdown, TooltipButton, WorkspaceTooltipProvider } from './WorkbenchControls'
 import './home.css'
+import { MODEL_LABELS as labels, ModelLabel } from './ModelBrand'
 
-const labels = { v3: 'Clinical ARM v3', base: 'Qwen2.5-0.5B', both: 'Compare both' }
 const title = (s) =>
   s === 'nct_id' ? 'NCT ID' : s.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase())
 const sample = { id: 0, name: 'Healthcare Parse', docs: [], edited: Date.now(), mode: 'v3' }
@@ -405,9 +405,9 @@ function App() {
                 <h2 id="protocol-heading">Start an analysis</h2>
                 <DropZone
                   modelSelector={<Drop
-                    label={<>{labels[mode]}<ChevronDown /></>}
+                    label={<><ModelLabel model={mode} /><ChevronDown /></>}
                     plain
-                    items={Object.values(labels)}
+                    items={Object.keys(labels).map(key => <ModelLabel model={key} key={key} />)}
                     onSelect={i => select(Object.keys(labels)[i])}
                   />}
                   onSample={() => enter(sampleRow())}
@@ -440,8 +440,8 @@ function App() {
                       onSelect={limit}
                     />
                     <Drop
-                      label={<><Workflow />{filter ? Object.values(labels)[filter - 1] : 'All models'}</>}
-                      items={['All models', ...Object.values(labels)]}
+                      label={filter ? <ModelLabel model={Object.keys(labels)[filter - 1]} /> : <><Workflow />All models</>}
+                      items={['All models', ...Object.keys(labels).map(key => <ModelLabel model={key} key={key} />)]}
                       onSelect={filterBy}
                     />
                   </div>

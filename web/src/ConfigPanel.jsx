@@ -12,6 +12,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react'
 import './config-panel.css'
+import { ModelMark, ModelLabel } from './ModelBrand'
 
 function ConfigSection({ label, icon: Icon, initialOpen = false, hint, children }) {
   const [open, setOpen] = useState(initialOpen)
@@ -35,6 +36,7 @@ function ModelOption({ label, description, value, checked, onChange }) {
       <input type="radio" name="model" value={value} checked={checked}
         onChange={() => onChange(value)} aria-labelledby={id + '-label'}
         aria-describedby={id + '-description'} />
+      <ModelMark model={value} />
       <span className="cp-option-copy">
         <span className="cp-option-heading">
           <span id={id + '-label'}>{label}</span>
@@ -77,7 +79,7 @@ export default function ConfigPanel({ mode, change, settings, setSettings, healt
         <p>Choose a model, select extraction fields and set your result display preferences.</p>
       </div>
 
-      <ConfigSection label="Model" icon={Cpu} initialOpen hint={labels[mode]}>
+      <ConfigSection label="Model" icon={Cpu} initialOpen hint={<ModelLabel model={mode}>{labels[mode]}</ModelLabel>}>
         <fieldset className="cp-model-options">
           <legend className="cp-sr-only">Choose an extraction model</legend>
           <ModelOption

@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useRef } from 'react'
 import SolarIcon from './SolarIcon'
 import './sidebar.css'
+import { ModelLabel } from './ModelBrand'
 
 const destinations = [
   ['home', 'Home'],
@@ -131,7 +132,7 @@ export default function Sidebar({
         <div className="side-bottom">
           {showPromo && (expanded ? (
             <section className="side-promo" aria-label="Introducing ARM v3">
-              <div className="side-promo-top"><span className="side-model-tag">ARM v3</span>
+              <div className="side-promo-top"><span className="side-model-tag"><ModelLabel model="v3">ARM v3</ModelLabel></span>
                 <button type="button" title="Dismiss" aria-label="Dismiss" onClick={onDismiss}>
                   <SolarIcon name="close" />
                 </button></div>

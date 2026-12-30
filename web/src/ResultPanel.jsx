@@ -9,6 +9,7 @@ import { EmptyState } from './vendor/affectui/empty-state-clean'
 import { ThinkingLoader } from './vendor/affectui/thinking-loader-clean'
 import { SegmentedControl } from './vendor/affectui/segmented-control-clean'
 import './result-panel.css'
+import { ModelMark, ModelLabel } from './ModelBrand'
 
 const sourceNotes = {
   source_phase: 'Source rule · verify context',
@@ -142,9 +143,9 @@ export default function ResultPanel({ result, settings, go, save, review, labels
       <p>Model output is a suggestion. Check it against the source document.</p>
     </div>
     <div className="rp-toolbar">
-      {variants.length > 1 ? <SegmentedControl options={variants.map(key => ({ value: key, label: labels[key] || key }))}
+      {variants.length > 1 ? <SegmentedControl options={variants.map(key => ({ value: key, label: labels[key] || key, icon: <ModelMark model={key} /> }))}
         value={variant} onChange={select} aria-label="Model results" variant="tray" size="lg" fullWidth />
-        : variant && <span className="rp-variant">{labels[variant] || variant}</span>}
+        : variant && <span className="rp-variant"><ModelLabel model={variant}>{labels[variant] || variant}</ModelLabel></span>}
       <div className="rp-toolbar-actions">
         <button className={'rp-action rp-secondary' + (json ? ' is-selected' : '')} type="button"
           title="Toggle JSON" aria-pressed={json} onClick={() => view(!json)}><Braces aria-hidden="true" /> JSON</button>
@@ -165,7 +166,7 @@ export default function ResultPanel({ result, settings, go, save, review, labels
         <div className="rp-run-meta">
           <dl>
             <div><dt>Inference time</dt><dd>{run.inference_seconds}s</dd></div>
-            <div><dt>Model</dt><dd>{run.model}</dd></div>
+            <div><dt>Model</dt><dd><ModelLabel model="base">{run.model}</ModelLabel></dd></div>
             <div><dt>Revision</dt><dd className="rp-identifier" title={run.revision}>{run.revision?.slice(0, 8)}</dd></div>
             <div><dt>Variant</dt><dd>{run.adapted ? 'Fine-tuned' : 'Original'}</dd></div>
           </dl>

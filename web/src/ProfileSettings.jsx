@@ -1,5 +1,7 @@
 import React, { useRef, useState } from 'react'
 import { DEFAULT_AVATAR, prepareAvatar } from './profile'
+import { ModelLabel } from './ModelBrand'
+import { WorkbenchDropdown } from './WorkbenchControls'
 
 const options = [
   ['evidence', 'Show citations'], ['unknown', 'Show missing fields'], ['summary', 'Study summary'],
@@ -57,11 +59,11 @@ export default function ProfileSettings({ profile, mode, settings, labels, onSav
     </section>
     <section className="profile-section" aria-labelledby="workspace-preferences-heading">
       <h3 id="workspace-preferences-heading">Workspace preferences</h3>
-      <label className="studio-dialog-label">Default model for new pipelines
-        <select className="studio-dialog-input" value={defaultModel} onChange={e => setDefaultModel(e.target.value)}>
-          {Object.entries(labels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-        </select>
-      </label>
+      <div className="studio-dialog-label model-preference-select">Default model for new pipelines
+        <WorkbenchDropdown ariaLabel="Default model for new pipelines" inline
+          label={<ModelLabel model={defaultModel} />} items={Object.keys(labels).map(key => <ModelLabel key={key} model={key} />)}
+          selectedIndex={Object.keys(labels).indexOf(defaultModel)} onSelect={i => setDefaultModel(Object.keys(labels)[i])} />
+      </div>
       <div className="profile-preferences">
         {options.map(([key, label]) => <label key={key}>{label}<input type="checkbox" role="switch" checked={display[key]}
           onChange={e => setDisplay(p => ({ ...p, [key]: e.target.checked }))} /></label>)}

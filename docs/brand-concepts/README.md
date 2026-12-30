@@ -65,3 +65,7 @@ status reflects the local health response, and unopened sample documents are
 not counted as imported files. The file dropper retains its measured card and
 drop-surface dimensions and component-scoped behavior. The dashboard is a local
 research workbench, so it does not invent traffic, performance or trend data.
+
+## Model identity marks
+
+Clinical ARM v3 uses a compact navy Meridian variant for the fine-tuned adapter. The original Qwen model uses the unmodified official Qwen mark bundled locally from [QwenLM/Qwen-MM-Plugins](https://github.com/QwenLM/Qwen-MM-Plugins/blob/c7f2c01b77dffe99368eb521deb932624186d9aa/src/capabilities/video-edit/skill/assets/images/qwen-icon.svg). Upstream repository license: Apache 2.0 (included in `web/public/licenses/qwen-Apache-2.0.txt`); Qwen branding remains the property of its owner. Use is solely for identification of the base model, not an affiliation or endorsement. Compare both displays the two marks, not a third invented model. Model identifiers, weights, API payloads and exported results remain unchanged.

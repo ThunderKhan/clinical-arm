@@ -4,6 +4,7 @@ import { Check, ChevronRight, ClipboardList, Cpu, Download, FileText, FileUp, Hi
 import { EmptyState } from './vendor/affectui/empty-state-clean'
 import './studio-dialogs.css'
 import ProfileSettings from './ProfileSettings'
+import { ModelLabel, ModelMark } from './ModelBrand'
 
 const plural = (count, word) => count + ' ' + word + (count === 1 ? '' : 's')
 
@@ -131,7 +132,7 @@ function DialogFrame({ modal, dialog, chooseFile, add, name, project, update, id
                         <span className="studio-dialog-entry-title">{p.name}{p.id === 0 && <span className="studio-dialog-tag">Sample</span>}</span>
                         <span className="studio-dialog-entry-meta">
                           {plural(p.docs.length, 'file')} staged
-                          {p.id === 0 && p.docs.length === 0 ? ' · Sample available to open' : ' · ' + labels[p.mode]}
+                          {p.id === 0 && p.docs.length === 0 ? ' · Sample available to open' : <> · <ModelLabel model={p.mode} /></>}
                         </span>
                       </span>
                       <ChevronRight className="studio-dialog-row-action" aria-hidden="true" />
@@ -158,7 +159,7 @@ function DialogFrame({ modal, dialog, chooseFile, add, name, project, update, id
                       <span className="studio-dialog-glyph"><ClipboardList aria-hidden="true" /></span>
                       <span className="studio-dialog-entry-copy">
                         <span className="studio-dialog-entry-title">{h.name}</span>
-                        <span className="studio-dialog-entry-meta">{labels[h.mode]} · {date(h.time)}</span>
+                        <span className="studio-dialog-entry-meta"><ModelLabel model={h.mode} /> · {date(h.time)}</span>
                       </span>
                       <Download className="studio-dialog-row-action" aria-hidden="true" />
                     </button>
@@ -173,7 +174,7 @@ function DialogFrame({ modal, dialog, chooseFile, add, name, project, update, id
               <div className="studio-model-card">
                 <div>
                   <strong>Local inference</strong>
-                  {health?.model && <p>{health.model}</p>}
+                  {health?.model && <p><ModelLabel model="base">{health.model}</ModelLabel></p>}
                 </div>
                 <span className={'studio-model-status ' + modelState}>
                   <span aria-hidden="true" />{modelStatus}
@@ -184,7 +185,7 @@ function DialogFrame({ modal, dialog, chooseFile, add, name, project, update, id
                 {Object.entries(labels).map(([v, l]) => (
                   <button type="button" key={v} className={'studio-dialog-entry' + (v === active ? ' is-selected' : '')}
                     aria-label={l} aria-pressed={v === active} onClick={() => { change(v); dialog('') }}>
-                    <span className="studio-dialog-glyph"><Cpu aria-hidden="true" /></span>
+                    <span className="studio-dialog-glyph"><ModelMark model={v} /></span>
                     <span className="studio-dialog-entry-copy">
                       <span className="studio-dialog-entry-title">{l}</span>
                       <span className="studio-dialog-entry-meta">{modelDescription[v]}</span>

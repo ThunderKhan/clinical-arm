@@ -1,0 +1,17 @@
+.model-label { display: inline-flex; align-items: center; gap: 7px; min-width: 0; vertical-align: middle; }
+.model-label > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.model-mark { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 2px; width: 20px; height: 20px; vertical-align: middle; }
+.model-mark img { display: block; flex: none; width: 18px; height: 18px; object-fit: contain; }
+.model-mark-pair { width: 35px; }
+.model-mark-pair img { width: 16px; height: 16px; }
+.studio-dialog-glyph .model-mark:not(.model-mark-pair) { width: 27px; height: 27px; }
+.studio-dialog-glyph .model-mark:not(.model-mark-pair) img { width: 25px; height: 25px; }
+.studio-dialog-glyph .model-mark-pair { width: 34px; }
+.cp-model-option .model-mark { width: 28px; height: 28px; }
+.cp-model-option .model-mark img { width: 25px; height: 25px; }
+.rp-run-meta .model-label { align-items: flex-start; }
+.profile-section .model-preference-select .workbench-dropdown { width: 100%; }
+.profile-section .model-preference-select .workbench-dropdown > button { width: 100%; justify-content: space-between; margin: 6px 0 0; height: 39px; }
+.review-variant .workbench-dropdown { margin-top: 5px; }
+.side-promo .model-label { gap: 5px; }
+.side-promo .model-mark, .side-promo .model-mark img { width: 15px; height: 15px; }
