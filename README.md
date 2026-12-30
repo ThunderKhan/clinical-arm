@@ -1,7 +1,4 @@
-<p align="center">
-  <img src="web/public/clinical-arm-mark.svg" alt="Clinical ARM Meridian mark" width="64" height="64">
-</p>
-<h1 align="center">Clinical ARM</h1>
+<h1 align="center"><img src="web/public/clinical-arm-mark.svg" alt="" width="44" height="44" align="middle"> Clinical ARM</h1>
 <p align="center">Clinical Automated Research Mining</p>
 <p align="center"><strong>Extract trial metadata from protocol PDFs and review the evidence on the original page.</strong></p>
 
@@ -18,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="latex/studio.png" width="100%" alt="Clinical ARM Studio showing a synthetic protocol beside model selection and extraction settings">
+  <img src="docs/assets/readme-studio.png" width="100%" alt="Clinical ARM Studio showing a synthetic protocol beside model selection and extraction settings">
 </p>
 <p align="center"><em>Studio in preview mode, using the fictional walking study. The colored sections are part of the sample PDF; they are not model-generated detections.</em></p>
 
@@ -85,7 +82,7 @@ For development without Docker, see the [native setup](docs/STUDIO.md#native-set
 4. In **Review**, accept a supported suggestion, attach a source quote to a correction, or mark the field unknown. Use **Export review** before refreshing or closing. To resume review, reopen the same source document and import its saved review JSON.
 
 <p align="center">
-  <img src="latex/review.png" width="100%" alt="Clinical ARM manual review showing the sample protocol with 120 participants in total, 60 per group, and an attached page 2 quotation">
+  <img src="docs/assets/readme-review.png" width="100%" alt="Clinical ARM manual review showing the sample protocol with 120 participants in total, 60 per group, and an attached page 2 quotation">
 </p>
 <p align="center"><em>Manual review of the fictional protocol's enrollment sentence. The attached page quote supplies context for the reviewed value; it is not an inference benchmark.</em></p>
 
