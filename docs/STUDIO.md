@@ -49,11 +49,11 @@ requests to the local server. Rebuild and restart to serve changes on port 3000.
    Press N to paste text, or use Add document for the open pipeline. Run processes
    the selected document. The sidebar starts contracted; hover over Meridian and
    click to expand it, then use the explicit collapse button on the right of the
-   expanded header. Press Ctrl+Shift+S to toggle either state.
+   expanded header. Press Ctrl+Shift+S to toggle either state. Press Ctrl+K (or Cmd+K) to open and focus pipeline search.
 2. Expand Extraction fields and select Study title for a quick CPU check. Select
    all fields for a complete pass. Compare models runs V3 and the base sequentially.
 3. Watch Result for progress. Stop disconnects the stream. The server can stay
-   busy until the current field finishes. Display toggles only affect the result view.
+   busy until the current field finishes. Display toggles only affect the result view. Study summary shows the supported extracted values as labeled rows and lists with page links when enabled; the original summary and JSON export are unchanged.
 4. Select a citation to jump to its page. Highlights cover matching PDF text
    runs when the viewer locates a unique quote on an unrotated page. Layout or
    text extraction differences can prevent highlighting. Verify wording, units
@@ -61,15 +61,13 @@ requests to the local server. Rebuild and restart to serve changes on port 3000.
 5. Export JSON before refreshing. The export includes full completed runs,
    even for fields hidden in the view. Usage lists completed runs in this tab.
 
-The workspace is single-user and in memory. Refreshing or closing clears
-session data. Removing a pipeline leaves its completed runs in Usage until
+The workspace is single-user. Uploaded documents, extraction results and review decisions stay in memory; refreshing or closing clears them. Settings can save your first and last name, resized avatar and default display/model preferences in this browser only. Removing a pipeline leaves its completed runs in Usage until
 refresh. Use authorized, de-identified documents only. Keep the service on
 localhost. Model outputs are research suggestions and require human review.
 
 ## Studio section checks
 
-The API labels each run with `pipeline: studio-sections-v3`. Both model variants
-use the same checks. Existing offline evaluation and training defaults stay fixed.
+The current API labels each run with `pipeline: studio-sections-v6` (see [protocol sections](#protocol-sections)). The initial v3 section checks below are retained and extended by newer rules. Both model variants use the same application checks. Existing offline evaluation and training defaults stay fixed.
 When comparing runs, record both the model revision and pipeline version.
 
 Studio preserves PDF line breaks to find headings before normalizing whitespace
@@ -123,7 +121,7 @@ text layer. TXT uploads must be UTF-8 without null characters.
 
 ## Protocol sections
 
-Studio exports the pipeline identifier **studio-sections-v5**. It still runs the v3
+Studio exports the pipeline identifier **studio-sections-v6**. It still runs the v3
 adapter. The paired model scores in the report predate these application rules.
 
 - The reader keeps page numbers while skipping identified history and contents
@@ -133,8 +131,15 @@ adapter. The paired model scores in the report predate these application rules.
   parser requires a closing heading and declines uncertain lists such as
   numbering gaps, nested bullets or an item split across two pages. Check the
   original lead-in for group restrictions and whether all or any items apply.
-- Private font symbols can hide thresholds. Studio flags these pages and leaves
-  affected lists for manual review. Check the original before attaching a quote.
+- For PDF uploads Studio decodes ≥, ≤, ± and bullets from aligned Symbol or
+  SymbolMT spans using the [Adobe encoding](https://www.unicode.org/Public/MAPPINGS/VENDORS/ADOBE/symbol.txt).
+  Offsets refer to decoded text. Verify thresholds visually. Unresolved operators
+  still block automatic acceptance of the list.
+- Phase recovery accepts a label ending in a colon followed by a value on
+  the next nonempty line of the same page. Conflicting labels block recovery.
+- Therapeutic area and evidence can each be unwrapped from a single-element
+  array. The category must still be supported by the quote and vocabulary.
+  Pain alone does not determine a specialty.
 - A duration taken from a design label describes that label only. The citation
   includes the design sentence. Verify the visit schedule separately.
 - One fenced JSON object or one literal string in place of an excerpt array can

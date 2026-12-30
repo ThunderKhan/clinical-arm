@@ -275,7 +275,8 @@ def check_empty_dialogs_and_add(page):
     for key in ('Tab', 'Tab', 'Tab', 'Tab', 'Shift+Tab'):
         page.keyboard.press(key)
         assert settings.evaluate('el => el.contains(document.activeElement)'), 'Modal focus escaped'
-    settings.get_by_role('textbox', name='Display name').fill('Synthetic Research')
+    settings.get_by_role('textbox', name='First name', exact=True).fill('Synthetic')
+    settings.get_by_role('textbox', name='Last name (optional)').fill('Research')
     capture(page, 'workbench-settings.png')
     settings.get_by_role('button', name='Save', exact=True).click()
     expect(settings).to_have_count(0)
@@ -476,7 +477,7 @@ def check_synthetic_results(context, url, health):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto(url)
-    expect(page.locator('.research-model-status')).to_have_text('Model loaded')
+    expect(page.locator('#sidebar-model-status')).to_have_text('Model loaded')
     open_sample(page)
     configure = select_tab(page, 'Configure')
     configure.get_by_text('Compare models', exact=True).click()
@@ -578,7 +579,7 @@ def main():
             health = page.request.get(url + '/health').json()
             assert health['ready'] is False
             page.goto(url)
-            expect(page.locator('.research-model-status')).to_have_text('Preview only')
+            expect(page.locator('#sidebar-model-status')).to_have_text('Preview only (model not loaded)')
             sample_bytes = open_sample(page)
             check_pdf_viewer_and_split(page, sample_bytes)
             check_configuration_and_code(page, url)

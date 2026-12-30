@@ -29,6 +29,7 @@ import Review from './Review'
 import ConfigPanel from './ConfigPanel'
 import ResultPanel, { ApiCodePanel } from './ResultPanel'
 import StudioDialogs from './StudioDialogs'
+import { readPreferences, writePreferences, fullName, DEFAULT_AVATAR } from './profile'
 import { EmptyState } from './vendor/affectui/empty-state-clean'
 import { ThinkingLoader } from './vendor/affectui/thinking-loader-clean'
 import { SegmentedControl } from './vendor/affectui/segmented-control-clean'
@@ -51,7 +52,6 @@ const date = (t) => {
         ? Math.floor(m / 60) + 'h'
         : new Date(t).toLocaleDateString()
 }
-const initial = { evidence: true, unknown: true, summary: true }
 function Badge() {
   return (
     <span className="badge">
@@ -98,6 +98,7 @@ function Drop({ label, items, onSelect, plain = false, ariaLabel }) {
   )
 }
 function App() {
+  const [preferences] = useState(readPreferences)
   const [projects, setProjects] = useState([sample]),
     [id, setId] = useState(null),
     [index, pick] = useState(0)
@@ -112,16 +113,17 @@ function App() {
     [filter, filterBy] = useState(0),
     [period, limit] = useState(0),
     [searching, find] = useState(false)
-  const [settings, setSettings] = useState(initial),
+  const [settings, setSettings] = useState(preferences.settings),
     [health, setHealth] = useState(null),
     [healthUnavailable, setHealthUnavailable] = useState(false),
     [running, start] = useState(false),
     [error, fail] = useState(''),
     [citation, go] = useState(null)
-  const [mode, select] = useState('v3'),
+  const [mode, select] = useState(preferences.mode),
     [field, setField] = useState(''),
     [history, log] = useState([]),
-    [name, rename] = useState('Research')
+    [profile, setProfile] = useState(preferences.profile)
+  const name = fullName(profile)
   const [mobile, flip] = useState(false)
   const picker = useRef(),
     controller = useRef()
@@ -213,6 +215,16 @@ function App() {
       .catch(() => { setHealthUnavailable(true); fail('Local server unavailable.') })
     function key(e) {
       if (e.defaultPrevented) return
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') {
+        if (document.querySelector('[role=dialog]')) return
+        e.preventDefault()
+        if (!e.repeat) {
+          openProject(null)
+          find(true)
+          requestAnimationFrame(() => document.querySelector('input[aria-label="Search overview pipelines"]')?.focus())
+        }
+        return
+      }
       if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && (e.code === 'KeyS' || e.key.toLowerCase() === 's')) {
         e.preventDefault()
         if (!e.repeat) side(value => !value)
@@ -333,7 +345,7 @@ function App() {
   )
   const author = (
     <>
-      <img className="avatar" src="/workspace-avatar.svg" alt="" width="28" height="28" />
+      <img className="avatar" src={profile.avatar || DEFAULT_AVATAR} alt="" width="28" height="28" />
       {name}
     </>
   )
@@ -342,8 +354,6 @@ function App() {
   const plus = () => dialog('Add document')
   const modelStatus = healthUnavailable ? 'Server unavailable' : health?.ready === true ? 'Model loaded'
     : health?.ready === false ? 'Preview only' : health ? 'Model status unknown' : 'Checking model'
-  const modelState = healthUnavailable ? 'unavailable' : health?.ready === true ? 'loaded'
-    : health?.ready === false ? 'preview' : 'unknown'
   return (
     <main>
       <input
@@ -379,23 +389,12 @@ function App() {
         activeDialog={modal}
         showPromo={card}
         name={name}
+        avatar={profile.avatar || DEFAULT_AVATAR}
         modelLoaded={healthUnavailable ? null : health?.ready ?? null}
       />
       <div className="main">
         {!project ? (
           <>
-            <div className="homebar research-bar">
-              <div className="research-bar-inner">
-                <nav className="research-breadcrumb" aria-label="Breadcrumb">
-                  <span><FolderOpen aria-hidden="true" /> Research workspace</span>
-                  <ChevronRight aria-hidden="true" />
-                  <span aria-current="page">Overview</span>
-                </nav>
-                <span className={'research-model-status ' + modelState} role="status">
-                  <span aria-hidden="true" />{modelStatus}
-                </span>
-              </div>
-            </div>
             <div className="home research-home">
               <header className="research-heading">
                 <h1>Research overview</h1>
@@ -457,7 +456,8 @@ function App() {
                         />
                       )}
                       <button
-                        className="outline" title={searching ? 'Close search' : 'Search'}
+                        className="outline" title={searching ? 'Close search' : 'Search (Ctrl+K)'}
+                        aria-keyshortcuts={searching ? undefined : 'Control+K Meta+K'}
                         aria-label={searching ? 'Close search' : 'Search'}
                         aria-expanded={searching}
                         onClick={() => {
@@ -609,7 +609,12 @@ function App() {
       </div>
       {modal && <StudioDialogs
         modal={modal} dialog={dialog} chooseFile={chooseFile} add={add}
-        name={name} project={project} rename={rename} update={update} id={id}
+        name={name} project={project} update={update} id={id}
+        profile={profile} mode={mode} settings={settings} savePreferences={next => {
+          setProfile(next.profile); select(next.mode); setSettings(next.settings)
+          dialog('')
+          if (!writePreferences(next)) fail('Profile updated for this session. Browser storage is unavailable.')
+        }}
         projects={projects} enter={enter} history={history} labels={labels} date={date}
         download={download} health={health} active={active} change={change}
       />}

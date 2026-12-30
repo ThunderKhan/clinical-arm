@@ -137,3 +137,49 @@ def test_review_candidates_remain_separate_from_machine_values():
         data = client.post("/source", files={"file": ("sample.txt", text.encode())}).json()
     assert data["encoding_warning_pages"] == [1]
     assert len(data["suggestions"]["inclusion_criteria"]) == 2
+
+
+def test_phase_split_and_conflicts():
+    from clinical_arm.explicit import recover
+    from clinical_arm.server import detail
+    pages = ["Protocol number: X\nPhase:\n  4\nSponsor: Example", "Phase IV"]
+    item = recover("phase", pages, EMPTY)
+    assert item["status"] == "source_phase"
+    assert item["value"] == ["Phase: 4"]
+    assert detail(item, [" ".join(p.split()) for p in pages])["evidence"][0]["page"] == 1
+    for bad in (pages + ["Phase: II"], ["Phase:", "4"], ["Phase:\n4 patients"],
+                ["Previous Phase:\n4"], ["Phase:\n5"]):
+        assert recover("phase", bad, EMPTY) == EMPTY
+
+
+def test_symbol_decode_only_with_matching_font_and_aligned_page():
+    from clinical_arm.server import decode_symbols, text_quality
+    def page(font):
+        spans = [dict(font="Arial", text="Age "), dict(font=font, text="\uf0b3"),
+                 dict(font="Arial", text=" 18"), dict(font=font, text="\uf0a3 70")]
+        return SimpleNamespace(get_text=lambda *a, **kw: dict(blocks=[dict(lines=[dict(spans=spans)])]))
+    raw = "Age \uf0b3 18\n\uf0a3 70\n"
+    decoded = decode_symbols(page("ABCDEF+SymbolMT"), raw)
+    assert decoded == "Age ≥ 18\n≤ 70\n"
+    assert decode_symbols(page("Symbol"), raw) == decoded
+    assert decode_symbols(page("Wingdings"), raw) == raw
+    assert decode_symbols(page("Symbol"), raw + "x") == raw + "x"
+    assert text_quality([decoded, raw]) == {"encoding_warning_pages": [2]}
+
+
+def test_area_singleton_keeps_vocabulary_and_evidence_checks():
+    from clinical_arm.guards import guard
+    import json
+    field = "therapeutic_area"
+    inputs = [dict(page=1, text="Study of asthma and pain")]
+    def check(raw):
+        return baseline.validate(raw, field, inputs, [], expanded=True)
+    for area, quote, status in [
+        ("Respiratory Medicine", "asthma", "derived"),
+        ("Respiratory Medicine", "COPD", "unsupported"),
+        ("Neurology", "pain", "unconfirmed_area"),
+        ("Pain Management", "pain", "invalid_shape"),
+    ]:
+        raw = json.dumps({field: [area], "evidence": [quote]})
+        repaired = protocol.repair(raw, field, "invalid_shape", check)
+        assert guard(field, inputs, False, [], *repaired)[0] == status

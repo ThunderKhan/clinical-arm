@@ -93,7 +93,7 @@ Use public or authorized research documents on a trusted single-user machine. Ne
 
 **Does Studio read scanned PDFs?** Run OCR before uploading scans. The [offline OCR experiment](experiments/ocr/README.md) is separate from live inference.
 
-**What does studio-sections-v5 mean?** It identifies the [source checks and section retrieval](docs/STUDIO.md#protocol-sections). Studio still uses v3 weights. The weighted v4 model was evaluated separately.
+**What does studio-sections-v6 mean?** It identifies the [source checks and section retrieval](docs/STUDIO.md#protocol-sections). Studio still uses v3 weights. The weighted v4 model was evaluated separately.
 
 **Can I run without Docker?** Yes. Follow the [native setup](docs/STUDIO.md#native-setup). For tests, training and benchmarking, see [reproduction](docs/REPRODUCTION.md).
 

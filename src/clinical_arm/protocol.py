@@ -274,6 +274,12 @@ def repair(raw, field, status, validate):
         obj = json.loads(text, object_pairs_hook=unique_keys)
     except (ValueError, RecursionError):
         return None
+    if (field == "therapeutic_area" and isinstance(obj, dict)
+            and set(obj) == {field, "evidence"}):
+        for key, value in obj.items():
+            if isinstance(value, list) and len(value) == 1 and isinstance(value[0], str):
+                obj[key] = value[0]
+        text = json.dumps(obj)
     if (isinstance(obj, dict) and set(obj) == {field} and
             field not in ("therapeutic_area", "estimated_sample_size")
             and isinstance(obj[field], str) and obj[field] != "unknown"):

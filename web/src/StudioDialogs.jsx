@@ -3,12 +3,13 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { Check, ChevronRight, ClipboardList, Cpu, Download, FileText, FileUp, History, X } from 'lucide-react'
 import { EmptyState } from './vendor/affectui/empty-state-clean'
 import './studio-dialogs.css'
+import ProfileSettings from './ProfileSettings'
 
 const plural = (count, word) => count + ' ' + word + (count === 1 ? '' : 's')
 
 const descriptions = {
   'Add document': 'Select a protocol file or paste its text for local review.',
-  'Settings': 'Choose the display name used in this research workspace.',
+  'Settings': 'Manage your local profile and workspace preferences.',
   'Rename pipeline': 'Change how this pipeline is named in your workspace.',
   'Documents': 'Open a pipeline to view its documents and source-backed results.',
   'Usage': 'Review completed extraction runs from this session.',
@@ -27,7 +28,7 @@ function SessionNote() {
   </p>
 }
 
-function DialogFrame({ modal, dialog, chooseFile, add, name, project, rename, update, id, projects,
+function DialogFrame({ modal, dialog, chooseFile, add, name, project, update, id, projects, profile, mode, settings, savePreferences,
   enter, history, labels, date, download, health, active, change, onOpenAutoFocus, onCloseAutoFocus }) {
   const inputId = useId()
   const hintId = useId()
@@ -57,8 +58,7 @@ function DialogFrame({ modal, dialog, chooseFile, add, name, project, rename, up
       field.reportValidity()
       return
     }
-    if (modal === 'Settings') rename(value)
-    else update(id, p => ({ ...p, name: value }))
+    update(id, p => ({ ...p, name: value }))
     dialog('')
   }
 
@@ -101,11 +101,12 @@ function DialogFrame({ modal, dialog, chooseFile, add, name, project, rename, up
               </form>
             </>
           )}
-          {(modal === 'Settings' || modal === 'Rename pipeline') && (
+          {modal === 'Settings' && <ProfileSettings {...{ profile, mode, settings, labels }} onSave={savePreferences} onCancel={() => dialog('')} />}
+          {modal === 'Rename pipeline' && (
             <form className="studio-dialog-form" onSubmit={submitName}>
-              <label className="studio-dialog-label" htmlFor={inputId}>{modal === 'Settings' ? 'Display name' : 'Pipeline name'}</label>
+              <label className="studio-dialog-label" htmlFor={inputId}>Pipeline name</label>
               <input className="studio-dialog-input" id={inputId} name="label" required maxLength={72}
-                defaultValue={modal === 'Settings' ? name : project?.name || ''}
+                defaultValue={project?.name || ''}
                 onInput={e => e.currentTarget.setCustomValidity('')} />
               <SessionNote />
               <div className="studio-dialog-actions">
