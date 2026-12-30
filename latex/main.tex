@@ -22,29 +22,16 @@
 \smallskip\textsc{Ayan Khan}\quad $\cdot$ \quad Grae Z research engineering \quad $\cdot$ \quad December 2026\par}
 \vspace{12pt}
 \section{What a researcher needs to verify}
-A protocol can give two correct numbers for two different questions. In this example, a researcher wants the enrollment target. Searching for participants finds both the study total and the number in each group.
-\panel{Sample size\hfill{\normalfont\sffamily\small Sample protocol, page 2}}{The study will enroll \textbf{120 participants in total}, with \textbf{60 participants per group}.}
+The sample protocol lists \textbf{120 participants in total} and \textbf{60 per group}. Both numbers appear in the same sentence. To verify enrollment, the reviewer needs to see which number refers to the whole study.
 \begin{center}
-\begin{tikzpicture}[font=\sffamily\small]
-\foreach \x/\n/\l/\d in {0/120/Planned enrollment/Count everyone in the study.,8.6/60/Group size/Count only one group.}{
-\node[anchor=west,text=sea] at (\x,0) {\LARGE\bfseries \n};
-\node[anchor=west,align=left] at (\x+1.6,0) {\textbf{\l}\\\d};}
-\draw[mineral!60] (7.9,-.55)--(7.9,.55);
-\end{tikzpicture}
+\setlength{\fboxsep}{0pt}\color{mineral!60}\fbox{\includegraphics[width=.925\linewidth]{review.png}}
 \end{center}
-I built Clinical ARM to keep the source page beside the proposed answer. The reviewer can check the wording, correct a value or leave it unknown. The original output stays available for comparison after review.
+{\small\sffamily\color{slate}\textbf{Studio v7 preview.} I entered 120 manually and attached the highlighted sentence from page 2 of the synthetic protocol. The reviewer can save the correction or leave the field unknown.\par}
 \section{What fine-tuning changed}
 On ten protocols, the base model produced malformed JSON in 124 of 130 attempts. The v3 adapter brought that number down to three. Choosing the right passage proved harder. Of the 96 values the system returned, only 23 matched the reference exactly.
 \panel{Why I kept v3}{The weighted v4 adapter returned one fewer exact answer and took longer per document. I kept v3 for supervised review. Neither adapter recovered a complete eligibility list in the benchmark.}
-\section*{Running Studio locally}
-\begingroup\renewcommand{\arraystretch}{1.35}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lp{.757\linewidth}@{}}\toprule
-\textbf{Inputs} & Public or authorized PDFs and UTF-8 text. Scans need OCR before upload.\\
-\textbf{Deployment} & Docker Compose on localhost. The first run downloads the base weights. Inference runs on the local CPU.\\
-\textbf{Review} & The reviewer can reopen a saved review against the same document. Studio checks the document fingerprint.\\\bottomrule
-\end{tabular*}
-\endgroup\par\bigskip
-\textbf{Why process one field at a time?} A researcher can rerun a single question without repeating the other twelve. Each prompt carries only the passages selected for that question. The trade-off is that a missed heading or a page break can hide a condition the model needs. Page 5 shows how this happened in an oncology protocol.
+\par\medskip\textbf{Local setup.}
+Docker Compose runs Studio on the local CPU after the first download of model weights. Upload an authorized PDF or UTF-8 text file. Scans need OCR first. Export review decisions before refreshing.
 \footline{\href{https://github.com/ThunderKhan/clinical-arm}{Source code and setup}\hfill Research prototype for supervised use\qquad Page 1 of 5}
 \newpage
 \topline{SYSTEM ARCHITECTURE}{02}
@@ -162,31 +149,23 @@ v4 weighted & 126 & 95 & 22 & 23.16\% & 17.89\% & 20.18\% & 667.0 s\\\bottomrule
 \topline{PROTOCOL REVIEW}{05}
 \titleline{When the right page gives the wrong answer}
 \section{Two protocols exposed a gap in the checks}
-I ran Studio v6 on two protocols from the reserved retrieval set. Studio filled 19 of 28 fields (67.9\%). Reading the cited pages showed why that count alone says little about accuracy.
+Studio v6 filled 19 of 28 fields (67.9\%) on two reserved protocols. I checked the cited pages.
 \begin{center}
-\renewcommand{\arraystretch}{1.27}
+\renewcommand{\arraystretch}{1.07}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrp{.37\linewidth}@{}}\toprule
 \textbf{Protocol} & Pages & Filled & Time & \textbf{What the reviewer found}\\\midrule
-\href{https://cdn.clinicaltrials.gov/large-docs/82/NCT01994382/Prot_000.pdf}{NCT01994382} & 145 & 11/14 & 548 s & The exclusions field contained only the sentence introducing the list.\\
+\href{https://cdn.clinicaltrials.gov/large-docs/82/NCT01994382/Prot_000.pdf}{NCT01994382} & 145 & 11/14 & 548 s & Only the introduction to the exclusion list appeared.\\
 \rowcolor{mist}\href{https://cdn.clinicaltrials.gov/large-docs/44/NCT03297944/Prot_SAP_001.pdf}{NCT03297944} & 7 & 8/14 & 318 s & The secondary endpoint was the study title.\\\bottomrule
 \end{tabular*}
 \end{center}
-\begin{center}
-\begin{tikzpicture}[font=\sffamily\small]
-\node[draw=mineral,rounded corners=4pt,fill=mist,text width=7.35cm,inner sep=9pt,minimum height=2.2cm] (a) at (0,0){\textbf{Introduction on page 16}\\[4pt]The protocol says that any one of the conditions below excludes a patient.};
-\node[draw=mineral,rounded corners=4pt,text width=7.35cm,inner sep=9pt,minimum height=2.2cm] (b) at (9.2,0){\textbf{First criterion on page 17}\\[4pt]The numbered list starts here. Its first item names diagnoses and an exception.};
-\draw[->,>=stealth,sea,very thick] (a)--(b);
-\end{tikzpicture}
-\end{center}
-\capline{6}{NCT01994382, paraphrased. The page break separates the rule from the conditions it refers to. A reviewer needs both pages to judge the first item.}
+In NCT01994382, page 16 introduces the exclusions. The first condition and its exception appear on page 17. In the shorter protocol, about 72 people enter screening and up to 24 complete the study. Neither number alone establishes enrollment.
 \section{What changed in Studio v7}
-I added checks for introductory sentences and cover labels, stopped titles at adjacent metadata and tightened the rules for enrollment totals. The second protocol illustrates the risk of guessing a sample size. It describes about 72 people entering screening and up to 24 completing the study. Those numbers answer different questions.
-
-These two cases guided the changes. A repeat run can catch a regression. Measuring accuracy now requires different protocols with independently reviewed answers.
+I added checks for list introductions and cover labels, stopped titles at adjacent metadata and tightened the rules for enrollment totals. These cases guided the changes. Measuring accuracy requires independent protocols.
+\begin{center}
+\setlength{\fboxsep}{0pt}\color{mineral!60}\fbox{\includegraphics[width=.925\linewidth]{studio.png}}
+\end{center}
+\capline{6}{Studio v7 preview. Choose a model and set how Studio displays citations and missing fields.}
 \section{Where to invest the next annotation budget}
-An offline audit covered 403 PDFs from 398 studies linked to CHIA and Leaf. Of 14,234 pages, 1,631 went through OCR and 61 still needed inspection. On 189 reserved studies, section retrieval covered 974 of 1,235 candidate criteria. It missed every candidate in 50 studies.
-
-I would start with those 50 studies. Reviewers should record each condition with its parent heading, exceptions and page span. I would score individual criteria and complete lists separately, then measure how long reviewers take to correct each record.
-\panel{Before closing Studio}{Export review decisions before refreshing. Optional browser history saves completed runs and excerpts on the device. It excludes the original PDF and review decisions. Keep history off on shared machines.}
+Across 403 PDFs from 398 studies linked to CHIA and Leaf, 1,631 of 14,234 pages needed OCR. Of those, 61 still needed inspection. Retrieval covered 974 of 1,235 candidate criteria across 189 reserved studies but missed every candidate in 50 studies. I would start there, recording each condition with its heading, exceptions and page span.
 \footline{\href{https://github.com/ThunderKhan/clinical-arm/blob/main/docs/STUDIO.md}{Studio guide}\qquad \href{https://github.com/ThunderKhan/clinical-arm/blob/main/docs/RESULTS.md}{Field results}\qquad \href{https://github.com/ThunderKhan/clinical-arm/blob/main/docs/V4.md}{Benchmark instructions}\hfill Research use only}
 \end{document}
