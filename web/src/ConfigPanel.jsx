@@ -65,9 +65,9 @@ function SwitchRow({ label, description, checked, onChange }) {
 
 export default function ConfigPanel({ mode, change, settings, setSettings, health, field, setField, labels, title }) {
   const options = [
-    ['evidence', 'Show citations', 'Display links to supporting protocol text and page numbers.'],
-    ['unknown', 'Show missing fields', 'Display fields that are missing, ambiguous or unsupported by the document.'],
-    ['summary', 'Study summary', 'Display a readable summary alongside the structured results.'],
+    ['evidence', 'Show citations', 'Link values to source quotes and page numbers.'],
+    ['unknown', 'Show missing fields', 'Show fields marked unknown, including ambiguous or unsupported values.'],
+    ['summary', 'Study summary', 'Show extracted values in a labeled summary.'],
   ]
   const selectedField = field ? title(field) : 'All fields'
   const modelStatus = health?.ready === true ? 'Model loaded' : health?.ready === false ? 'Preview only' : 'Status unavailable'
@@ -76,7 +76,7 @@ export default function ConfigPanel({ mode, change, settings, setSettings, healt
     <section className="config-panel" aria-label="Configure extraction">
       <div className="cp-heading">
         <h2>Configure extraction</h2>
-        <p>Choose a model, select extraction fields and set your result display preferences.</p>
+        <p>Choose the model and fields to extract.</p>
       </div>
 
       <ConfigSection label="Model" icon={Cpu} initialOpen hint={<ModelLabel model={mode}>{labels[mode]}</ModelLabel>}>
@@ -96,8 +96,8 @@ export default function ConfigPanel({ mode, change, settings, setSettings, healt
         )}
       </ConfigSection>
 
-      <ConfigSection label="Extraction features" icon={SlidersHorizontal} initialOpen>
-        <p className="cp-helper">These switches change the result display, not the model inference.</p>
+      <ConfigSection label="Result display" icon={SlidersHorizontal} initialOpen>
+        <p className="cp-helper">Display only. Does not change extraction.</p>
         <div className="cp-switch-list">
           {options.map(([key, label, description]) => (
             <SwitchRow key={key} label={label} description={description}
@@ -124,7 +124,7 @@ export default function ConfigPanel({ mode, change, settings, setSettings, healt
             <ChevronDown aria-hidden="true" />
           </span>
         </label>
-        <p className="cp-helper">Select one field for a faster run on CPU.</p>
+        <p className="cp-helper">Choose one field for a faster CPU run.</p>
       </ConfigSection>
 
       <ConfigSection label="Retrieval" icon={Search}>
@@ -138,7 +138,7 @@ export default function ConfigPanel({ mode, change, settings, setSettings, healt
       <ConfigSection label="Settings" icon={Settings2} hint={modelStatus}>
         <dl className="cp-metadata">
           <div><dt>Local model</dt><dd>{modelStatus}</dd></div>
-          <div><dt>Model</dt><dd>{health?.model || 'Not reported'}</dd></div>
+          <div><dt>Model</dt><dd>{health?.model ? <ModelLabel model="base">{health.model}</ModelLabel> : 'Not reported'}</dd></div>
           <div><dt>Revision</dt><dd className="cp-identifier">{health?.revision || 'Not reported'}</dd></div>
           <div><dt>Inference</dt><dd>Local CPU · 256 new tokens per field</dd></div>
         </dl>

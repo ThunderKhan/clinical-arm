@@ -230,12 +230,12 @@ def stream_runs(pages, fields, variants, tokenizer, model, busy):
 
 def create_app(tokenizer, model):
     app = FastAPI(title="Clinical ARM", version="0.1.0", docs_url="/swagger",
-                  description="Local clinical protocol extraction and evidence review. "
+                  description="Extract clinical trial fields and source evidence on this machine. "
                               "Use authorized, de-identified documents. Outputs require human review.")
     busy = Lock()
 
     @app.get("/health", summary="Check local model readiness",
-             description="Returns the pinned model, adapter and supported extraction fields. "
+             description="Returns the model, adapter, supported fields and readiness. "
                          "A preview server reports ready=false and cannot run extraction.",
              responses={200: {"content": {"application/json": {"schema": {
                  "type": "object", "properties": {
@@ -273,7 +273,7 @@ def create_app(tokenizer, model):
         return {"pages": [" ".join(page.split()) for page in pages], **text_quality(pages), **({"suggestions": hints} if hints else {})}
 
     @app.post("/extract", summary="Extract clinical trial fields",
-              description="Supply pasted text or one PDF/TXT file, a model variant, and optionally a single field. "
+              description="Provide text or one PDF/TXT file and choose a model variant. Omit field to extract all fields. "
                           "Set stream=true for newline-delimited JSON progress. Model output is unreviewed.",
               responses={200: {"description": "Completed extraction or streamed progress",
                   "content": {"application/json": {"schema": {"type": "object", "properties": {

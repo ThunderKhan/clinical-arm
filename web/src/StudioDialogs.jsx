@@ -1,4 +1,4 @@
-import React, { useId, useRef } from 'react'
+import React, { useId, useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { Check, ChevronRight, ClipboardList, Cpu, Download, FileText, FileUp, History, X } from 'lucide-react'
 import { EmptyState } from './vendor/affectui/empty-state-clean'
@@ -9,30 +9,33 @@ import { ModelLabel, ModelMark } from './ModelBrand'
 const plural = (count, word) => count + ' ' + word + (count === 1 ? '' : 's')
 
 const descriptions = {
-  'Add document': 'Select a protocol file or paste its text for local review.',
-  'Settings': 'Manage your local profile and workspace preferences.',
-  'Rename pipeline': 'Change how this pipeline is named in your workspace.',
-  'Documents': 'Open a pipeline to view its documents and source-backed results.',
-  'Usage': 'Review completed extraction runs from this session.',
-  'Models': 'Select the model for the current pipeline or the next analysis.',
+  'Add document': 'Choose a PDF or TXT file, or paste protocol text.',
+  'Settings': 'Profile and preferences for this browser.',
+  'Rename pipeline': 'Only this pipeline’s name changes.',
+  'Documents': 'Open a pipeline and its staged documents.',
+  'Usage': 'Export completed extraction runs as JSON.',
+  'Models': 'Choose a model for the current pipeline or next analysis.',
 }
 
 const modelDescription = {
-  v3: 'Fine-tuned for clinical protocols with source evidence.',
-  base: 'Original instruction model without fine-tuning.',
+  v3: 'Fine-tuned to extract clinical protocol fields and source evidence.',
+  base: 'Original Qwen instruction model, without the clinical adapter.',
   both: 'Compare the original and fine-tuned outputs on the same document.',
 }
 
 function SessionNote() {
   return <p className="studio-session-note">
-    Workspace files and results stay in this tab until you refresh or close it. Export results first.
+    Documents and review decisions remain in this tab. Export your work before closing or refreshing. Save run history in Settings if you need it later.
   </p>
 }
 
-function DialogFrame({ modal, dialog, chooseFile, add, name, project, update, id, projects, profile, mode, settings, savePreferences,
+function DialogFrame({ modal, dialog, chooseFile, add, name, project, update, id, projects, profile, mode, settings, savePreferences, rememberHistory, historyLoading, historySaveStatus, clearHistory, running,
   enter, history, labels, date, download, health, active, change, onOpenAutoFocus, onCloseAutoFocus }) {
   const inputId = useId()
   const hintId = useId()
+  const [confirmClear, setConfirmClear] = useState(false)
+  const [clearing, setClearing] = useState(false)
+  const [clearError, setClearError] = useState('')
 
   function openPipeline(pipeline) {
     enter(pipeline)
@@ -102,7 +105,7 @@ function DialogFrame({ modal, dialog, chooseFile, add, name, project, update, id
               </form>
             </>
           )}
-          {modal === 'Settings' && <ProfileSettings {...{ profile, mode, settings, labels }} onSave={savePreferences} onCancel={() => dialog('')} />}
+          {modal === 'Settings' && <ProfileSettings {...{ profile, mode, settings, labels, rememberHistory }} onSave={savePreferences} onCancel={() => dialog('')} />}
           {modal === 'Rename pipeline' && (
             <form className="studio-dialog-form" onSubmit={submitName}>
               <label className="studio-dialog-label" htmlFor={inputId}>Pipeline name</label>
@@ -112,7 +115,7 @@ function DialogFrame({ modal, dialog, chooseFile, add, name, project, update, id
               <SessionNote />
               <div className="studio-dialog-actions">
                 <button type="button" className="studio-dialog-secondary" onClick={() => dialog('')}>Cancel</button>
-                <button type="submit" className="black studio-dialog-primary">Save</button>
+                <button type="submit" className="black studio-dialog-primary">Rename</button>
               </div>
             </form>
           )}
@@ -145,16 +148,16 @@ function DialogFrame({ modal, dialog, chooseFile, add, name, project, update, id
           )}
           {modal === 'Usage' && (
             <>
-              <p className="studio-dialog-count">{history.length} completed runs this session. {history.length > 0 && 'Select a run to download its JSON.'}</p>
+              <p className="studio-dialog-count">{historyLoading ? 'Loading saved runs…' : `${plural(history.length, 'completed run')}${rememberHistory ? (historySaveStatus === 'saved' ? ' · saved on this browser' : historySaveStatus === 'saving' ? ' · saving…' : ' · saving enabled') : ' this session'}`}</p>
               {!history.length ? (
-                <EmptyState className="studio-empty-state" title="No completed runs yet"
-                  text="Finished extraction runs will appear here with downloadable JSON." icon={<History />} />
+                <EmptyState className="studio-empty-state" title={historyLoading ? 'Loading history…' : 'No completed runs yet'}
+                  text={historyLoading ? 'Opening local run history.' : 'Run extraction to export its JSON here.'} icon={<History />} />
               ) : (
                 <div className="studio-dialog-list">
                   {history.map((h, i) => (
                     <button type="button" className="studio-dialog-entry" key={i}
                       aria-label={h.name + ' · ' + labels[h.mode] + ' · ' + date(h.time)}
-                      title="Download run JSON"
+                      title="Export run JSON"
                       onClick={() => download(new Blob([JSON.stringify(h.runs, null, 2)]), 'run.json')}>
                       <span className="studio-dialog-glyph"><ClipboardList aria-hidden="true" /></span>
                       <span className="studio-dialog-entry-copy">
@@ -166,7 +169,23 @@ function DialogFrame({ modal, dialog, chooseFile, add, name, project, update, id
                   ))}
                 </div>
               )}
-              <SessionNote />
+              {history.length > 0 && <div className="history-clear">
+                {!confirmClear ? <button type="button" className="studio-dialog-secondary" disabled={running || historyLoading}
+                  onClick={() => { setConfirmClear(true); setClearError('') }}>Clear run history</button> : <>
+                  <p>Remove {plural(history.length, 'run')} from Usage{rememberHistory ? ' and this browser’s saved history' : ''}? This does not remove results in open pipelines. Export any runs you want to keep first.</p>
+                  <div className="studio-dialog-actions">
+                    <button type="button" className="studio-dialog-secondary" disabled={clearing} onClick={() => setConfirmClear(false)}>Cancel</button>
+                    <button type="button" className="studio-dialog-secondary history-danger" disabled={clearing || running} onClick={async () => {
+                      setClearing(true); setClearError('')
+                      try { await clearHistory(); setConfirmClear(false) }
+                      catch { setClearError('Could not clear run history. Your runs are still available.') }
+                      finally { setClearing(false) }
+                    }}>{clearing ? 'Clearing…' : 'Clear history'}</button>
+                  </div>
+                </>}
+                {clearError && <p className="profile-error" role="alert">{clearError}</p>}
+              </div>}
+              <p className="studio-session-note">{rememberHistory ? (historySaveStatus === 'error' ? 'Could not save history. Export runs before closing.' : 'Run history stays in this browser. Clear it before sharing this device.') : 'Run history is session-only. Enable saving in Settings to keep completed runs after a restart.'}</p>
             </>
           )}
           {modal === 'Models' && (

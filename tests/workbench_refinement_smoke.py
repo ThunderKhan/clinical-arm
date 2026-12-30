@@ -242,7 +242,7 @@ def check_configuration_and_code(page, url):
     code.get_by_role('button', name='Copy code', exact=True).click()
     expect(code.get_by_role('button', name='Copied', exact=True)).to_be_visible()
     assert page.evaluate('navigator.clipboard.readText()') == command
-    expect(code.get_by_role('link', name='Open API documentation')).to_have_attribute('href', '/docs')
+    expect(code.get_by_role('link', name='Open API reference')).to_have_attribute('href', '/docs')
     capture(page, 'workbench-code.png')
     expect(page.get_by_role('button', name='Preview only', exact=True)).to_be_disabled()
     print('PASS real configuration: accessible tabs, model radios, switches/compare/field, exact local API command and clipboard')
@@ -278,7 +278,7 @@ def check_empty_dialogs_and_add(page):
     settings.get_by_role('textbox', name='First name', exact=True).fill('Synthetic')
     settings.get_by_role('textbox', name='Last name (optional)').fill('Research')
     capture(page, 'workbench-settings.png')
-    settings.get_by_role('button', name='Save', exact=True).click()
+    settings.get_by_role('button', name='Save settings', exact=True).click()
     expect(settings).to_have_count(0)
     expect(side.get_by_role('button', name='Synthetic Research Workspace', exact=True)).to_be_visible()
     side.get_by_role('button', name='Add document', exact=True).click()
@@ -313,7 +313,7 @@ def check_empty_dialogs_and_add(page):
     page.keyboard.press('Enter')
     rename = dialog(page, 'Rename pipeline')
     rename.get_by_role('textbox', name='Pipeline name').fill('Synthetic testing pipeline')
-    rename.get_by_role('button', name='Save', exact=True).click()
+    rename.get_by_role('button', name='Rename', exact=True).click()
     expect(page.get_by_role('navigation', name='Pipeline breadcrumb')).to_contain_text('Synthetic testing pipeline')
     page.get_by_role('button', name='Add doc', exact=True).click()
     add = dialog(page, 'Add document')
@@ -401,7 +401,7 @@ def check_manual_review(page, fields):
     upload = review.get_by_label('Resume saved review')
     bad_record = {**record, 'sha256': '0' * 64}
     upload.set_input_files({'name': 'wrong.json', 'mimeType': 'application/json', 'buffer': json.dumps(bad_record).encode()})
-    expect(review.get_by_role('alert')).to_have_text('Choose a valid review exported for this exact document.')
+    expect(review.get_by_role('alert')).to_have_text('Choose a review JSON exported for this same document.')
     upload.set_input_files({'name': filename, 'mimeType': 'application/json', 'buffer': data})
     expect(review).to_contain_text(f'2 of {total} reviewed')
     filter_review(review, 'Reviewed')
@@ -562,7 +562,7 @@ def check_synthetic_results(context, url, health):
     assert json.loads(after_review) == runs
     sidebar(page).get_by_role('button', name='Usage', exact=True).click()
     usage = dialog(page, 'Usage')
-    expect(usage).to_contain_text('1 completed runs this session')
+    expect(usage).to_contain_text('1 completed run this session')
     capture(page, 'workbench-synthetic-usage.png')
     _, history = download_bytes(page, usage.get_by_role('button', name=re.compile(r'^healthcare-parse\.pdf')))
     assert json.loads(history) == runs

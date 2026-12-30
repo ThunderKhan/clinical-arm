@@ -61,8 +61,7 @@ requests to the local server. Rebuild and restart to serve changes on port 3000.
 5. Export JSON before refreshing. The export includes full completed runs,
    even for fields hidden in the view. Usage lists completed runs in this tab.
 
-The workspace is single-user. Uploaded documents, extraction results and review decisions stay in memory; refreshing or closing clears them. Settings can save your first and last name, resized avatar and default display/model preferences in this browser only. Removing a pipeline leaves its completed runs in Usage until
-refresh. Use authorized, de-identified documents only. Keep the service on
+The workspace is single-user. Uploaded documents and review decisions stay in memory; refreshing or closing clears them. Settings saves your first and last name, resized avatar and default display/model preferences in this browser only. **Save run history on this browser** is off by default. When enabled, completed runs (file name, selected model, time, extracted values and evidence excerpts) are stored locally in IndexedDB and restored in Usage after refresh or restart. No document bytes or review decisions are stored. Saved runs may contain sensitive text; enable this only on a trusted device and clear history before sharing it. Clear run history asks for confirmation; turning off saving removes stored copies but retains the current session list. Removing a pipeline leaves its completed runs in Usage. Export important runs before clearing browser storage. Use authorized, de-identified documents only. Keep the service on
 localhost. Model outputs are research suggestions and require human review.
 
 ## Studio section checks

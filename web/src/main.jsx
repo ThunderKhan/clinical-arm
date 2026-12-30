@@ -38,6 +38,7 @@ import './workbench.css'
 import { WorkbenchDropdown, TooltipButton, WorkspaceTooltipProvider } from './WorkbenchControls'
 import './home.css'
 import { MODEL_LABELS as labels, ModelLabel } from './ModelBrand'
+import { readRunHistory, storeRunHistory, clearRunHistory, combineRunHistory } from './runHistory'
 
 const title = (s) =>
   s === 'nct_id' ? 'NCT ID' : s.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase())
@@ -122,12 +123,54 @@ function App() {
   const [mode, select] = useState(preferences.mode),
     [field, setField] = useState(''),
     [history, log] = useState([]),
+    [rememberHistory, setRememberHistory] = useState(preferences.rememberHistory),
+    [historyLoading, setHistoryLoading] = useState(preferences.rememberHistory),
+    [historySaveStatus, setHistorySaveStatus] = useState('idle'),
     [profile, setProfile] = useState(preferences.profile)
   const name = fullName(profile)
   const [mobile, flip] = useState(false)
   const picker = useRef(),
-    controller = useRef()
+    controller = useRef(), historyQueue = useRef(Promise.resolve())
   const active = project?.mode || mode
+  function historyTask(task) {
+    const next = historyQueue.current.catch(() => {}).then(task)
+    historyQueue.current = next
+    return next
+  }
+  useEffect(() => {
+    if (!rememberHistory) { setHistoryLoading(false); return }
+    let active = true
+    setHistoryLoading(true)
+    historyTask(readRunHistory).then(rows => {
+      if (active) log(current => combineRunHistory(current, rows))
+    }).catch(() => { if (active) fail('Could not open saved run history. Runs in this tab are still available.') })
+      .finally(() => { if (active) setHistoryLoading(false) })
+    return () => { active = false }
+  }, [rememberHistory])
+  useEffect(() => {
+    if (!rememberHistory || historyLoading || !history.length) { setHistorySaveStatus('idle'); return }
+    let active = true
+    setHistorySaveStatus('saving')
+    historyTask(() => storeRunHistory(history)).then(() => { if (active) setHistorySaveStatus('saved') })
+      .catch(() => { if (active) { setHistorySaveStatus('error'); fail('Could not save run history. Export your runs before closing this tab.') } })
+    return () => { active = false }
+  }, [rememberHistory, historyLoading, history])
+  async function savePreferences(next) {
+    const old = { profile, mode, settings, rememberHistory }
+    if (!writePreferences(next)) throw Error('Browser storage is unavailable. Settings were not saved.')
+    if (rememberHistory && !next.rememberHistory) {
+      try { await historyTask(clearRunHistory) }
+      catch { writePreferences(old); throw Error('Could not remove saved runs. Run history remains enabled.') }
+    }
+    setProfile(next.profile); select(next.mode); setSettings(next.settings)
+    setRememberHistory(next.rememberHistory)
+    dialog('')
+  }
+  async function clearHistory() {
+    if (running) throw Error('Wait for extraction to finish before clearing history.')
+    if (rememberHistory) await historyTask(clearRunHistory)
+    log([])
+  }
   function update(key, fn) {
     setProjects((prev) => prev.map((p) => (p.id === key ? fn(p) : p)))
   }
@@ -168,7 +211,7 @@ function App() {
   function addFiles(files) {
     if (!files.length) return
     if (files.some(file => validateFile(file))) {
-      fail('Choose nonempty PDF or TXT files up to 25 MiB each.')
+      fail('Select a nonempty PDF or UTF-8 TXT file, up to 25 MiB.')
       return
     }
     fail('')
@@ -194,7 +237,7 @@ function App() {
   }
   function save() {
     if (!doc?.result?.done) {
-      fail('Complete a run to export results.')
+      fail('Run extraction to export results as JSON.')
       return
     }
     download(
@@ -322,7 +365,7 @@ function App() {
           }
           if (e.event === 'complete') {
             commit({ done: true, runs: e.runs })
-            log((list) => [{ name: doc.file.name, mode: active, time: Date.now(), runs: e.runs }, ...list])
+            log((list) => [{ id: crypto.randomUUID(), name: doc.file.name, mode: active, time: Date.now(), runs: e.runs }, ...list])
           }
         }
       }
@@ -450,7 +493,7 @@ function App() {
                       {searching && (
                         <input
                           autoFocus type="search" aria-label="Search overview pipelines"
-                          placeholder="Search pipelines"
+                          placeholder="Search pipelines by name"
                           value={query}
                           onChange={(e) => search(e.target.value)}
                         />
@@ -512,7 +555,7 @@ function App() {
                         <Drop
                           label={<><Ellipsis aria-hidden="true" /><span className="research-sr-only">Actions for {p.name}</span></>}
                           plain
-                          items={p.id === 0 ? ['Open sample'] : ['Open', 'Remove from session']}
+                          items={p.id === 0 ? ['Open sample'] : ['Open', 'Remove pipeline from session']}
                           onSelect={(i) =>
                             i ? setProjects((items) => items.filter((x) => x !== p)) : enter(p)
                           }
@@ -559,8 +602,8 @@ function App() {
                 <button className="mobile" onClick={() => flip(!mobile)} aria-pressed={mobile}>
                   {mobile ? 'Analysis' : 'Document'}
                 </button>
-                {running ? <button className="black" onClick={run}><Square /> Stop</button>
-                  : health?.ready === true ? <button className="black" onClick={run}><Play /> Run</button>
+                {running ? <button className="black" title="Stop receiving extraction results" onClick={run}><Square /> Stop</button>
+                  : health?.ready === true ? <button className="black" title="Extract fields from the current document" onClick={run}><Play /> Run</button>
                   : <button disabled title={modelStatus}>{health?.ready === false ? 'Preview only' : modelStatus}</button>}
               </div>
             </div>
@@ -610,16 +653,13 @@ function App() {
       {modal && <StudioDialogs
         modal={modal} dialog={dialog} chooseFile={chooseFile} add={add}
         name={name} project={project} update={update} id={id}
-        profile={profile} mode={mode} settings={settings} savePreferences={next => {
-          setProfile(next.profile); select(next.mode); setSettings(next.settings)
-          dialog('')
-          if (!writePreferences(next)) fail('Profile updated for this session. Browser storage is unavailable.')
-        }}
+        profile={profile} mode={mode} settings={settings} rememberHistory={rememberHistory}
+        savePreferences={savePreferences} historyLoading={historyLoading} historySaveStatus={historySaveStatus} clearHistory={clearHistory} running={running}
         projects={projects} enter={enter} history={history} labels={labels} date={date}
         download={download} health={health} active={active} change={change}
       />}
       {error && (
-        <button className="notice" onClick={() => fail('')}>
+        <button className="notice" aria-label={'Dismiss error: ' + error} onClick={() => fail('')}>
           {error}
           <X />
         </button>

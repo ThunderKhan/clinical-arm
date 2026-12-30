@@ -13,11 +13,12 @@ export function readPreferences(storage) {
       profile: { firstName: cleanName(data.profile?.firstName, DEFAULT_PROFILE.firstName),
         lastName: cleanName(data.profile?.lastName), avatar: validAvatar(data.profile?.avatar) ? data.profile.avatar : '' },
       mode: allowedModels.has(data.mode) ? data.mode : 'v3',
+      rememberHistory: data.rememberHistory === true,
       settings: Object.fromEntries(Object.entries(DEFAULT_DISPLAY).map(([key, initial]) =>
         [key, typeof data.settings?.[key] === 'boolean' ? data.settings[key] : initial])),
     }
   } catch {
-    return { profile: { ...DEFAULT_PROFILE }, mode: 'v3', settings: { ...DEFAULT_DISPLAY } }
+    return { profile: { ...DEFAULT_PROFILE }, mode: 'v3', settings: { ...DEFAULT_DISPLAY }, rememberHistory: false }
   }
 }
 

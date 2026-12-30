@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react'
+import React, { useId, useRef, useState } from 'react'
 import { DEFAULT_AVATAR, prepareAvatar } from './profile'
 import { ModelLabel } from './ModelBrand'
 import { WorkbenchDropdown } from './WorkbenchControls'
@@ -7,11 +7,15 @@ const options = [
   ['evidence', 'Show citations'], ['unknown', 'Show missing fields'], ['summary', 'Study summary'],
 ]
 
-export default function ProfileSettings({ profile, mode, settings, labels, onSave, onCancel }) {
+export default function ProfileSettings({ profile, mode, settings, labels, rememberHistory, onSave, onCancel }) {
+  const historyNoteId = useId()
   const [draft, setDraft] = useState(profile)
   const [defaultModel, setDefaultModel] = useState(mode)
   const [display, setDisplay] = useState(settings)
   const [busy, setBusy] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [remember, setRemember] = useState(rememberHistory)
+  const [saveError, setSaveError] = useState('')
   const [error, setError] = useState('')
   const fileInput = useRef(null), request = useRef(0)
   const changeName = (key, value) => setDraft(p => ({ ...p, [key]: value }))
@@ -29,11 +33,14 @@ export default function ProfileSettings({ profile, mode, settings, labels, onSav
     request.current++; setBusy(false); setError('')
     setDraft(p => ({ ...p, avatar: '' }))
   }
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault()
-    if (busy || !draft.firstName.trim()) return
-    onSave({ profile: { ...draft, firstName: draft.firstName.trim(), lastName: draft.lastName.trim() },
-      mode: defaultModel, settings: display })
+    if (busy || saving || !draft.firstName.trim()) return
+    setSaving(true); setSaveError('')
+    try { await onSave({ profile: { ...draft, firstName: draft.firstName.trim(), lastName: draft.lastName.trim() },
+      mode: defaultModel, settings: display, rememberHistory: remember }) }
+    catch (e) { setSaveError(e.message || 'Could not save settings.') }
+    finally { setSaving(false) }
   }
   return <form className="studio-dialog-form profile-settings" onSubmit={submit}>
     <section aria-labelledby="profile-heading" className="profile-section">
@@ -71,11 +78,18 @@ export default function ProfileSettings({ profile, mode, settings, labels, onSav
     </section>
     <section className="profile-section profile-privacy" aria-labelledby="privacy-heading">
       <h3 id="privacy-heading">Privacy</h3>
-      <p>Your profile photo, name and display preferences are saved only in this browser. Documents and extraction results remain in the current session. Export results before closing or refreshing.</p>
+      <p id={historyNoteId}>Saved runs include file names, extracted values and source excerpts. No document files or review decisions are saved. Enable only on a trusted device.</p>
+      <div className="profile-preferences">
+        <label>Save run history on this browser<input type="checkbox" role="switch" checked={remember}
+          aria-describedby={historyNoteId} onChange={e => setRemember(e.target.checked)} /></label>
+      </div>
+      <p>Your name, photo and preferences stay in this browser.</p>
+      {rememberHistory && !remember && <p className="profile-error">Saving will remove previously saved runs from this browser. Runs in this session stay available until you close or refresh.</p>}
+      {saveError && <p className="profile-error" role="alert">{saveError}</p>}
     </section>
     <div className="studio-dialog-actions">
       <button type="button" className="studio-dialog-secondary" onClick={onCancel}>Cancel</button>
-      <button type="submit" className="black studio-dialog-primary" disabled={busy || !draft.firstName.trim()}>Save</button>
+      <button type="submit" className="black studio-dialog-primary" disabled={busy || saving || !draft.firstName.trim()}>{saving ? 'Saving…' : 'Save settings'}</button>
     </div>
   </form>
 }
