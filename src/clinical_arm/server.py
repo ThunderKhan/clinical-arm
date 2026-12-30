@@ -28,13 +28,44 @@ FIELDS = ASSIGNMENT_FIELDS[1:]
 _pdf_lock = Lock()
 
 
-def pdf_pages(data):
+# Adobe Symbol encoding, restricted to the Windows private-use mirror.
+# https://www.unicode.org/Public/MAPPINGS/VENDORS/ADOBE/symbol.txt
+_SYMBOL = str.maketrans({0xF0B3: "≥", 0xF0A3: "≤", 0xF0B1: "±", 0xF0B7: "•"})
+
+
+def decode_symbols(page, text):
+    """Change only aligned Symbol spans. Never guess from nearby digits."""
+    if not any(chr(code) in text for code in _SYMBOL):
+        return text
+    try:
+        layout = page.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT)
+    except (RuntimeError, ValueError):
+        return text
+    spans = [span for block in layout["blocks"] for line in block.get("lines", [])
+             for span in line["spans"]]
+    if "".join(s["text"] for s in spans) != text.replace("\n", ""):
+        return text
+    result = list(text)
+    pos = 0
+    for span in spans:
+        value = span["text"]
+        while pos < len(text) and text[pos] == "\n":
+            pos += 1
+        if not text.startswith(value, pos):
+            return text
+        if re.fullmatch(r"(?:[A-Z]{6}\+)?Symbol(?:MT)?", span["font"]):
+            result[pos:pos + len(value)] = value.translate(_SYMBOL)
+        pos += len(value)
+    return "".join(result)
+
+
+def pdf_pages(data, *, studio=False):
     # PyMuPDF document reads must not overlap across concurrent review requests.
     with _pdf_lock:
-        return _read_pages(data)
+        return _read_pages(data, studio=studio)
 
 
-def _read_pages(data):
+def _read_pages(data, *, studio=False):
     try:
         with pymupdf.open(stream=data, filetype="pdf") as doc:
             if not doc.is_pdf or doc.needs_pass:
@@ -48,6 +79,8 @@ def _read_pages(data):
                 size += len(text)
                 if size > MAX_CHARS:
                     raise HTTPException(413, "Too much extracted text.")
+                if studio:
+                    text = decode_symbols(page, text)
                 # Mark missing glyphs in place. Deleting them can join numbers or IDs.
                 pages.append(text.replace("\x00", "\ufffd"))
             return pages
@@ -68,7 +101,7 @@ def document(text, file):
         if len(data) > MAX_BYTES:
             raise HTTPException(413, "File exceeds 25 MiB.")
         if suffix == ".pdf":
-            pages = pdf_pages(data)
+            pages = pdf_pages(data, studio=True)
         else:
             try:
                 pages = [data.decode("utf-8-sig")]
@@ -143,7 +176,7 @@ def extract(raw_pages, fields, variant, tokenizer, model, emit=None):
         display = " / ".join(value) if isinstance(value, list) else str(value)
         label = "NCT ID" if key == "nct_id" else key.replace("_", " ").capitalize()
         lines.append(f"{label} — {display}")
-    return dict(pipeline="studio-sections-v5", model=MODEL, revision=REVISION, adapted=adapted, variant=variant,
+    return dict(pipeline="studio-sections-v6", model=MODEL, revision=REVISION, adapted=adapted, variant=variant,
                 adapter_sha256=V3 if adapted else None, inference_seconds=elapsed,
                 extraction=values, details=results, unknown_fields=missing,
                 summary="\n".join(lines) or "No supported fields found.", **text_quality(pages))

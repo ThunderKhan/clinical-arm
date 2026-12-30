@@ -32,11 +32,17 @@ def recover(field, raw_pages, item):
         if field == "phase":
             if page > 5:
                 break
-            for line in raw.splitlines():
-                text = " ".join(line.split())
+            rows = [" ".join(line.split()) for line in raw.splitlines() if line.strip()]
+            for i, text in enumerate(rows):
+                # A table cell may be emitted on the line after its label.
+                if (i + 1 < len(rows) and re.fullmatch(
+                        r"(?:(?:clinical|study|trial) )?phase(?: of development)? *:", text, re.I)):
+                    text += " " + rows[i + 1]
                 match = _PHASE.fullmatch(text)
                 if match:
                     key = match[1].lower().replace(" ", "")
+                    roman = {"i": "1", "ii": "2", "iii": "3", "iv": "4"}
+                    key = re.sub(r"iv|i{1,3}", lambda m: roman[m[0]], key)
                     hits.setdefault(key, ([text], page, text))
             continue
         text = " ".join(raw.split())

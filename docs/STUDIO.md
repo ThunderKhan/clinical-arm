@@ -123,7 +123,7 @@ text layer. TXT uploads must be UTF-8 without null characters.
 
 ## Protocol sections
 
-Studio exports the pipeline identifier **studio-sections-v5**. It still runs the v3
+Studio exports the pipeline identifier **studio-sections-v6**. It still runs the v3
 adapter. The paired model scores in the report predate these application rules.
 
 - The reader keeps page numbers while skipping identified history and contents
@@ -133,8 +133,15 @@ adapter. The paired model scores in the report predate these application rules.
   parser requires a closing heading and declines uncertain lists such as
   numbering gaps, nested bullets or an item split across two pages. Check the
   original lead-in for group restrictions and whether all or any items apply.
-- Private font symbols can hide thresholds. Studio flags these pages and leaves
-  affected lists for manual review. Check the original before attaching a quote.
+- For PDF uploads Studio decodes ≥, ≤, ± and bullets from aligned Symbol or
+  SymbolMT spans using the [Adobe encoding](https://www.unicode.org/Public/MAPPINGS/VENDORS/ADOBE/symbol.txt).
+  Offsets refer to decoded text. Verify thresholds visually. Unresolved operators
+  still block automatic acceptance of the list.
+- Phase recovery accepts a label ending in a colon followed by a value on
+  the next nonempty line of the same page. Conflicting labels block recovery.
+- Therapeutic area and evidence can each be unwrapped from a single-element
+  array. The category must still be supported by the quote and vocabulary.
+  Pain alone does not determine a specialty.
 - A duration taken from a design label describes that label only. The citation
   includes the design sentence. Verify the visit schedule separately.
 - One fenced JSON object or one literal string in place of an excerpt array can
