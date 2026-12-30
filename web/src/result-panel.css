@@ -219,6 +219,25 @@
   line-height: 1.55;
   font-size: var(--type-body, 16px);
 }
+.rp-summary > .rp-summary-caption {
+  font-size: var(--type-support, 14px); color: var(--rp-secondary); margin: 0 0 10px;
+}
+.rp-summary-list {
+  border: 1px solid var(--rp-line); border-radius: 9px; overflow: hidden;
+  background: white;
+}
+.rp-summary-row { padding: 11px 13px; min-width: 0; }
+.rp-summary-row:not(:last-child) { border-bottom: 1px solid var(--rp-line); }
+.rp-summary-row dt { font-size: var(--type-caption, 12px); color: var(--rp-secondary); font-weight: 600; margin-bottom: 5px; }
+.rp-summary-row dd { font-size: var(--type-body, 16px); line-height: 1.45; overflow-wrap: anywhere; white-space: pre-wrap; }
+.rp-summary-row ul { margin: 0; padding-left: 19px; display: grid; gap: 6px; }
+.rp-summary-pages { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.rp-summary-pages button { display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border: 1px solid var(--rp-line); border-radius: 5px; background: var(--rp-surface); color: var(--rp-blue); font: inherit; font-size: var(--type-caption, 12px); cursor: pointer; }
+.rp-summary-pages button svg { width: 12px; height: 12px; }
+.rp-summary-pages button:focus-visible { outline: 2px solid var(--rp-focus); outline-offset: 2px; }
+.rp-summary-original { margin-top: 10px; }
+.rp-summary-original > summary { font-size: var(--type-support, 14px); color: var(--rp-secondary); cursor: pointer; }
+.rp-summary-original p { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--type-support, 14px); line-height: 1.5; padding: 8px 0 0; }
 .rp-fields { min-width: 0; display: grid; gap: 0; }
 .rp-section-title {
   display: flex;

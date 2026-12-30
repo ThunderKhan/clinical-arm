@@ -143,3 +143,7 @@ adapter. The paired model scores in the report predate these application rules.
 
 Use the field status and page evidence to distinguish rule-derived results
 from direct model matches. The output is a set of suggestions for review.
+
+## API reference
+
+Open `/docs` for the self-hosted [Scalar](https://github.com/scalar/scalar) API reference. It reads the live `/openapi.json` schema, includes local request testing and code samples, and loads its assets from the Studio build. The original Swagger UI remains at `/swagger` (its default upstream assets may require internet access). In preview mode, test `/health` and `/source` using fictional or authorized material; `/extract` returns 503 until a model is loaded. No remote proxy is configured for Scalar. If the frontend has not been built, `/docs` redirects to Swagger.

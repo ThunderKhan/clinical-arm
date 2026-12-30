@@ -63,6 +63,39 @@ function FieldCard({ field, item, settings, go, title }) {
   )
 }
 
+function StudySummary({ run, fields, settings, go, title }) {
+  const values = Object.entries(run.extraction || Object.fromEntries(fields.map(([key, item]) => [key, item.value])))
+  const supported = values.filter(([, value]) => value !== 'unknown' && value != null &&
+    (!Array.isArray(value) || value.length > 0) && value !== '')
+  const unknown = values.filter(([, value]) => value === 'unknown').length
+  return <details open className="rp-summary">
+    <summary><ChevronRight aria-hidden="true" /> Study summary</summary>
+    {supported.length ? <>
+      <p className="rp-summary-caption">{supported.length} extracted · {unknown} unknown. Verify the values against the protocol.</p>
+      <dl className="rp-summary-list">
+        {supported.map(([field, value]) => {
+          const item = run.details?.[field]
+          const pages = [...new Map((item?.evidence || []).map(ev => [ev.page, ev])).values()]
+          return <div className="rp-summary-row" key={field}>
+            <dt>{title(field)}</dt>
+            <dd>
+              {Array.isArray(value) ? <ul>{value.map((entry, index) => <li key={index}>{entry}</li>)}</ul>
+                : <span className={field === 'nct_id' ? 'rp-identifier' : undefined}>{String(value)}</span>}
+              {settings.evidence && pages.length > 0 && <div className="rp-summary-pages" aria-label="Source pages">
+                {pages.map(ev => <button type="button" key={ev.page} onClick={() => go({ ...ev })}
+                  aria-label={`${title(field)} summary source page ${ev.page}`}>Page {ev.page}<ArrowUpRight aria-hidden="true" /></button>)}
+              </div>}
+            </dd>
+          </div>
+        })}
+      </dl>
+      {run.summary && <details className="rp-summary-original">
+        <summary>Original summary text</summary><p>{run.summary}</p>
+      </details>}
+    </> : <p>{run.summary || 'No supported fields found.'}</p>}
+  </details>
+}
+
 function RunProgress({ result }) {
   if (result.error) return null
   const hasTotal = Number.isFinite(result.total) && result.total > 0
@@ -145,10 +178,7 @@ export default function ResultPanel({ result, settings, go, save, review, labels
 
       {json ? <CodeBlock code={JSON.stringify(run.extraction || run.details, null, 2)}
         language="json" filename="JSON output" wrap maxHeight="58vh" /> : <>
-        {settings.summary && run.summary && <details open className="rp-summary">
-          <summary><ChevronRight aria-hidden="true" /> Study summary</summary>
-          <p>{run.summary}</p>
-        </details>}
+        {settings.summary && result.done && <StudySummary {...{ run, fields, settings, go, title }} />}
         {visibleFields.length > 0 ? <div className="rp-fields">
           <div className="rp-section-title"><h3>Extracted fields</h3><span>{visibleFields.length} of {fields.length} shown</span></div>
           {visibleFields.map(([field, item]) => <FieldCard key={field} {...{ field, item, settings, go, title }} />)}

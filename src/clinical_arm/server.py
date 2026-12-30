@@ -9,7 +9,7 @@ from threading import Event, Lock, Thread
 from time import perf_counter
 from typing import Literal
 
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import FileResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -196,15 +196,36 @@ def stream_runs(pages, fields, variants, tokenizer, model, busy):
 
 
 def create_app(tokenizer, model):
-    app = FastAPI(title="Clinical ARM", version="0.1.0")
+    app = FastAPI(title="Clinical ARM", version="0.1.0", docs_url="/swagger",
+                  description="Local clinical protocol extraction and evidence review. "
+                              "Use authorized, de-identified documents. Outputs require human review.")
     busy = Lock()
 
-    @app.get("/health")
+    @app.get("/health", summary="Check local model readiness",
+             description="Returns the pinned model, adapter and supported extraction fields. "
+                         "A preview server reports ready=false and cannot run extraction.",
+             responses={200: {"content": {"application/json": {"schema": {
+                 "type": "object", "properties": {
+                     "model": {"type": "string"}, "revision": {"type": "string"},
+                     "adapter": {"type": "string"}, "adapter_sha256": {"type": "string"},
+                     "fields": {"type": "array", "items": {"type": "string"}},
+                     "busy": {"type": "boolean"}, "ready": {"type": "boolean"},
+                 }}}}}})
     def health():
         return dict(model=MODEL, revision=REVISION, adapter="v3", adapter_sha256=V3,
                     fields=FIELDS, busy=busy.locked(), ready=model is not None)
 
-    @app.post("/source")
+    @app.post("/source", summary="Read protocol evidence",
+              description="Accepts one PDF or UTF-8 TXT file (up to 25 MiB). Returns normalized pages "
+                          "and optional source suggestions or one-based encoding warning pages. "
+                          "This is document parsing, not model inference.",
+              responses={200: {"content": {"application/json": {"schema": {
+                  "type": "object", "required": ["pages"], "properties": {
+                      "pages": {"type": "array", "items": {"type": "string"}},
+                      "encoding_warning_pages": {"type": "array", "items": {"type": "integer", "minimum": 1}},
+                      "suggestions": {"type": "object", "additionalProperties": True},
+                  }}}}}, 413: {"description": "Document exceeds a size limit"},
+                  415: {"description": "Unsupported document format"}})
     def source(file: UploadFile = File(...)):
         """Review against the same page normalization used for model citations."""
         pages = document("", file)
@@ -218,7 +239,15 @@ def create_app(tokenizer, model):
                 hints[name] = items
         return {"pages": [" ".join(page.split()) for page in pages], **text_quality(pages), **({"suggestions": hints} if hints else {})}
 
-    @app.post("/extract")
+    @app.post("/extract", summary="Extract clinical trial fields",
+              description="Supply pasted text or one PDF/TXT file, a model variant, and optionally a single field. "
+                          "Set stream=true for newline-delimited JSON progress. Model output is unreviewed.",
+              responses={200: {"description": "Completed extraction or streamed progress",
+                  "content": {"application/json": {"schema": {"type": "object", "properties": {
+                      "pages": {"type": "integer"}, "runs": {"type": "object", "additionalProperties": True}}}},
+                      "application/x-ndjson": {"schema": {"type": "string"}}}},
+                  409: {"description": "Model busy"}, 413: {"description": "Document exceeds a size limit"},
+                  415: {"description": "Unsupported document format"}, 503: {"description": "Preview mode; model not loaded"}})
     def run(stream: bool = False, text: str = Form(""), file: UploadFile | None = File(None),
             variant: Literal["v3", "base", "both"] = Form("v3"),
             field: str | None = Form(None)):
@@ -244,13 +273,28 @@ def create_app(tokenizer, model):
             if not transferred:
                 busy.release()
 
-    @app.get("/sample.pdf")
+    @app.get("/sample.pdf", summary="Download fictional sample protocol",
+             response_class=Response, responses={200: {"content": {"application/pdf": {
+                 "schema": {"type": "string", "format": "binary"}}}}})
     def sample():
         from .sample import protocol
         with _pdf_lock:
             return Response(protocol(), media_type="application/pdf")
 
     frontend = Path(__file__).resolve().parents[2] / "web" / "dist"
+    @app.get("/docs", include_in_schema=False)
+    def api_reference():
+        reference = frontend / "api-reference.html"
+        if not reference.is_file():
+            return RedirectResponse("/swagger")
+        return FileResponse(reference, headers={
+            "Content-Security-Policy": "default-src 'self'; script-src 'self'; "
+            "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+            "font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; "
+            "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+            "Referrer-Policy": "no-referrer",
+        })
+
     if (frontend / "index.html").is_file():
         app.mount("/", StaticFiles(directory=frontend, html=True), name="studio")
     return app

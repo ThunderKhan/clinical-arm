@@ -439,6 +439,8 @@ def synthetic_runs(health):
                                       'evidence': [{'page': 1, 'snippet': 'Walking and Sleep Quality in Adults'}]}
             details['estimated_sample_size'] = {'value': '120 participants', 'status': 'source_estimated_sample_size',
                                                 'evidence': [{'page': 2, 'snippet': '120 participants in total'}]}
+            details['secondary_endpoints'] = {'value': ['Change in mean daily step count at week 12.', 'Change in diary-reported total sleep time at week 12.'],
+                                               'status': 'section_items', 'evidence': [{'page': 2, 'snippet': 'Change in mean daily step count at week 12.'}, {'page': 2, 'snippet': 'Change in diary-reported total sleep time at week 12.'}]}
         runs[variant] = {
             'pipeline': 'synthetic-fixture-not-inference', 'model': health['model'], 'revision': health['revision'],
             'adapted': variant == 'v3', 'variant': variant,
@@ -496,7 +498,18 @@ def check_synthetic_results(context, url, health):
     pending_routes.pop().fulfill(status=200, content_type='application/x-ndjson', body=ndjson)
     expect(loader).to_have_attribute('data-done', 'true')
     expect(loader).to_contain_text('Extraction complete')
-    expect(result).to_contain_text('Synthetic fixture only; no model inference occurred.')
+    summary = result.locator('.rp-summary')
+    expect(summary.locator('.rp-summary-row')).to_have_count(3)
+    expect(summary.locator('li')).to_have_count(2)
+    expect(summary).to_contain_text('Walking and Sleep Quality in Adults')
+    expect(summary).to_contain_text('120 participants')
+    summary.get_by_role('button', name='Estimated sample size summary source page 2', exact=True).click()
+    expect(page.locator('.viewer [data-page="2"] mark').first).to_be_visible(timeout=15000)
+    summary.get_by_text('Original summary text', exact=True).click()
+    expect(summary).to_contain_text('Synthetic fixture only; no model inference occurred.')
+    summary.get_by_text('Original summary text', exact=True).click()
+    summary.evaluate("el => el.scrollIntoView({block: 'start'})")
+    capture(page, 'clinical-arm-study-summary.png')
     expect(result.get_by_role('alert')).to_contain_text('Unreadable characters on pages 2')
     expect(result).to_contain_text('Unreviewed output')
     expect(result).to_contain_text('Walking and Sleep Quality in Adults')
@@ -526,7 +539,7 @@ def check_synthetic_results(context, url, health):
     for label in ('Show missing fields', 'Show citations', 'Study summary'):
         configure.get_by_role('switch', name=label, exact=True).click()
     result = select_tab(page, 'Result')
-    expect(result.locator('.rp-field')).to_have_count(2)
+    expect(result.locator('.rp-field')).to_have_count(3)
     expect(result.locator('.rp-citation')).to_have_count(0)
     expect(result.locator('.rp-summary')).to_have_count(0)
     configure = select_tab(page, 'Configure')
