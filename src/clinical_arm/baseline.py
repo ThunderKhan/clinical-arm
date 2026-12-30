@@ -106,7 +106,10 @@ def infer(pages, fields, tokenizer, model, budget, *, expanded=False, on_field=N
         from .recovery import refine
         from .explicit import recover
         from .source_checks import enrollment
-        raw_pages = pages
+        from . import protocol
+        pages = raw_pages = protocol.retrieval_pages(pages)
+        index = protocol.blocks(pages)
+        title = protocol.cover_title(pages[0]) if pages else None
         spans = sections(pages, studio=True)
     pages = [" ".join(t.split()) for t in pages]
     choices = passages(pages)
@@ -115,6 +118,13 @@ def infer(pages, fields, tokenizer, model, budget, *, expanded=False, on_field=N
         inputs = model_input(pages, choices, field, expanded=expanded)
         if studio:
             inputs, focused, opposite = select_inputs(field, pages, spans, inputs)
+            if field in index:
+                parts = index[field].parts()
+                if (sum(len(p["text"]) for p in parts) <= 6000
+                        and all(protocol.safe(p["text"]) for p in parts)):
+                    inputs, focused, opposite = parts, True, []
+            elif field == "study_title" and title:
+                inputs, focused, opposite = [dict(page=1, text=title)], True, []
         prompt = request(field, inputs, expanded=expanded)
         if studio and focused:
             instruction = ("Include every numbered item, one exact excerpt per item."
@@ -138,11 +148,18 @@ def infer(pages, fields, tokenizer, model, budget, *, expanded=False, on_field=N
         raw = tokenizer.decode(answer, skip_special_tokens=True)
         status, value, evidence = validate(raw, field, inputs, choices[field], expanded=expanded)
         if studio:
+            fixed = protocol.repair(raw, field, status, lambda text: validate(
+                text, field, inputs, choices[field], expanded=expanded))
+            if fixed:
+                status, value, evidence = fixed
             status, value, evidence = guard(field, inputs, focused, opposite, status, value, evidence)
             status, value, evidence = refine(field, raw_pages, spans, status, value, evidence)
             recovered = recover(field, raw_pages, dict(status=status, value=value, evidence=evidence))
             if field == "estimated_sample_size":
                 recovered = enrollment(raw_pages, recovered)
+            recovered = protocol.resolve(field, index, title, recovered)
+            if fixed and recovered["status"] == "matched":
+                recovered["status"] = "repaired_json"
             status, value, evidence = recovered["status"], recovered["value"], recovered["evidence"]
         result[field] = dict(status=status, value=value, evidence=evidence, raw=raw,
                              input_tokens=length, output_tokens=len(answer),

@@ -269,6 +269,11 @@ function Result({ result, settings, go, save, review }) {
                     <p className="copy">{Array.isArray(item.value) ? item.value.join('\n') : item.value}</p>
                     {['source_phase', 'source_estimated_sample_size'].includes(item.status) &&
                       <small>Source rule · verify context</small>}
+                    {item.status === 'cover_title' && <small>From the cover page</small>}
+                    {item.status === 'source_design' && <small>From the study design section</small>}
+                    {item.status === 'design_duration' && <small>Design label only. Verify the full visit schedule.</small>}
+                    {item.status === 'section_items' && <small>From the protocol section. Check list boundaries.</small>}
+                    {item.status === 'repaired_json' && <small>Reformatted model output, checked against source</small>}
                     {item.status === 'source_list' && <small>Recovered from numbered list</small>}
                     {item.status === 'participant_duration' && <small>Per participant only</small>}
                     {item.status === 'source_duration' && <small>From duration section</small>}

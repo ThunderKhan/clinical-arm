@@ -115,3 +115,26 @@ The source response and each completed run include optional one-based
 `encoding_warning_pages` when needed. Compare uncertain values with the original PDF.
 The marker cannot reconstruct missing text. Use external OCR for scans without a
 text layer. TXT uploads must be UTF-8 without null characters.
+
+## Protocol sections
+
+Studio exports the pipeline identifier **studio-sections-v5**. It still runs the v3
+adapter. The paired model scores in the report predate these application rules.
+
+- The reader keeps page numbers while skipping identified history and contents
+  pages for model retrieval. It recognizes a title from cover labels or a
+  capitalized study heading and follows numbered objective and endpoint parents.
+- Section items can span lines. New items can start on the next page. The
+  parser requires a closing heading and declines uncertain lists such as
+  numbering gaps, nested bullets or an item split across two pages. Check the
+  original lead-in for group restrictions and whether all or any items apply.
+- Private font symbols can hide thresholds. Studio flags these pages and leaves
+  affected lists for manual review. Check the original before attaching a quote.
+- A duration taken from a design label describes that label only. The citation
+  includes the design sentence. Verify the visit schedule separately.
+- One fenced JSON object or one literal string in place of an excerpt array can
+  be revalidated. Truncated, duplicate-key and unsupported answers cannot be
+  repaired this way. A separate source rule can still supply an answer.
+
+Use the field status and page evidence to distinguish rule-derived results
+from direct model matches. The output is a set of suggestions for review.

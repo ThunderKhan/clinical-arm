@@ -86,7 +86,8 @@ def document(text, file):
 
 
 def text_quality(pages):
-    affected = [i for i, page in enumerate(pages, 1) if "\ufffd" in page]
+    from .protocol import unreadable
+    affected = [i for i, page in enumerate(pages, 1) if unreadable(page)]
     return {"encoding_warning_pages": affected} if affected else {}
 
 
@@ -142,7 +143,7 @@ def extract(raw_pages, fields, variant, tokenizer, model, emit=None):
         display = " / ".join(value) if isinstance(value, list) else str(value)
         label = "NCT ID" if key == "nct_id" else key.replace("_", " ").capitalize()
         lines.append(f"{label} — {display}")
-    return dict(pipeline="studio-sections-v4", model=MODEL, revision=REVISION, adapted=adapted, variant=variant,
+    return dict(pipeline="studio-sections-v5", model=MODEL, revision=REVISION, adapted=adapted, variant=variant,
                 adapter_sha256=V3 if adapted else None, inference_seconds=elapsed,
                 extraction=values, details=results, unknown_fields=missing,
                 summary="\n".join(lines) or "No supported fields found.", **text_quality(pages))
@@ -208,7 +209,13 @@ def create_app(tokenizer, model):
         """Review against the same page normalization used for model citations."""
         pages = document("", file)
         from .source_checks import suggestions
-        hints = suggestions(pages)
+        from .protocol import blocks, complete_items, retrieval_pages
+        body = retrieval_pages(pages)
+        hints = suggestions(body)
+        for name, block in blocks(body).items():
+            items = complete_items(block, review=True)
+            if items:
+                hints[name] = items
         return {"pages": [" ".join(page.split()) for page in pages], **text_quality(pages), **({"suggestions": hints} if hints else {})}
 
     @app.post("/extract")
