@@ -204,3 +204,17 @@ def test_binary_txt_still_rejected(client):
     response = client.post("/source", files={"file": ("binary.txt", b"a\x00b")})
     assert response.status_code == 422
     assert "null characters" in response.json()["detail"]
+
+
+def test_api_reference_routes(client):
+    spec = client.get('/openapi.json').json()
+    assert set(spec['paths']) == {'/health', '/source', '/extract', '/sample.pdf'}
+    assert client.get('/swagger').status_code == 200
+    reference = client.get('/docs', follow_redirects=False)
+    if reference.status_code == 307:
+        assert reference.headers['location'] == '/swagger'
+    else:
+        assert reference.status_code == 200
+        assert 'API reference · Clinical ARM' in reference.text
+        assert "connect-src 'self'" in reference.headers['content-security-policy']
+        assert 'src="/favicon.svg"' in reference.text

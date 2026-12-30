@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useRef } from 'react'
 import SolarIcon from './SolarIcon'
 import './sidebar.css'
+import { ModelLabel } from './ModelBrand'
 
 const destinations = [
   ['home', 'Home'],
@@ -18,7 +19,7 @@ const destinationGroups = [
 export default function Sidebar({
   expanded, onToggle, onCollapse, onHome, onSearch, onSearchFocus, onSearchChange,
   onSearchSubmit, searchValue, onAdd, onNavigate, onSample, onDismiss, onAccount,
-  hasProject, activeDialog, showPromo, name, modelLoaded = null,
+  hasProject, activeDialog, showPromo, name, avatar = "/workspace-avatar.svg", modelLoaded = null,
 }) {
   const toggleRef = useRef(null)
   const restoreToggleFocus = useRef(false)
@@ -104,7 +105,7 @@ export default function Sidebar({
             </label>
           ) : (
             <button type="button" className="side-search side-search-trigger" title="Search pipelines"
-              aria-label="Search pipelines" onClick={onSearch}><SolarIcon name="search" /></button>
+              aria-label="Search pipelines" aria-keyshortcuts="Control+K Meta+K" title="Search pipelines (Ctrl+K)" onClick={onSearch}><SolarIcon name="search" /></button>
           )}
         </div>
         <nav id="sidebar-destinations" className="side-nav" aria-label="General">
@@ -131,7 +132,7 @@ export default function Sidebar({
         <div className="side-bottom">
           {showPromo && (expanded ? (
             <section className="side-promo" aria-label="Introducing ARM v3">
-              <div className="side-promo-top"><span className="side-model-tag">ARM v3</span>
+              <div className="side-promo-top"><span className="side-model-tag"><ModelLabel model="v3">ARM v3</ModelLabel></span>
                 <button type="button" title="Dismiss" aria-label="Dismiss" onClick={onDismiss}>
                   <SolarIcon name="close" />
                 </button></div>
@@ -145,7 +146,7 @@ export default function Sidebar({
           <hr className="side-divider side-divider-bottom" />
           <button type="button" className="side-account" title={name + ' Workspace'}
             aria-label={name + ' Workspace'} onClick={onAccount} aria-haspopup="dialog">
-            <img className="side-avatar" src="/workspace-avatar.svg" alt="" width="28" height="28" />
+            <img className="side-avatar" src={avatar} alt="" width="28" height="28" />
             {expanded && <><span className="side-label">{name} Workspace</span><SolarIcon name="chevron" /></>}
           </button>
         </div>

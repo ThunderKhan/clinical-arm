@@ -9,6 +9,7 @@ import { EmptyState } from './vendor/affectui/empty-state-clean'
 import { ThinkingLoader } from './vendor/affectui/thinking-loader-clean'
 import { SegmentedControl } from './vendor/affectui/segmented-control-clean'
 import './result-panel.css'
+import { ModelMark, ModelLabel } from './ModelBrand'
 
 const sourceNotes = {
   source_phase: 'Source rule · verify context',
@@ -63,6 +64,39 @@ function FieldCard({ field, item, settings, go, title }) {
   )
 }
 
+function StudySummary({ run, fields, settings, go, title }) {
+  const values = Object.entries(run.extraction || Object.fromEntries(fields.map(([key, item]) => [key, item.value])))
+  const supported = values.filter(([, value]) => value !== 'unknown' && value != null &&
+    (!Array.isArray(value) || value.length > 0) && value !== '')
+  const unknown = values.filter(([, value]) => value === 'unknown').length
+  return <details open className="rp-summary">
+    <summary><ChevronRight aria-hidden="true" /> Study summary</summary>
+    {supported.length ? <>
+      <p className="rp-summary-caption">{supported.length} extracted · {unknown} unknown. Verify the values against the protocol.</p>
+      <dl className="rp-summary-list">
+        {supported.map(([field, value]) => {
+          const item = run.details?.[field]
+          const pages = [...new Map((item?.evidence || []).map(ev => [ev.page, ev])).values()]
+          return <div className="rp-summary-row" key={field}>
+            <dt>{title(field)}</dt>
+            <dd>
+              {Array.isArray(value) ? <ul>{value.map((entry, index) => <li key={index}>{entry}</li>)}</ul>
+                : <span className={field === 'nct_id' ? 'rp-identifier' : undefined}>{String(value)}</span>}
+              {settings.evidence && pages.length > 0 && <div className="rp-summary-pages" aria-label="Source pages">
+                {pages.map(ev => <button type="button" key={ev.page} onClick={() => go({ ...ev })}
+                  aria-label={`${title(field)} summary source page ${ev.page}`}>Page {ev.page}<ArrowUpRight aria-hidden="true" /></button>)}
+              </div>}
+            </dd>
+          </div>
+        })}
+      </dl>
+      {run.summary && <details className="rp-summary-original">
+        <summary>Original summary text</summary><p>{run.summary}</p>
+      </details>}
+    </> : <p>{run.summary || 'No supported fields found.'}</p>}
+  </details>
+}
+
 function RunProgress({ result }) {
   if (result.error) return null
   const hasTotal = Number.isFinite(result.total) && result.total > 0
@@ -106,17 +140,17 @@ export default function ResultPanel({ result, settings, go, save, review, labels
   return <section className="result-panel" aria-label="Extraction results">
     <div className="rp-heading">
       <h2>Extraction results</h2>
-      <p>Model output is a suggestion. Check it against the source document.</p>
+      <p>Unreviewed extraction. Check values against the source protocol.</p>
     </div>
     <div className="rp-toolbar">
-      {variants.length > 1 ? <SegmentedControl options={variants.map(key => ({ value: key, label: labels[key] || key }))}
+      {variants.length > 1 ? <SegmentedControl options={variants.map(key => ({ value: key, label: labels[key] || key, icon: <ModelMark model={key} /> }))}
         value={variant} onChange={select} aria-label="Model results" variant="tray" size="lg" fullWidth />
-        : variant && <span className="rp-variant">{labels[variant] || variant}</span>}
+        : variant && <span className="rp-variant"><ModelLabel model={variant}>{labels[variant] || variant}</ModelLabel></span>}
       <div className="rp-toolbar-actions">
         <button className={'rp-action rp-secondary' + (json ? ' is-selected' : '')} type="button"
           title="Toggle JSON" aria-pressed={json} onClick={() => view(!json)}><Braces aria-hidden="true" /> JSON</button>
-        {result.done && <button className="rp-action rp-secondary" type="button" title="Export original results"
-          aria-label="Export original results" onClick={save}><Download aria-hidden="true" /> Export</button>}
+        {result.done && <button className="rp-action rp-secondary" type="button" title="Export original results as JSON"
+          aria-label="Export original results" onClick={save}><Download aria-hidden="true" /> Export JSON</button>}
       </div>
     </div>
 
@@ -132,7 +166,7 @@ export default function ResultPanel({ result, settings, go, save, review, labels
         <div className="rp-run-meta">
           <dl>
             <div><dt>Inference time</dt><dd>{run.inference_seconds}s</dd></div>
-            <div><dt>Model</dt><dd>{run.model}</dd></div>
+            <div><dt>Model</dt><dd><ModelLabel model="base">{run.model}</ModelLabel></dd></div>
             <div><dt>Revision</dt><dd className="rp-identifier" title={run.revision}>{run.revision?.slice(0, 8)}</dd></div>
             <div><dt>Variant</dt><dd>{run.adapted ? 'Fine-tuned' : 'Original'}</dd></div>
           </dl>
@@ -145,14 +179,11 @@ export default function ResultPanel({ result, settings, go, save, review, labels
 
       {json ? <CodeBlock code={JSON.stringify(run.extraction || run.details, null, 2)}
         language="json" filename="JSON output" wrap maxHeight="58vh" /> : <>
-        {settings.summary && run.summary && <details open className="rp-summary">
-          <summary><ChevronRight aria-hidden="true" /> Study summary</summary>
-          <p>{run.summary}</p>
-        </details>}
+        {settings.summary && result.done && <StudySummary {...{ run, fields, settings, go, title }} />}
         {visibleFields.length > 0 ? <div className="rp-fields">
           <div className="rp-section-title"><h3>Extracted fields</h3><span>{visibleFields.length} of {fields.length} shown</span></div>
           {visibleFields.map(([field, item]) => <FieldCard key={field} {...{ field, item, settings, go, title }} />)}
-        </div> : fields.length > 0 && <EmptyState title="No fields to display" text="Missing fields are currently hidden. Enable Show missing fields in Configure to see them." icon={<FileText />} />}
+        </div> : fields.length > 0 && <EmptyState title="No visible fields" text="Show missing fields in Configure to reveal unknown values." icon={<FileText />} />}
       </>}
     </>}
   </section>
@@ -165,11 +196,11 @@ export function ApiCodePanel({ mode, field }) {
   return <section className="result-panel" aria-label="Local API">
     <div className="rp-heading">
       <h2>Local API</h2>
-      <p>Run protocol extraction from your own terminal using the current model and field selection.</p>
+      <p>Run the selected model and field from a terminal.</p>
     </div>
     <div className="rp-endpoint"><Terminal aria-hidden="true" /><span>POST</span><code>/extract</code></div>
     <CodeBlock code={code} language="bash" filename="curl command" wrap />
     <p className="rp-code-note">Replace <code>protocol.pdf</code> with the path to your local document.</p>
-    <a className="rp-docs" href="/docs" target="_blank" rel="noopener noreferrer">Open API documentation <ArrowUpRight aria-hidden="true" /></a>
+    <a className="rp-docs" href="/docs" target="_blank" rel="noopener noreferrer">Open API reference <ArrowUpRight aria-hidden="true" /></a>
   </section>
 }

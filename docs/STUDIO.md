@@ -49,11 +49,11 @@ requests to the local server. Rebuild and restart to serve changes on port 3000.
    Press N to paste text, or use Add document for the open pipeline. Run processes
    the selected document. The sidebar starts contracted; hover over Meridian and
    click to expand it, then use the explicit collapse button on the right of the
-   expanded header. Press Ctrl+Shift+S to toggle either state.
+   expanded header. Press Ctrl+Shift+S to toggle either state. Press Ctrl+K (or Cmd+K) to open and focus pipeline search.
 2. Expand Extraction fields and select Study title for a quick CPU check. Select
    all fields for a complete pass. Compare models runs V3 and the base sequentially.
 3. Watch Result for progress. Stop disconnects the stream. The server can stay
-   busy until the current field finishes. Display toggles only affect the result view.
+   busy until the current field finishes. Display toggles only affect the result view. Study summary shows the supported extracted values as labeled rows and lists with page links when enabled; the original summary and JSON export are unchanged.
 4. Select a citation to jump to its page. Highlights cover matching PDF text
    runs when the viewer locates a unique quote on an unrotated page. Layout or
    text extraction differences can prevent highlighting. Verify wording, units
@@ -61,15 +61,12 @@ requests to the local server. Rebuild and restart to serve changes on port 3000.
 5. Export JSON before refreshing. The export includes full completed runs,
    even for fields hidden in the view. Usage lists completed runs in this tab.
 
-The workspace is single-user and in memory. Refreshing or closing clears
-session data. Removing a pipeline leaves its completed runs in Usage until
-refresh. Use authorized, de-identified documents only. Keep the service on
+The workspace is single-user. Uploaded documents and review decisions stay in memory; refreshing or closing clears them. Settings saves your first and last name, resized avatar and default display/model preferences in this browser only. **Save run history on this browser** is off by default. When enabled, completed runs (file name, selected model, time, extracted values and evidence excerpts) are stored locally in IndexedDB and restored in Usage after refresh or restart. No document bytes or review decisions are stored. Saved runs may contain sensitive text; enable this only on a trusted device and clear history before sharing it. Clear run history asks for confirmation; turning off saving removes stored copies but retains the current session list. Removing a pipeline leaves its completed runs in Usage. Export important runs before clearing browser storage. Use authorized, de-identified documents only. Keep the service on
 localhost. Model outputs are research suggestions and require human review.
 
 ## Studio section checks
 
-The API labels each run with `pipeline: studio-sections-v3`. Both model variants
-use the same checks. Existing offline evaluation and training defaults stay fixed.
+The current API labels each run with `pipeline: studio-sections-v7` (see [protocol sections](#protocol-sections)). The initial v3 section checks below are retained and extended by newer rules. Both model variants use the same application checks. Existing offline evaluation and training defaults stay fixed.
 When comparing runs, record both the model revision and pipeline version.
 
 Studio preserves PDF line breaks to find headings before normalizing whitespace
@@ -163,3 +160,7 @@ Both titles ran into adjacent metadata. On the first PDF the exclusions quote on
 Studio v7 checks cover boundaries, rejects title labels in outcome answers and flags list introductions. Explicit total enrollment labels can supply a count when unambiguous. These rules were developed after inspecting both outputs. Use a fresh sample for independent scoring.
 
 With the existing external audit and context pilot, run `python experiments/pilot/check_studio.py <external-root>` against a rebuilt, idle local Studio. The selection seed stays fixed. Outputs go in `studio-v7-check`. Keep the original v6 exports for comparison.
+
+## API reference
+
+Open `/docs` for the self-hosted [Scalar](https://github.com/scalar/scalar) API reference. It reads the live `/openapi.json` schema, includes local request testing and code samples, and loads its assets from the Studio build. The original Swagger UI remains at `/swagger` (its default upstream assets may require internet access). In preview mode, test `/health` and `/source` using fictional or authorized material; `/extract` returns 503 until a model is loaded. No remote proxy is configured for Scalar. If the frontend has not been built, `/docs` redirects to Swagger.

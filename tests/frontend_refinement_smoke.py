@@ -78,6 +78,13 @@ def check_shared_gutter(page, elements):
     assert not overflow, f'Dashboard has horizontal page overflow: {overflow}'
 
 
+def check_centered_dropper(page, intake, card):
+    home = page.locator('.research-home').bounding_box()
+    box = card.bounding_box()
+    assert abs((home['x'] + home['width'] / 2) - (box['x'] + box['width'] / 2)) <= 1, (home, box)
+    assert abs(intake.bounding_box()['x'] - box['x']) <= 1
+
+
 def check_pipeline_count(page, visible, total):
     count = page.locator('.research-count')
     expect(count).to_have_attribute('aria-label', f'{visible} of {total} pipelines')
@@ -86,25 +93,21 @@ def check_pipeline_count(page, visible, total):
 
 
 def check_dashboard(page, exercise_controls=True):
-    breadcrumb = page.get_by_role('navigation', name='Breadcrumb', exact=True)
     title = page.get_by_role('heading', level=1, name='Research overview', exact=True)
     intake = page.get_by_role('heading', level=2, name='Start an analysis', exact=True)
     card = page.get_by_role('region', name='Protocol files')
     pipelines = page.locator('.research-pipelines')
     pipeline_heading = pipelines.get_by_role('heading', level=2, name=re.compile(r'^Pipelines\b'))
     table = pipelines.locator('.research-projects')
-    expect(breadcrumb.locator('[aria-current="page"]')).to_have_text('Overview')
-    expect(breadcrumb.locator('[aria-current="page"]')).to_be_visible()
-    if page.viewport_size['width'] > 480:
-        expect(breadcrumb.get_by_text('Research workspace', exact=True)).to_be_visible()
+    expect(page.locator('.research-bar')).to_have_count(0)
     expect(title).to_be_visible()
     expect(page.get_by_text('Extract, compare and review source-backed clinical protocol data.', exact=True)).to_be_visible()
     expect(intake).to_be_visible()
     expect(pipeline_heading).to_be_visible()
     # Preview is supplied by the real local FastAPI server, not a fabricated
     # "ready" dashboard badge. The sample has zero staged files until opened.
-    expect(page.locator('.research-model-status[role=status]')).to_have_text('Preview only')
-    expect(page.locator('.research-model-status')).not_to_have_class(re.compile(r'\bloaded\b'))
+    expect(page.locator('#sidebar-model-status')).to_have_text('Preview only (model not loaded)')
+    expect(page.locator('#sidebar-model-status')).not_to_have_class(re.compile(r'\bis-loaded\b'))
     expect(card.get_by_role('status')).to_have_text('No files yet')
     check_pipeline_count(page, 1, 1)
     sample = table.locator('.record').filter(has=page.get_by_role('button', name='Healthcare Parse', exact=True))
@@ -112,8 +115,8 @@ def check_dashboard(page, exercise_controls=True):
     expect(sample.locator('.research-sample')).to_have_text('Sample')
     expect(sample.locator('.research-record-files')).to_have_text(re.compile(r'^0\s*files$'))
     expect(sample.locator('.research-record-files')).to_have_attribute('title', 'No files staged; sample available')
-    check_shared_gutter(page, {'breadcrumb': breadcrumb, 'title': title, 'intake': intake,
-                               'dropper': card, 'pipelines': pipeline_heading, 'table': table})
+    check_shared_gutter(page, {'title': title, 'pipelines': pipeline_heading, 'table': table})
+    check_centered_dropper(page, intake, card)
     # Verify the newly established hierarchy, not just that title text exists.
     font = lambda locator: float(locator.evaluate('el => getComputedStyle(el).fontSize').removesuffix('px'))
     assert font(title) > font(pipeline_heading) > font(table.locator('.tr.head')), 'Dashboard title/section/metadata hierarchy flattened'
@@ -136,6 +139,10 @@ def check_dashboard(page, exercise_controls=True):
         search.fill('Healthcare')
         check_pipeline_count(page, 1, 1)
         pipelines.get_by_role('button', name='Close search', exact=True).click()
+        page.keyboard.press('Control+k')
+        shortcut_search = pipelines.get_by_role('searchbox', name='Search overview pipelines')
+        expect(shortcut_search).to_be_focused()
+        pipelines.get_by_role('button', name='Close search', exact=True).click()
         view = pipelines.get_by_role('group', name='Pipeline view')
         view.get_by_role('button', name='Grid view').click()
         expect(view.get_by_role('button', name='Grid view')).to_have_attribute('aria-pressed', 'true')
@@ -150,9 +157,9 @@ def check_dashboard(page, exercise_controls=True):
         page.keyboard.press('n')
         expect(page.get_by_role('dialog', name='Add document')).to_be_visible()
         page.keyboard.press('Escape')
-        check_shared_gutter(page, {'breadcrumb': breadcrumb, 'title': title, 'intake': intake,
-                                   'dropper': card, 'pipelines': pipeline_heading, 'table': table})
-    print(f'PASS overview {page.viewport_size["width"]}px: breadcrumb, hierarchy, truthful preview and counts, aligned gutter, no page overflow')
+        check_shared_gutter(page, {'title': title, 'pipelines': pipeline_heading, 'table': table})
+        check_centered_dropper(page, intake, card)
+    print(f'PASS overview {page.viewport_size["width"]}px: compact header, hierarchy, truthful preview, centered intake and aligned pipeline gutter')
 
 
 def check_sidebar(page):

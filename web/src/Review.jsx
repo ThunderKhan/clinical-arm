@@ -1,3 +1,5 @@
+import { ModelLabel } from './ModelBrand'
+import { WorkbenchDropdown } from './WorkbenchControls'
 import React, { useEffect, useState } from 'react'
 import { AlertTriangle, ChevronRight, ClipboardCheck, Download, X } from 'lucide-react'
 import { download } from './download'
@@ -303,7 +305,7 @@ export default function Review({ doc, fields, title, go, setReview }) {
       fail('')
       open(null)
     } catch {
-      fail('Choose a valid review exported for this exact document.')
+      fail('Choose a review JSON exported for this same document.')
     }
   }
   if (!source || !fields.length) return (
@@ -325,7 +327,7 @@ export default function Review({ doc, fields, title, go, setReview }) {
       <div className="review-heading">
         <div>
           <h2>Review fields</h2>
-          <p>Check suggestions against the source protocol and record your decisions.</p>
+          <p>Verify extracted values against the protocol.</p>
         </div>
       </div>
       <div className="review-overview">
@@ -334,7 +336,7 @@ export default function Review({ doc, fields, title, go, setReview }) {
           <button className="outline" onClick={save}><Download aria-hidden="true" />Export review</button>
         </div>
         <progress aria-label="Fields reviewed" max={keys.length} value={reviewedCount} />
-        <p>Session only. Export before leaving. Review decisions stay separate from model output.</p>
+        <p>Review decisions stay separate from model output. Export review JSON before refreshing or closing.</p>
       </div>
       <EncodingWarning pages={source.encoding_warning_pages} />
       {!history.length && (
@@ -344,22 +346,12 @@ export default function Review({ doc, fields, title, go, setReview }) {
         </label>
       )}
       {error && <p role="alert" className="review-error">{error}</p>}
-      {variants.length > 1 && (
-        <label className="review-input-label review-variant">
-          Suggestions
-          <select
-            value={variant}
-            onChange={(e) => {
-              choose(e.target.value)
-              open(null)
-            }}
-          >
-            {variants.map((v) => (
-              <option key={v}>{v}</option>
-            ))}
-          </select>
-        </label>
-      )}
+      {variants.length > 0 && <div className="review-input-label review-variant">
+        Suggestions
+        {variants.length > 1 ? <WorkbenchDropdown ariaLabel="Suggestions" label={<ModelLabel model={variant} />}
+          items={variants.map(v => <ModelLabel key={v} model={v} />)} selectedIndex={variants.indexOf(variant)}
+          onSelect={index => { choose(variants[index]); open(null) }} /> : <ModelLabel model={variant} />}
+      </div>}
       <div className="review-filter">
         <SegmentedControl
           aria-label="Review filter"

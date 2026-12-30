@@ -16,7 +16,7 @@ Start in the repository with the correct path to the original V3 download.
 python scripts/step23_server.py --adapter "$env:USERPROFILE\Downloads\clinical-arm-v3.zip"
 ```
 
-Open http://localhost:3000/docs or use a second PowerShell terminal.
+Open http://localhost:3000/docs for the local Scalar API reference (or /swagger for the original Swagger UI), or use a second PowerShell terminal.
 
 ```powershell
 Invoke-RestMethod http://localhost:3000/health

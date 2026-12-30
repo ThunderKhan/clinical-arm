@@ -22,7 +22,8 @@ export function TooltipButton({ label, children, disabled = false, ...props }) {
   )
 }
 
-export function WorkbenchDropdown({ label, items, onSelect, ariaLabel, plain = false, selectedIndex }) {
+export function WorkbenchDropdown({ label, items, onSelect, ariaLabel, plain = false, selectedIndex, inline = false }) {
+  const Portal = inline ? React.Fragment : DropdownMenu.Portal
   const radio = Number.isInteger(selectedIndex)
   return (
     <div className="drop workbench-dropdown">
@@ -32,7 +33,7 @@ export function WorkbenchDropdown({ label, items, onSelect, ariaLabel, plain = f
             {label}{!plain && <ChevronDown aria-hidden="true" />}
           </button>
         </DropdownMenu.Trigger>
-        <DropdownMenu.Portal>
+        <Portal>
           <DropdownMenu.Content className="workbench-menu-content" sideOffset={6}
             align={plain ? 'end' : 'start'} collisionPadding={12}>
             {radio ? (
@@ -48,7 +49,7 @@ export function WorkbenchDropdown({ label, items, onSelect, ariaLabel, plain = f
               </DropdownMenu.Item>
             ))}
           </DropdownMenu.Content>
-        </DropdownMenu.Portal>
+        </Portal>
       </DropdownMenu.Root>
     </div>
   )

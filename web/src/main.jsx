@@ -29,6 +29,7 @@ import Review from './Review'
 import ConfigPanel from './ConfigPanel'
 import ResultPanel, { ApiCodePanel } from './ResultPanel'
 import StudioDialogs from './StudioDialogs'
+import { readPreferences, writePreferences, fullName, DEFAULT_AVATAR } from './profile'
 import { EmptyState } from './vendor/affectui/empty-state-clean'
 import { ThinkingLoader } from './vendor/affectui/thinking-loader-clean'
 import { SegmentedControl } from './vendor/affectui/segmented-control-clean'
@@ -36,8 +37,9 @@ import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from './vendor/a
 import './workbench.css'
 import { WorkbenchDropdown, TooltipButton, WorkspaceTooltipProvider } from './WorkbenchControls'
 import './home.css'
+import { MODEL_LABELS as labels, ModelLabel } from './ModelBrand'
+import { readRunHistory, storeRunHistory, clearRunHistory, combineRunHistory } from './runHistory'
 
-const labels = { v3: 'Clinical ARM v3', base: 'Qwen2.5-0.5B', both: 'Compare both' }
 const title = (s) =>
   s === 'nct_id' ? 'NCT ID' : s.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase())
 const sample = { id: 0, name: 'Healthcare Parse', docs: [], edited: Date.now(), mode: 'v3' }
@@ -51,7 +53,6 @@ const date = (t) => {
         ? Math.floor(m / 60) + 'h'
         : new Date(t).toLocaleDateString()
 }
-const initial = { evidence: true, unknown: true, summary: true }
 function Badge() {
   return (
     <span className="badge">
@@ -98,6 +99,7 @@ function Drop({ label, items, onSelect, plain = false, ariaLabel }) {
   )
 }
 function App() {
+  const [preferences] = useState(readPreferences)
   const [projects, setProjects] = useState([sample]),
     [id, setId] = useState(null),
     [index, pick] = useState(0)
@@ -112,20 +114,63 @@ function App() {
     [filter, filterBy] = useState(0),
     [period, limit] = useState(0),
     [searching, find] = useState(false)
-  const [settings, setSettings] = useState(initial),
+  const [settings, setSettings] = useState(preferences.settings),
     [health, setHealth] = useState(null),
     [healthUnavailable, setHealthUnavailable] = useState(false),
     [running, start] = useState(false),
     [error, fail] = useState(''),
     [citation, go] = useState(null)
-  const [mode, select] = useState('v3'),
+  const [mode, select] = useState(preferences.mode),
     [field, setField] = useState(''),
     [history, log] = useState([]),
-    [name, rename] = useState('Research')
+    [rememberHistory, setRememberHistory] = useState(preferences.rememberHistory),
+    [historyLoading, setHistoryLoading] = useState(preferences.rememberHistory),
+    [historySaveStatus, setHistorySaveStatus] = useState('idle'),
+    [profile, setProfile] = useState(preferences.profile)
+  const name = fullName(profile)
   const [mobile, flip] = useState(false)
   const picker = useRef(),
-    controller = useRef()
+    controller = useRef(), historyQueue = useRef(Promise.resolve())
   const active = project?.mode || mode
+  function historyTask(task) {
+    const next = historyQueue.current.catch(() => {}).then(task)
+    historyQueue.current = next
+    return next
+  }
+  useEffect(() => {
+    if (!rememberHistory) { setHistoryLoading(false); return }
+    let active = true
+    setHistoryLoading(true)
+    historyTask(readRunHistory).then(rows => {
+      if (active) log(current => combineRunHistory(current, rows))
+    }).catch(() => { if (active) fail('Could not open saved run history. Runs in this tab are still available.') })
+      .finally(() => { if (active) setHistoryLoading(false) })
+    return () => { active = false }
+  }, [rememberHistory])
+  useEffect(() => {
+    if (!rememberHistory || historyLoading || !history.length) { setHistorySaveStatus('idle'); return }
+    let active = true
+    setHistorySaveStatus('saving')
+    historyTask(() => storeRunHistory(history)).then(() => { if (active) setHistorySaveStatus('saved') })
+      .catch(() => { if (active) { setHistorySaveStatus('error'); fail('Could not save run history. Export your runs before closing this tab.') } })
+    return () => { active = false }
+  }, [rememberHistory, historyLoading, history])
+  async function savePreferences(next) {
+    const old = { profile, mode, settings, rememberHistory }
+    if (!writePreferences(next)) throw Error('Browser storage is unavailable. Settings were not saved.')
+    if (rememberHistory && !next.rememberHistory) {
+      try { await historyTask(clearRunHistory) }
+      catch { writePreferences(old); throw Error('Could not remove saved runs. Run history remains enabled.') }
+    }
+    setProfile(next.profile); select(next.mode); setSettings(next.settings)
+    setRememberHistory(next.rememberHistory)
+    dialog('')
+  }
+  async function clearHistory() {
+    if (running) throw Error('Wait for extraction to finish before clearing history.')
+    if (rememberHistory) await historyTask(clearRunHistory)
+    log([])
+  }
   function update(key, fn) {
     setProjects((prev) => prev.map((p) => (p.id === key ? fn(p) : p)))
   }
@@ -166,7 +211,7 @@ function App() {
   function addFiles(files) {
     if (!files.length) return
     if (files.some(file => validateFile(file))) {
-      fail('Choose nonempty PDF or TXT files up to 25 MiB each.')
+      fail('Select a nonempty PDF or UTF-8 TXT file, up to 25 MiB.')
       return
     }
     fail('')
@@ -192,7 +237,7 @@ function App() {
   }
   function save() {
     if (!doc?.result?.done) {
-      fail('Complete a run to export results.')
+      fail('Run extraction to export results as JSON.')
       return
     }
     download(
@@ -213,6 +258,16 @@ function App() {
       .catch(() => { setHealthUnavailable(true); fail('Local server unavailable.') })
     function key(e) {
       if (e.defaultPrevented) return
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') {
+        if (document.querySelector('[role=dialog]')) return
+        e.preventDefault()
+        if (!e.repeat) {
+          openProject(null)
+          find(true)
+          requestAnimationFrame(() => document.querySelector('input[aria-label="Search overview pipelines"]')?.focus())
+        }
+        return
+      }
       if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && (e.code === 'KeyS' || e.key.toLowerCase() === 's')) {
         e.preventDefault()
         if (!e.repeat) side(value => !value)
@@ -310,7 +365,7 @@ function App() {
           }
           if (e.event === 'complete') {
             commit({ done: true, runs: e.runs })
-            log((list) => [{ name: doc.file.name, mode: active, time: Date.now(), runs: e.runs }, ...list])
+            log((list) => [{ id: crypto.randomUUID(), name: doc.file.name, mode: active, time: Date.now(), runs: e.runs }, ...list])
           }
         }
       }
@@ -333,7 +388,7 @@ function App() {
   )
   const author = (
     <>
-      <img className="avatar" src="/workspace-avatar.svg" alt="" width="28" height="28" />
+      <img className="avatar" src={profile.avatar || DEFAULT_AVATAR} alt="" width="28" height="28" />
       {name}
     </>
   )
@@ -342,8 +397,6 @@ function App() {
   const plus = () => dialog('Add document')
   const modelStatus = healthUnavailable ? 'Server unavailable' : health?.ready === true ? 'Model loaded'
     : health?.ready === false ? 'Preview only' : health ? 'Model status unknown' : 'Checking model'
-  const modelState = healthUnavailable ? 'unavailable' : health?.ready === true ? 'loaded'
-    : health?.ready === false ? 'preview' : 'unknown'
   return (
     <main>
       <input
@@ -379,23 +432,12 @@ function App() {
         activeDialog={modal}
         showPromo={card}
         name={name}
+        avatar={profile.avatar || DEFAULT_AVATAR}
         modelLoaded={healthUnavailable ? null : health?.ready ?? null}
       />
       <div className="main">
         {!project ? (
           <>
-            <div className="homebar research-bar">
-              <div className="research-bar-inner">
-                <nav className="research-breadcrumb" aria-label="Breadcrumb">
-                  <span><FolderOpen aria-hidden="true" /> Research workspace</span>
-                  <ChevronRight aria-hidden="true" />
-                  <span aria-current="page">Overview</span>
-                </nav>
-                <span className={'research-model-status ' + modelState} role="status">
-                  <span aria-hidden="true" />{modelStatus}
-                </span>
-              </div>
-            </div>
             <div className="home research-home">
               <header className="research-heading">
                 <h1>Research overview</h1>
@@ -406,9 +448,9 @@ function App() {
                 <h2 id="protocol-heading">Start an analysis</h2>
                 <DropZone
                   modelSelector={<Drop
-                    label={<>{labels[mode]}<ChevronDown /></>}
+                    label={<><ModelLabel model={mode} /><ChevronDown /></>}
                     plain
-                    items={Object.values(labels)}
+                    items={Object.keys(labels).map(key => <ModelLabel model={key} key={key} />)}
                     onSelect={i => select(Object.keys(labels)[i])}
                   />}
                   onSample={() => enter(sampleRow())}
@@ -441,8 +483,8 @@ function App() {
                       onSelect={limit}
                     />
                     <Drop
-                      label={<><Workflow />{filter ? Object.values(labels)[filter - 1] : 'All models'}</>}
-                      items={['All models', ...Object.values(labels)]}
+                      label={filter ? <ModelLabel model={Object.keys(labels)[filter - 1]} /> : <><Workflow />All models</>}
+                      items={['All models', ...Object.keys(labels).map(key => <ModelLabel model={key} key={key} />)]}
                       onSelect={filterBy}
                     />
                   </div>
@@ -451,13 +493,14 @@ function App() {
                       {searching && (
                         <input
                           autoFocus type="search" aria-label="Search overview pipelines"
-                          placeholder="Search pipelines"
+                          placeholder="Search pipelines by name"
                           value={query}
                           onChange={(e) => search(e.target.value)}
                         />
                       )}
                       <button
-                        className="outline" title={searching ? 'Close search' : 'Search'}
+                        className="outline" title={searching ? 'Close search' : 'Search (Ctrl+K)'}
+                        aria-keyshortcuts={searching ? undefined : 'Control+K Meta+K'}
                         aria-label={searching ? 'Close search' : 'Search'}
                         aria-expanded={searching}
                         onClick={() => {
@@ -512,7 +555,7 @@ function App() {
                         <Drop
                           label={<><Ellipsis aria-hidden="true" /><span className="research-sr-only">Actions for {p.name}</span></>}
                           plain
-                          items={p.id === 0 ? ['Open sample'] : ['Open', 'Remove from session']}
+                          items={p.id === 0 ? ['Open sample'] : ['Open', 'Remove pipeline from session']}
                           onSelect={(i) =>
                             i ? setProjects((items) => items.filter((x) => x !== p)) : enter(p)
                           }
@@ -559,8 +602,8 @@ function App() {
                 <button className="mobile" onClick={() => flip(!mobile)} aria-pressed={mobile}>
                   {mobile ? 'Analysis' : 'Document'}
                 </button>
-                {running ? <button className="black" onClick={run}><Square /> Stop</button>
-                  : health?.ready === true ? <button className="black" onClick={run}><Play /> Run</button>
+                {running ? <button className="black" title="Stop receiving extraction results" onClick={run}><Square /> Stop</button>
+                  : health?.ready === true ? <button className="black" title="Extract fields from the current document" onClick={run}><Play /> Run</button>
                   : <button disabled title={modelStatus}>{health?.ready === false ? 'Preview only' : modelStatus}</button>}
               </div>
             </div>
@@ -609,12 +652,14 @@ function App() {
       </div>
       {modal && <StudioDialogs
         modal={modal} dialog={dialog} chooseFile={chooseFile} add={add}
-        name={name} project={project} rename={rename} update={update} id={id}
+        name={name} project={project} update={update} id={id}
+        profile={profile} mode={mode} settings={settings} rememberHistory={rememberHistory}
+        savePreferences={savePreferences} historyLoading={historyLoading} historySaveStatus={historySaveStatus} clearHistory={clearHistory} running={running}
         projects={projects} enter={enter} history={history} labels={labels} date={date}
         download={download} health={health} active={active} change={change}
       />}
       {error && (
-        <button className="notice" onClick={() => fail('')}>
+        <button className="notice" aria-label={'Dismiss error: ' + error} onClick={() => fail('')}>
           {error}
           <X />
         </button>

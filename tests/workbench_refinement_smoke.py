@@ -242,7 +242,7 @@ def check_configuration_and_code(page, url):
     code.get_by_role('button', name='Copy code', exact=True).click()
     expect(code.get_by_role('button', name='Copied', exact=True)).to_be_visible()
     assert page.evaluate('navigator.clipboard.readText()') == command
-    expect(code.get_by_role('link', name='Open API documentation')).to_have_attribute('href', '/docs')
+    expect(code.get_by_role('link', name='Open API reference')).to_have_attribute('href', '/docs')
     capture(page, 'workbench-code.png')
     expect(page.get_by_role('button', name='Preview only', exact=True)).to_be_disabled()
     print('PASS real configuration: accessible tabs, model radios, switches/compare/field, exact local API command and clipboard')
@@ -275,9 +275,10 @@ def check_empty_dialogs_and_add(page):
     for key in ('Tab', 'Tab', 'Tab', 'Tab', 'Shift+Tab'):
         page.keyboard.press(key)
         assert settings.evaluate('el => el.contains(document.activeElement)'), 'Modal focus escaped'
-    settings.get_by_role('textbox', name='Display name').fill('Synthetic Research')
+    settings.get_by_role('textbox', name='First name', exact=True).fill('Synthetic')
+    settings.get_by_role('textbox', name='Last name (optional)').fill('Research')
     capture(page, 'workbench-settings.png')
-    settings.get_by_role('button', name='Save', exact=True).click()
+    settings.get_by_role('button', name='Save settings', exact=True).click()
     expect(settings).to_have_count(0)
     expect(side.get_by_role('button', name='Synthetic Research Workspace', exact=True)).to_be_visible()
     side.get_by_role('button', name='Add document', exact=True).click()
@@ -312,7 +313,7 @@ def check_empty_dialogs_and_add(page):
     page.keyboard.press('Enter')
     rename = dialog(page, 'Rename pipeline')
     rename.get_by_role('textbox', name='Pipeline name').fill('Synthetic testing pipeline')
-    rename.get_by_role('button', name='Save', exact=True).click()
+    rename.get_by_role('button', name='Rename', exact=True).click()
     expect(page.get_by_role('navigation', name='Pipeline breadcrumb')).to_contain_text('Synthetic testing pipeline')
     page.get_by_role('button', name='Add doc', exact=True).click()
     add = dialog(page, 'Add document')
@@ -400,7 +401,7 @@ def check_manual_review(page, fields):
     upload = review.get_by_label('Resume saved review')
     bad_record = {**record, 'sha256': '0' * 64}
     upload.set_input_files({'name': 'wrong.json', 'mimeType': 'application/json', 'buffer': json.dumps(bad_record).encode()})
-    expect(review.get_by_role('alert')).to_have_text('Choose a valid review exported for this exact document.')
+    expect(review.get_by_role('alert')).to_have_text('Choose a review JSON exported for this same document.')
     upload.set_input_files({'name': filename, 'mimeType': 'application/json', 'buffer': data})
     expect(review).to_contain_text(f'2 of {total} reviewed')
     filter_review(review, 'Reviewed')
@@ -439,6 +440,8 @@ def synthetic_runs(health):
                                       'evidence': [{'page': 1, 'snippet': 'Walking and Sleep Quality in Adults'}]}
             details['estimated_sample_size'] = {'value': '120 participants', 'status': 'source_estimated_sample_size',
                                                 'evidence': [{'page': 2, 'snippet': '120 participants in total'}]}
+            details['secondary_endpoints'] = {'value': ['Change in mean daily step count at week 12.', 'Change in diary-reported total sleep time at week 12.'],
+                                               'status': 'section_items', 'evidence': [{'page': 2, 'snippet': 'Change in mean daily step count at week 12.'}, {'page': 2, 'snippet': 'Change in diary-reported total sleep time at week 12.'}]}
         runs[variant] = {
             'pipeline': 'synthetic-fixture-not-inference', 'model': health['model'], 'revision': health['revision'],
             'adapted': variant == 'v3', 'variant': variant,
@@ -474,7 +477,7 @@ def check_synthetic_results(context, url, health):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto(url)
-    expect(page.locator('.research-model-status')).to_have_text('Model loaded')
+    expect(page.locator('#sidebar-model-status')).to_have_text('Model loaded')
     open_sample(page)
     configure = select_tab(page, 'Configure')
     configure.get_by_text('Compare models', exact=True).click()
@@ -496,7 +499,18 @@ def check_synthetic_results(context, url, health):
     pending_routes.pop().fulfill(status=200, content_type='application/x-ndjson', body=ndjson)
     expect(loader).to_have_attribute('data-done', 'true')
     expect(loader).to_contain_text('Extraction complete')
-    expect(result).to_contain_text('Synthetic fixture only; no model inference occurred.')
+    summary = result.locator('.rp-summary')
+    expect(summary.locator('.rp-summary-row')).to_have_count(3)
+    expect(summary.locator('li')).to_have_count(2)
+    expect(summary).to_contain_text('Walking and Sleep Quality in Adults')
+    expect(summary).to_contain_text('120 participants')
+    summary.get_by_role('button', name='Estimated sample size summary source page 2', exact=True).click()
+    expect(page.locator('.viewer [data-page="2"] mark').first).to_be_visible(timeout=15000)
+    summary.get_by_text('Original summary text', exact=True).click()
+    expect(summary).to_contain_text('Synthetic fixture only; no model inference occurred.')
+    summary.get_by_text('Original summary text', exact=True).click()
+    summary.evaluate("el => el.scrollIntoView({block: 'start'})")
+    capture(page, 'clinical-arm-study-summary.png')
     expect(result.get_by_role('alert')).to_contain_text('Unreadable characters on pages 2')
     expect(result).to_contain_text('Unreviewed output')
     expect(result).to_contain_text('Walking and Sleep Quality in Adults')
@@ -526,7 +540,7 @@ def check_synthetic_results(context, url, health):
     for label in ('Show missing fields', 'Show citations', 'Study summary'):
         configure.get_by_role('switch', name=label, exact=True).click()
     result = select_tab(page, 'Result')
-    expect(result.locator('.rp-field')).to_have_count(2)
+    expect(result.locator('.rp-field')).to_have_count(3)
     expect(result.locator('.rp-citation')).to_have_count(0)
     expect(result.locator('.rp-summary')).to_have_count(0)
     configure = select_tab(page, 'Configure')
@@ -535,9 +549,11 @@ def check_synthetic_results(context, url, health):
     result = select_tab(page, 'Result')
     result.get_by_role('button', name='Review fields', exact=True).click()
     review = page.get_by_role('region', name='Human review')
-    expect(review.get_by_role('combobox', name='Suggestions')).to_be_visible()
-    review.get_by_role('combobox', name='Suggestions').select_option('base')
-    review.get_by_role('combobox', name='Suggestions').select_option('v3')
+    expect(review.get_by_role('button', name='Suggestions')).to_be_visible()
+    review.get_by_role('button', name='Suggestions').click()
+    page.get_by_role('menuitemradio', name='Qwen2.5-0.5B').click()
+    review.get_by_role('button', name='Suggestions').click()
+    page.get_by_role('menuitemradio', name='Clinical ARM v3').click()
     review.get_by_role('button', name=re.compile(r'^Study title\b')).click()
     review.get_by_role('button', name='Accept value', exact=True).click()
     expect(review).to_contain_text(f'1 of {len(health["fields"]) + 1} reviewed')
@@ -546,7 +562,7 @@ def check_synthetic_results(context, url, health):
     assert json.loads(after_review) == runs
     sidebar(page).get_by_role('button', name='Usage', exact=True).click()
     usage = dialog(page, 'Usage')
-    expect(usage).to_contain_text('1 completed runs this session')
+    expect(usage).to_contain_text('1 completed run this session')
     capture(page, 'workbench-synthetic-usage.png')
     _, history = download_bytes(page, usage.get_by_role('button', name=re.compile(r'^healthcare-parse\.pdf')))
     assert json.loads(history) == runs
@@ -565,7 +581,7 @@ def main():
             health = page.request.get(url + '/health').json()
             assert health['ready'] is False
             page.goto(url)
-            expect(page.locator('.research-model-status')).to_have_text('Preview only')
+            expect(page.locator('#sidebar-model-status')).to_have_text('Preview only (model not loaded)')
             sample_bytes = open_sample(page)
             check_pdf_viewer_and_split(page, sample_bytes)
             check_configuration_and_code(page, url)
