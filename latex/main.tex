@@ -9,21 +9,21 @@
 \definecolor{mineral}{HTML}{6488CA}
 \hypersetup{urlcolor=sea}
 \setkomafont{section}{\normalfont\bfseries\large\color{sea}}
-\newcommand{\topline}[2]{{\sffamily\small\bfseries\color{sea}\raisebox{-.32em}{\includegraphics[height=1.5em]{mark.pdf}}\enspace Clinical ARM\quad / \quad #1\hfill #2\quad / \quad 05}\par\vspace{5pt}{\color{mineral}\hrule}\vspace{11pt}}
+\newcommand{\topline}[2]{{\sffamily\small\bfseries\color{sea}\raisebox{-.32em}{\includegraphics[height=1.5em]{mark.pdf}}\enspace Clinical ARM\hfill #1\hfill \normalfont\sffamily\small Page \thepage\ of 5}\par\vspace{5pt}{\color{mineral}\hrule}\vspace{11pt}}
 \newcommand{\titleline}[1]{{\LARGE\bfseries #1\par}\smallskip}
 \newcommand{\capline}[2]{{\small\sffamily\color{slate}\textbf{Figure #1.} #2\par}}
 \newcommand{\panel}[2]{\begin{tcolorbox}[colback=mist,colframe=mineral,boxrule=.6pt,arc=4pt,left=7pt,right=7pt,top=7pt,bottom=7pt]\textcolor{sea}{\sffamily\bfseries #1}\par\smallskip #2\end{tcolorbox}}
-\newcommand{\footline}[1]{\vfill{\color{mineral}\hrule\smallskip\footnotesize\sffamily\color{slate} #1\par}}
+\newcommand{\footline}[1]{\par\vspace{6pt}\vfill{\color{mineral!55}\hrule height .45pt\vspace{8pt}\footnotesize\sffamily\color{slate} #1\par}}
 \begin{document}
 \color{ink}\fontsize{12}{16.5}\selectfont
 {\centering
 \raisebox{-.29cm}{\includegraphics[width=1.38cm]{mark.pdf}}\enspace{\sffamily\bfseries\Huge Clinical ARM}\par
-\vspace{6pt}{\large\bfseries Extracting and verifying study details from clinical protocols}\par
+\vspace{4pt}{\sffamily\large\color{sea}Clinical Automated Research Mining}\par\vspace{8pt}{\large\bfseries Extracting and verifying study details from clinical protocols}\par
 \smallskip\textsc{Ayan Khan}\quad $\cdot$ \quad Grae Z research engineering \quad $\cdot$ \quad December 2026\par}
 \vspace{12pt}
 \section{What a researcher needs to verify}
 A protocol can give two correct numbers for two different questions. In this example, a researcher wants the enrollment target. Searching for participants finds both the study total and the number in each group.
-\panel{Sample protocol\quad / \quad Page 2\quad / \quad Sample size}{The study will enroll \textbf{120 participants in total}, with \textbf{60 participants per group}.}
+\panel{Sample size\hfill{\normalfont\sffamily\small Sample protocol, page 2}}{The study will enroll \textbf{120 participants in total}, with \textbf{60 participants per group}.}
 \begin{center}
 \begin{tikzpicture}[font=\sffamily\small]
 \foreach \x/\n/\l/\d in {0/120/Planned enrollment/Count everyone in the study.,8.6/60/Group size/Count only one group.}{
@@ -45,7 +45,7 @@ On ten protocols, the base model produced malformed JSON in 124 of 130 attempts.
 \end{tabular*}
 \endgroup\par\bigskip
 \textbf{Why process one field at a time?} A researcher can rerun a single question without repeating the other twelve. Each prompt carries only the passages selected for that question. The trade-off is that a missed heading or a page break can hide a condition the model needs. Page 5 shows how this happened in an oncology protocol.
-\footline{\href{https://github.com/ThunderKhan/clinical-arm}{Source code and setup}\quad / \quad Research prototype for supervised use\hfill 01\quad /\quad 05}
+\footline{\href{https://github.com/ThunderKhan/clinical-arm}{Source code and setup}\hfill Research prototype for supervised use\qquad Page 1 of 5}
 \newpage
 \topline{SYSTEM ARCHITECTURE}{02}
 \titleline{From a protocol to a reviewed record}
@@ -66,7 +66,7 @@ Studio asks the model about 13 fields and looks up the trial identifier separate
 \node[h,fill=white] (src) at (4.47,-10.16) {\textbf{Identifier evidence}\\[4pt]Cite the page for a unique ID. Flag a missing or ambiguous ID as unknown.};
 \foreach \n in {ret,rules}{\draw[a] (api.south -| \n.north)--(\n.north);}
 \foreach \f/\t in {ret/llm,rules/id,llm/checks,id/src}{\draw[a] (\f)--(\t);}
-\node[b,fill=sea,text=white,draw=sea] (res) at (0,-12.75) {{\large\bfseries Extraction result\quad / \quad 14 fields}\\[4pt]Each field contains a value with evidence or a reason for leaving it unknown.};
+\node[b,fill=sea,text=white,draw=sea] (res) at (0,-12.75) {{\large\bfseries Extraction result for all 14 fields}\\[4pt]Each field contains a value with evidence or a reason for leaving it unknown.};
 \foreach \n in {checks,src}{\draw[a] (\n.south)--(\n.south |- res.north);}
 \node[b] (review) at (0,-15.06) {{\large\bfseries Researcher review}\\[4pt]Open the cited page, check the context and accept, correct or reject the proposal.};
 \draw[a] (res)--(review);
@@ -76,7 +76,7 @@ Studio asks the model about 13 fields and looks up the trial identifier separate
 \end{tikzpicture}
 \end{center}
 \capline{1}{Studio v7 uses the v3 adapter. The comparison on page 4 uses a fixed benchmark and excludes the later Studio rules.}
-\footline{Clinical ARM Studio v7 \quad / \quad Local inference and human review}
+\footline{Clinical ARM Studio v7\hfill Local inference and human review}
 \newpage
 \topline{DATA AND ADAPTATION}{03}
 \titleline{How I trained the adapter}
@@ -124,7 +124,7 @@ Selected epoch & 3 of 3\\\bottomrule
 \capline{3}{Training and validation loss from the saved adapter log. Validation loss fell from 0.1538 to 0.1095 and then 0.1069. The last epoch reduced training loss much more than validation loss.}
 \section{Giving rare fields more weight}
 Some fields appeared much more often than others. For v4, I weighted each field by the inverse square root of its frequency. A field with four times as many examples received half the weight per example. I then ran both adapters on the same documents.
-\footline{Sources \enspace ClinicalTrials.gov \quad / \quad v3 training.json and adapter\_config.json \quad / \quad Hu et al., \href{https://arxiv.org/abs/2106.09685}{LoRA} (2021).}
+\footline{ClinicalTrials.gov\hfill v3 training.json and adapter\_config.json\hfill Hu et al., \href{https://arxiv.org/abs/2106.09685}{LoRA} (2021).}
 \newpage
 \topline{PAIRED EVALUATION}{04}
 \titleline{What changed after fine-tuning?}
@@ -157,7 +157,7 @@ v4 weighted & 126 & 95 & 22 & 23.16\% & 17.89\% & 20.18\% & 667.0 s\\\bottomrule
 
 \textbf{Completeness.} Neither adapter reproduced a complete inclusion, exclusion, primary endpoint or secondary endpoint field. Across 109 reviewed excerpts, v3 matched zero and v4 matched one exactly. Boundary differences can penalize useful fragments. The experiment did not measure semantic equivalence.
 \panel{What the comparison establishes}{Both adapters produced 73 false positives. The difference came down to one therapeutic-area answer. Neither adapter correctly abstained on any of the seven missing references. Ten documents give too little evidence to claim a reliable advantage for v3.}
-\footline{Run record \enspace Step 30 paired comparison, CPU BF16, two threads. The runtime issued a sliding-window attention warning.}
+\footline{Paired comparison on CPU, BF16, two threads\hfill Runtime warning about sliding-window attention}
 \newpage
 \topline{PROTOCOL REVIEW}{05}
 \titleline{When the right page gives the wrong answer}
@@ -173,8 +173,8 @@ I ran Studio v6 on two protocols from the reserved retrieval set. Studio filled 
 \end{center}
 \begin{center}
 \begin{tikzpicture}[font=\sffamily\small]
-\node[draw=mineral,rounded corners=4pt,fill=mist,text width=7.35cm,inner sep=9pt,minimum height=2.2cm] (a) at (0,0){\textbf{Page 16 \quad / \quad Introduction}\\[4pt]The protocol says that any one of the conditions below excludes a patient.};
-\node[draw=mineral,rounded corners=4pt,text width=7.35cm,inner sep=9pt,minimum height=2.2cm] (b) at (9.2,0){\textbf{Page 17 \quad / \quad First criterion}\\[4pt]The numbered list starts here. Its first item names diagnoses and an exception.};
+\node[draw=mineral,rounded corners=4pt,fill=mist,text width=7.35cm,inner sep=9pt,minimum height=2.2cm] (a) at (0,0){\textbf{Introduction on page 16}\\[4pt]The protocol says that any one of the conditions below excludes a patient.};
+\node[draw=mineral,rounded corners=4pt,text width=7.35cm,inner sep=9pt,minimum height=2.2cm] (b) at (9.2,0){\textbf{First criterion on page 17}\\[4pt]The numbered list starts here. Its first item names diagnoses and an exception.};
 \draw[->,>=stealth,sea,very thick] (a)--(b);
 \end{tikzpicture}
 \end{center}
@@ -188,5 +188,5 @@ An offline audit covered 403 PDFs from 398 studies linked to CHIA and Leaf. Of 1
 
 I would start with those 50 studies. Reviewers should record each condition with its parent heading, exceptions and page span. I would score individual criteria and complete lists separately, then measure how long reviewers take to correct each record.
 \panel{Before closing Studio}{Export review decisions before refreshing. Optional browser history saves completed runs and excerpts on the device. It excludes the original PDF and review decisions. Keep history off on shared machines.}
-\footline{\href{https://github.com/ThunderKhan/clinical-arm/blob/main/docs/STUDIO.md}{Studio guide}\quad / \quad \href{https://github.com/ThunderKhan/clinical-arm/blob/main/docs/RESULTS.md}{Field results}\quad / \quad \href{https://github.com/ThunderKhan/clinical-arm/blob/main/docs/V4.md}{Benchmark instructions}\hfill Research use only}
+\footline{\href{https://github.com/ThunderKhan/clinical-arm/blob/main/docs/STUDIO.md}{Studio guide}\qquad \href{https://github.com/ThunderKhan/clinical-arm/blob/main/docs/RESULTS.md}{Field results}\qquad \href{https://github.com/ThunderKhan/clinical-arm/blob/main/docs/V4.md}{Benchmark instructions}\hfill Research use only}
 \end{document}
