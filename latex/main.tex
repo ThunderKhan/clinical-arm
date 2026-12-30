@@ -9,7 +9,7 @@
 \definecolor{mineral}{HTML}{6488CA}
 \hypersetup{urlcolor=sea}
 \setkomafont{section}{\normalfont\bfseries\large\color{sea}}
-\newcommand{\topline}[2]{{\sffamily\small\bfseries\color{sea}\raisebox{-.32em}{\includegraphics[height=1.5em]{mark.pdf}}\enspace Clinical ARM\quad / \quad #1\hfill #2\quad / \quad 04}\par\vspace{5pt}{\color{mineral}\hrule}\vspace{11pt}}
+\newcommand{\topline}[2]{{\sffamily\small\bfseries\color{sea}\raisebox{-.32em}{\includegraphics[height=1.5em]{mark.pdf}}\enspace Clinical ARM\quad / \quad #1\hfill #2\quad / \quad 05}\par\vspace{5pt}{\color{mineral}\hrule}\vspace{11pt}}
 \newcommand{\titleline}[1]{{\LARGE\bfseries #1\par}\smallskip}
 \newcommand{\capline}[2]{{\small\sffamily\color{slate}\textbf{Figure #1.} #2\par}}
 \newcommand{\panel}[2]{\begin{tcolorbox}[colback=mist,colframe=mineral,boxrule=.6pt,arc=4pt,left=7pt,right=7pt,top=7pt,bottom=7pt]\textcolor{sea}{\sffamily\bfseries #1}\par\smallskip #2\end{tcolorbox}}
@@ -21,58 +21,64 @@
 \vspace{6pt}{\large\bfseries Extracting and verifying study details from clinical protocols}\par
 \smallskip\textsc{Ayan Khan}\quad $\cdot$ \quad Grae Z research engineering \quad $\cdot$ \quad December 2026\par}
 \vspace{12pt}
-\begin{minipage}[t]{.475\linewidth}\vspace{0pt}\raggedright
-\section{Design and architecture}
-The sample protocol lists 120 participants in total and 60 in each group. Both numbers appear on the same page. Which one belongs in the sample size field?
-
-I built Clinical ARM so a researcher can answer that question without leaving the document. Studio shows each proposed value beside its source page. The reviewer can accept it, correct it or leave it unknown.
-
-\section{What the model learned}
-Fine-tuning reduced malformed JSON responses from 124 to three across 130 attempts. The harder task was choosing the right passage. Of the 96 values the v3 system returned, only 23 matched the reference exactly.
-
+\section{What a researcher needs to verify}
+A protocol can give two correct numbers for two different questions. In this example, a researcher wants the enrollment target. Searching for participants finds both the study total and the number in each group.
+\panel{Sample protocol\quad / \quad Page 2\quad / \quad Sample size}{The study will enroll \textbf{120 participants in total}, with \textbf{60 participants per group}.}
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small]
+\foreach \x/\n/\l/\d in {0/120/Planned enrollment/Count everyone in the study.,8.6/60/Group size/Count only one group.}{
+\node[anchor=west,text=sea] at (\x,0) {\LARGE\bfseries \n};
+\node[anchor=west,align=left] at (\x+1.6,0) {\textbf{\l}\\\d};}
+\draw[mineral!60] (7.9,-.55)--(7.9,.55);
+\end{tikzpicture}
+\end{center}
+I built Clinical ARM to keep the source page beside the proposed answer. The reviewer can check the wording, correct a value or leave it unknown. The original output stays available for comparison after review.
+\section{What fine-tuning changed}
+On ten protocols, the base model produced malformed JSON in 124 of 130 attempts. The v3 adapter brought that number down to three. Choosing the right passage proved harder. Of the 96 values the system returned, only 23 matched the reference exactly.
 \panel{Why I kept v3}{The weighted v4 adapter returned one fewer exact answer and took longer per document. I kept v3 for supervised review. Neither adapter recovered a complete eligibility list in the benchmark.}
-\end{minipage}\hfill
-\begin{minipage}[t]{.49\linewidth}\vspace{0pt}
-\centering
-\resizebox{\linewidth}{!}{%
-\begin{tikzpicture}[font=\sffamily\small,text=ink,
- box/.style={draw=mineral!75,fill=mist,rounded corners=3pt,align=center,minimum height=1.16cm,text width=8.25cm},
- half/.style={box,text width=3.91cm,minimum height=1.46cm},
- arrow/.style={->,>=stealth,thick,draw=sea}]
-\draw[mineral!60,rounded corners=6pt] (-4.58,.66) rectangle (4.58,-13.72);
-\node[anchor=west,text=sea,font=\sffamily\bfseries\footnotesize] at (-4.37,.25){STUDIO V7  \quad / \quad LOCAL INFERENCE};
-\node[box,fill=white] (ui) at (0,-.75){\textbf{React workspace}\\Upload a PDF or paste protocol text};
-\node[box] (api) at (0,-2.3){\textbf{FastAPI and PyMuPDF}\\Read text and preserve page numbers};
-\node[half] (retr) at (-2.21,-4.03){\textbf{Passage retrieval}\\Rank sections for each of 13 fields};
-\node[half] (id) at (2.21,-4.03){\textbf{Trial identifier}\\Look for a unique NCT ID in the text};
-\node[half] (model) at (-2.21,-5.91){\textbf{Qwen2.5 + LoRA v3}\\Generate a JSON answer for each field};
-\node[half,fill=white] (direct) at (2.21,-5.91){\textbf{Source rules}\\Check labels, list boundaries and totals};
-\node[box] (verify) at (0,-7.69){\textbf{Evidence checks}\\Check the schema, source wording and field context};
-\node[half,fill=sea,text=white,draw=sea] (yes) at (-2.21,-9.47){\textbf{Proposed value}\\Show the quote and page number};
-\node[half,fill=white] (no) at (2.21,-9.47){\textbf{Unknown}\\Show why the field needs review};
-\node[box] (rev) at (0,-11.24){\textbf{Researcher review}\\Check the original page and record a decision};
-\node[box,fill=white] (out) at (0,-12.83){\textbf{Separate exports}\\Machine output and reviewer decisions};
-\foreach \a/\b in {ui/api,retr/model,rev/out}{\draw[arrow] (\a)--(\b);}
-\foreach \a in {retr,id}{\draw[arrow] (api.south -| \a.north)--(\a.north);}
-\draw[arrow] (api.east)--(4.44,-2.3)|-(direct.east);
-\draw[arrow] (id.east)--(4.34,-4.03)|-(verify.east);
-\foreach \a in {direct,model}{\draw[arrow] (\a.south)--(\a.south |- verify.north);}
-\foreach \a in {yes,no}{\draw[arrow] (verify.south -| \a.north)--(\a.north);\draw[arrow] (\a.south)--(\a.south |- rev.north);}
-\end{tikzpicture}}
-\end{minipage}
-\par\medskip
-\capline{1}{Studio v7 uses the v3 adapter. The benchmark on page 3 compares model variants under a fixed evaluation procedure. It does not score the later Studio rules.}
-\medskip
+\section*{Running Studio locally}
+\begingroup\renewcommand{\arraystretch}{1.35}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lp{.757\linewidth}@{}}\toprule
 \textbf{Inputs} & Public or authorized PDFs and UTF-8 text. Scans need OCR before upload.\\
 \textbf{Deployment} & Docker Compose on localhost. The first run downloads the base weights. Inference runs on the local CPU.\\
 \textbf{Review} & The reviewer can reopen a saved review against the same document. Studio checks the document fingerprint.\\\bottomrule
 \end{tabular*}
-\par\medskip
-\textbf{Why process one field at a time?} A researcher can rerun a single question without repeating the other twelve. Each prompt carries only the passages selected for that question. The trade-off is that a missed heading or a page break can hide a condition the model needs. Page 4 shows how this happened in an oncology protocol.
-\footline{\href{https://github.com/ThunderKhan/clinical-arm}{Source code and setup}\quad / \quad Research prototype for supervised use\hfill 01\quad /\quad 04}
+\endgroup\par\bigskip
+\textbf{Why process one field at a time?} A researcher can rerun a single question without repeating the other twelve. Each prompt carries only the passages selected for that question. The trade-off is that a missed heading or a page break can hide a condition the model needs. Page 5 shows how this happened in an oncology protocol.
+\footline{\href{https://github.com/ThunderKhan/clinical-arm}{Source code and setup}\quad / \quad Research prototype for supervised use\hfill 01\quad /\quad 05}
 \newpage
-\topline{DATA AND ADAPTATION}{02}
+\topline{SYSTEM ARCHITECTURE}{02}
+\titleline{From a protocol to a reviewed record}
+Studio asks the model about 13 fields and looks up the trial identifier separately. Both paths preserve the page numbers a reviewer needs.
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\normalsize,
+ b/.style={draw=mineral!80,rounded corners=4pt,fill=mist,minimum height=1.58cm,text width=16.65cm,align=center,inner sep=7pt},
+ h/.style={b,text width=7.72cm,minimum height=1.95cm},
+ a/.style={->,>=stealth,draw=sea,line width=.85pt}]
+\node[b,fill=sea,text=white,draw=sea] (ui) at (0,0) {{\large\bfseries React workspace}\\[4pt]Upload a PDF or enter protocol text};
+\node[b] (api) at (0,-2.27) {{\large\bfseries FastAPI and PyMuPDF}\\[4pt]Read each page, normalize text and flag unreadable characters.};
+\draw[a] (ui)--(api);
+\node[h] (ret) at (-4.47,-4.94) {\textbf{Passage retrieval}\\[4pt]Rank passages for each field and keep the original page references.};
+\node[h,fill=white] (rules) at (4.47,-4.94) {\textbf{Trial identifier}\\[4pt]Search the document text for NCT identifiers.};
+\node[h] (llm) at (-4.47,-7.55) {\textbf{Qwen2.5-0.5B + LoRA v3}\\[4pt]Generate one JSON answer per field from the selected passages.};
+\node[h,fill=white] (id) at (4.47,-7.55) {\textbf{Uniqueness check}\\[4pt]Group repeated mentions of the same ID and check for competing IDs.};
+\node[h] (checks) at (-4.47,-10.16) {\textbf{Field and evidence checks}\\[4pt]Validate JSON, locate quotes and check labels, list boundaries and totals.};
+\node[h,fill=white] (src) at (4.47,-10.16) {\textbf{Identifier evidence}\\[4pt]Cite the page for a unique ID. Flag a missing or ambiguous ID as unknown.};
+\foreach \n in {ret,rules}{\draw[a] (api.south -| \n.north)--(\n.north);}
+\foreach \f/\t in {ret/llm,rules/id,llm/checks,id/src}{\draw[a] (\f)--(\t);}
+\node[b,fill=sea,text=white,draw=sea] (res) at (0,-12.75) {{\large\bfseries Extraction result\quad / \quad 14 fields}\\[4pt]Each field contains a value with evidence or a reason for leaving it unknown.};
+\foreach \n in {checks,src}{\draw[a] (\n.south)--(\n.south |- res.north);}
+\node[b] (review) at (0,-15.06) {{\large\bfseries Researcher review}\\[4pt]Open the cited page, check the context and accept, correct or reject the proposal.};
+\draw[a] (res)--(review);
+\node[h,fill=white] (raw) at (-4.47,-17.65) {\textbf{Machine export}\\[4pt]Original answers, evidence and model version};
+\node[h,fill=white] (out) at (4.47,-17.65) {\textbf{Review export}\\[4pt]Reviewer decisions and corrections tied to the document fingerprint};
+\foreach \n in {raw,out}{\draw[a] (review.south -| \n.north)--(\n.north);}
+\end{tikzpicture}
+\end{center}
+\capline{1}{Studio v7 uses the v3 adapter. The comparison on page 4 uses a fixed benchmark and excludes the later Studio rules.}
+\footline{Clinical ARM Studio v7 \quad / \quad Local inference and human review}
+\newpage
+\topline{DATA AND ADAPTATION}{03}
 \titleline{How I trained the adapter}
 \section{Keeping each study in one split}
 The pipeline pairs public ClinicalTrials.gov records with protocol PDFs by study identifier. Registry text provides candidate answers. A protocol may describe a different amendment, distinguish several cohorts or omit the registered value. Source checks and review therefore precede training. Splitting by study keeps related fields from the same trial together.
@@ -120,7 +126,7 @@ Selected epoch & 3 of 3\\\bottomrule
 Some fields appeared much more often than others. For v4, I weighted each field by the inverse square root of its frequency. A field with four times as many examples received half the weight per example. I then ran both adapters on the same documents.
 \footline{Sources \enspace ClinicalTrials.gov \quad / \quad v3 training.json and adapter\_config.json \quad / \quad Hu et al., \href{https://arxiv.org/abs/2106.09685}{LoRA} (2021).}
 \newpage
-\topline{PAIRED EVALUATION}{03}
+\topline{PAIRED EVALUATION}{04}
 \titleline{What changed after fine-tuning?}
 The benchmark ran the base model and both adapters on the same ten PDFs and 130 reference fields. Of these, 123 had a known answer and seven were missing. A wrong value on a known field counts as both a false positive and a missed reference. Exact F1 combines precision and recall as $2TP/(2TP+FP+FN)$.
 \begin{center}
@@ -153,7 +159,7 @@ v4 weighted & 126 & 95 & 22 & 23.16\% & 17.89\% & 20.18\% & 667.0 s\\\bottomrule
 \panel{What the comparison establishes}{Both adapters produced 73 false positives. The difference came down to one therapeutic-area answer. Neither adapter correctly abstained on any of the seven missing references. Ten documents give too little evidence to claim a reliable advantage for v3.}
 \footline{Run record \enspace Step 30 paired comparison, CPU BF16, two threads. The runtime issued a sliding-window attention warning.}
 \newpage
-\topline{PROTOCOL REVIEW}{04}
+\topline{PROTOCOL REVIEW}{05}
 \titleline{When the right page gives the wrong answer}
 \section{Two protocols exposed a gap in the checks}
 I ran Studio v6 on two protocols from the reserved retrieval set. Studio filled 19 of 28 fields (67.9\%). Reading the cited pages showed why that count alone says little about accuracy.
